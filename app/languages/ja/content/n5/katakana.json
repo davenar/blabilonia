@@ -10,7 +10,7 @@
  "t-wain": {"it":"vino","jp":"ワイン","kana":"わいん","kind":"katakana","n":9,"ro":"wain","tema":"Cibo e bevande"},
  "t-biiru": {"it":"birra","jp":"ビール","kana":"びーる","kind":"katakana","n":10,"note":"La i è lunga: «biru» è un’altra parola (ビル, palazzo).","ro":"biiru","tema":"Cibo e bevande"},
  "t-koohii": {"it":"caffè","jp":"コーヒー","kana":"こーひー","kind":"katakana","n":11,"ro":"koohii","tema":"Cibo e bevande"},
- "t-metaru": {"ex":{"it":"Mi piace il metal.","jp":"メタル が すき です。","ro":"metaru ga suki desu"},"it":"metal (la musica)","jp":"メタル","kana":"めたる","kind":"katakana","n":12,"ro":"metaru","tema":"Tecnologia e svago"},
+ "t-metaru": {"ex":{"it":"Mi piace il metal.","jp":"メタル が すき です。"},"it":"metal (la musica)","jp":"メタル","kana":"めたる","kind":"katakana","n":12,"ro":"metaru","tema":"Tecnologia e svago"},
  "t-eakon": {"it":"condizionatore","jp":"エアコン","kind":"katakana","n":13,"ro":"eakon","tema":"Tecnologia e svago"},
  "t-kamera": {"it":"macchina fotografica","jp":"カメラ","kind":"katakana","n":14,"ro":"kamera","tema":"Tecnologia e svago"},
  "t-terebi": {"it":"televisione","jp":"テレビ","kind":"katakana","n":15,"ro":"terebi","tema":"Tecnologia e svago"},

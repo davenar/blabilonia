@@ -1,0 +1,12 @@
+{
+ "w-kniga": {"kind":"word","tipo":"nome","ru":"кни́га","it":"libro","genere":"f","n":1,"tema":"Prime parole","forme":{"acc":"кни́гу","pl":"кни́ги"},"ex":{"ru":"Я чита́ю кни́гу.","it":"Leggo un libro."}},
+ "w-dom": {"kind":"word","tipo":"nome","ru":"дом","it":"casa","alt":["edificio","palazzo"],"genere":"m","n":2,"tema":"Prime parole","forme":{"pre":"до́ме","pl":"дома́"},"ex":{"ru":"Э́то мой дом.","it":"Questa è la mia casa."}},
+ "w-gorod": {"kind":"word","tipo":"nome","ru":"го́род","it":"città","genere":"m","n":3,"tema":"Prime parole","forme":{"pre":"го́роде","pl":"города́"},"ex":{"ru":"Я живу́ в го́роде.","it":"Vivo in città."}},
+ "w-voda": {"kind":"word","tipo":"nome","ru":"вода́","it":"acqua","genere":"f","n":4,"tema":"Prime parole","forme":{"gen":"воды́","acc":"во́ду"},"ex":{"ru":"Я пью во́ду.","it":"Bevo acqua."},"note":"All’accusativo l’accento si sposta: во́ду."},
+ "w-drug": {"kind":"word","tipo":"nome","ru":"друг","it":"amico","genere":"m","n":5,"tema":"Prime parole","forme":{"acc":"дру́га","pl":"друзья́"},"ex":{"ru":"Мой друг чита́ет кни́гу.","it":"Il mio amico legge un libro."}},
+ "w-chitat": {"kind":"word","tipo":"verbo","ru":"чита́ть","it":"leggere","aspetto":"imperfettivo","coppia":"прочита́ть","n":6,"tema":"Prime parole","forme":{"io":"чита́ю","tu":"чита́ешь","loro":"чита́ют"},"ex":{"ru":"Что ты чита́ешь?","it":"Che cosa leggi?"},"note":"Прочита́ть vuol dire leggere fino in fondo."},
+ "w-delat": {"kind":"word","tipo":"verbo","ru":"де́лать","it":"fare","aspetto":"imperfettivo","coppia":"сде́лать","n":7,"tema":"Prime parole","forme":{"io":"де́лаю","tu":"де́лаешь","loro":"де́лают"},"ex":{"ru":"Что ты де́лаешь?","it":"Che cosa fai?"}},
+ "w-novyj": {"kind":"word","tipo":"aggettivo","ru":"но́вый","it":"nuovo","n":8,"tema":"Prime parole","forme":{"f":"но́вая","n":"но́вое","pl":"но́вые"},"ex":{"ru":"Э́то но́вая кни́га.","it":"Questo è un libro nuovo."}},
+ "w-bolshoj": {"kind":"word","tipo":"aggettivo","ru":"большо́й","it":"grande","n":9,"tema":"Prime parole","forme":{"f":"больша́я","n":"большо́е","pl":"больши́е"},"ex":{"ru":"Э́то большо́й го́род.","it":"È una grande città."}},
+ "w-horoshij": {"kind":"word","tipo":"aggettivo","ru":"хоро́ший","it":"buono","alt":["bravo"],"n":10,"tema":"Prime parole","forme":{"f":"хоро́шая","n":"хоро́шее","pl":"хоро́шие"},"ex":{"ru":"Он хоро́ший друг.","it":"È un buon amico."}}
+}
