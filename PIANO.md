@@ -18,7 +18,10 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [ ] L'autore prova la conversazione e la voce nell'app di prova: app per Windows, browser, Android. Le reazioni partono da sole: confermato da lui, dispositivo non detto.
 - [ ] 2. Insegnanti: scelta con l'autore, poi bozza di avatar, animazioni e schermata di scelta, poi il suo sì.
   - Deciso dall'autore: 4 insegnanti, uno per voce, 1 uomo e 3 donne; l'uomo è un salaryman con il giapponese cortese del lavoro; una è la "bad girl"; almeno alcuni ricordano i personaggi degli anime. Non si disegna né si sviluppa niente prima del suo ok.
-  - Ancora da decidere: le altre due. Proposta: Haruka, sensei neutra nella lingua ma non nel carattere, e Natsumi, amica di Osaka con la forma piana e qualche parola del dialetto; il keigo a piccole dosi al salaryman.
+  - Tutti hanno nome e cognome, ma alcuni ne nascondono uno, secondo il carattere. Nessuno insegna dialetti, se non glielo si chiede.
+  - Sasaki, salaryman, viene dall'Hokkaido. Maki, di Osaka, è l'amica che si fa chiamare per nome. La bad girl suona, ama l'alcol, aspetto alternativo nello spirito di Tayama ("Smoking Behind the Supermarket with You"), senza copiarla.
+  - Easter egg, non scritto nella schermata di scelta: Maki insegna anche a flirtare e questi lati della cultura giapponese; Sasaki solo dopo moltissime lezioni insieme. Restano le regole comuni qui sotto.
+  - Ancora da decidere: nome e carattere della sensei, nome della bad girl e suo strumento (bassista che beve ricorda Kikuri Hiroi di "Bocchi the Rock!"), nome di Sasaki, cognome di Maki, la confidenza contata dalle lezioni fatte con ciascuno.
 - [x] 3a. Prova dell'insegnante neutro: 20 messaggi con Sonnet e il testo esatto che manda l'app. Errori visti 10 su 10, correzioni sbagliate 0 su 10, formato sempre giusto. Gli errori erano quasi tutti dei tipi nominati nelle regole, uno per messaggio: con errori più rari può andare peggio.
 - [x] Genere dell'utente, al primo avvio e in Impostazioni → Profilo. Provato con Sonnet in 8 messaggi (uomo, donna, non detto): genere giusto in italiano e nelle parole per dire "io", nessuna correzione sbagliata. Negli esempi delle unità c'è ancora ぼく per tutti.
 - [ ] 3b. Una prova più breve per ogni personaggio.
