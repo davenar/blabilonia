@@ -28,7 +28,8 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
   - Confidenza: l'app conta le lezioni fatte con ciascuno; a 10, 25 e 50 cambia qualcosa, compreso il nome nascosto.
   - Aspetto approvato. Sasaki: capelli neri corti, grigi alle tempie, completo grigio, cravatta allentata. Shiori: blu notte con riflessi chiaramente blu, lunghi, raccolti con una matita, cardigan chiaro. Kei: rosso ciliegia fuori e nero sotto, lisci, taglio netto alle clavicole, frangia; vestita di nero, giacca di pelle. Maki: hime cut nero lungo, niente fermagli.
   - Kei dietro la maschera: a 10 lezioni è meno tagliente e ricorda le cose; a 25 ammette di chiamarsi Nagi; a 50 dice il cognome, le canzoni d'amore che non fa sentire a nessuno, la nonna a Kumamoto chiamata ogni domenica.
-  - Ancora da decidere: i vestiti di Maki (no giallo e arancio).
+  - Maki porta un haori moderno verde acqua, con cerchi e onde viola, su maglietta bianca.
+  - Bozza pronta, in attesa del sì dell'autore: disegni in `work/bozze/insegnanti/avatar.js` (SVG, cinque espressioni: a riposo, reagisce, corregge, pensa, una tutta sua), conversazioni di esempio scritte a mano e schermata di scelta. Nell'app non c'è ancora niente. Da confermare: Sasaki dà del lei.
 - [x] 3a. Prova dell'insegnante neutro: 20 messaggi con Sonnet e il testo esatto che manda l'app. Errori visti 10 su 10, correzioni sbagliate 0 su 10, formato sempre giusto. Gli errori erano quasi tutti dei tipi nominati nelle regole, uno per messaggio: con errori più rari può andare peggio.
 - [x] Genere dell'utente, al primo avvio e in Impostazioni → Profilo. Provato con Sonnet in 8 messaggi (uomo, donna, non detto): genere giusto in italiano e nelle parole per dire "io", nessuna correzione sbagliata. Negli esempi delle unità c'è ancora ぼく per tutti.
 - [ ] 3b. Una prova più breve per ogni personaggio.
@@ -40,6 +41,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 |---|---|---|
 | Cartello (privato) | `875238c1-dcdc-4c4b-b7a4-c52db6f96056` | si cambia solo il titolo; pagina in `scripts/sign.html` |
 | Prova (privata, dati finti) | `789c600d-8a4d-4f07-be3d-91d91c1a357c` | file elencati da `node scripts/published.mjs` |
+| Bozza degli insegnanti (privata, si può cancellare dopo il sì) | `e70e3bcd-290d-44b8-a276-76ecaed941fa` | i quattro file in `work/bozze/insegnanti/` |
 | Voci di Claude (privata, si può cancellare dopo Lezione) | `a0534909-7f27-452b-a749-672b363e9c2a` | pagina in `work/voci/` |
 
 ## Prove di agente e skill
