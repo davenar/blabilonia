@@ -6,9 +6,11 @@ App per studiare lingue, per madrelingua italiani. È un artefatto Claude: HTML,
 
 - `app/js/claude.js`: unico file che parla con Claude (database, pubblicazione, file, account).
 - `app/js/store.js`: dati dell'utente in memoria (`D`) e scrittura (`put`).
-- `app/js/engine/`: regole comuni senza pagina: date, versioni, formati dei dati, aggiornamento, ripassi.
+- `app/js/content.js`: carica i file della lingua e li unisce a ciò che l'utente ha salvato.
+- `app/js/language.js`: `L`, la lingua in uso, e l'elenco di ciò che ogni lingua deve fornire. Mai chiamare `L` una variabile locale.
+- `app/js/engine/`: regole comuni: date, versioni, formati dei dati, importazione, aggiornamento, crescita delle schede, ripassi, unità.
 - `app/js/sections/`: un file per schermata. Ogni schermata si ridisegna da capo a partire dai dati.
-- `app/js/app.js`: avvio, navigazione, clic.
+- `app/js/app.js`: avvio. `app/js/nav.js`: schermate, menu e clic.
 - `app/languages/<lingua>/`: tutto ciò che è di una lingua: regole, aspetto, contenuti.
 - `scripts/`: controlli, server locale, file di aggiornamento. `tests/`: prove.
 - `work/`: bozze ed esportazioni, mai nel repository.

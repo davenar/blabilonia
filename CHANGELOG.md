@@ -2,6 +2,15 @@
 
 Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app dopo l'aggiornamento.
 
+## 0.3.0
+
+- Giapponese: Studia, Esercizi, Percorsi, Raccolta, Ricettario, Cultura e Home.
+- Chi parte da zero studia prima gli hiragana.
+- I ripassi si allungano fino a 240 giorni. Una scheda giusta dopo 30 giorni diventa d’oro.
+- Un’unità è completata quando hai composto tutte le frasi in due giorni diversi e ripassato le sue parole.
+- Si possono importare i dati da un file, anche dal vecchio quaderno.
+- Tema e carattere sono nel menu ⋯.
+
 ## 0.2.0
 
 - Nella Home si vede quante schede hai già ripassato.
