@@ -12,7 +12,8 @@ App per studiare lingue, per madrelingua italiani. È un artefatto Claude: HTML,
 - `app/js/sections/`: un file per schermata. Ogni schermata si ridisegna da capo a partire dai dati.
 - `app/js/app.js`: avvio. `app/js/nav.js`: schermate, menu e clic.
 - `app/languages/<lingua>/`: tutto ciò che è di una lingua: regole, aspetto, contenuti.
-- `scripts/`: controlli, server locale, file di aggiornamento. `tests/`: prove.
+- `scripts/`: controlli, server locale, file di aggiornamento; `scripts/check-content.mjs` confronta le schede con i dizionari. `tests/`: prove.
+- `.claude/`: skill `/aggiungi-contenuto` e `/pubblica`, agente `controllo-lingua`.
 - `work/`: bozze ed esportazioni, mai nel repository.
 
 ## Comandi
@@ -20,6 +21,7 @@ App per studiare lingue, per madrelingua italiani. È un artefatto Claude: HTML,
 - `npm run check`: controlli veloci, tipi e test delle regole. Parte da solo prima di ogni commit (`git config core.hooksPath .githooks`).
 - `npx playwright test`: l'app nel browser, con Claude simulato. Prima di pubblicare.
 - `npm run serve`: app su http://localhost:4173.
+- `node scripts/check-content.mjs ja` o `ru`: schede contro i dizionari (la prima volta li scarica in `work/dizionari`).
 
 ## Regole
 
