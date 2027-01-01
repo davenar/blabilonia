@@ -77,7 +77,7 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Ogni frase in lingua straniera ha il suo pulsante. Leggere tutto in automatico: scartato.
 - Nel menu si sceglie: solo reazioni (all'inizio) o solo quando si preme.
 - Dove Claude ha il suo pulsante del suono, l'avviso compare una volta a inizio lezione. Se l'utente lo ignora, l'insegnante resta muto senza altri avvisi.
-- Da verificare prima di costruirci sopra: una lettura che parte da sola, diversi secondi dopo l'ultimo tocco. L'autore non l'ha ancora provata; la pagina "Voci di Claude" ha il pulsante apposta. Nel browser e su Android è la parte più a rischio.
+- Una lettura può partire da sola, 10 secondi dopo l'ultimo tocco: provato dall'autore nell'app Claude per Windows. Nel browser e su Android, dove il suono va acceso con il pulsante di Claude, resta da provare con le reazioni vere.
 
 **Insegnanti**
 - 2 o 3 per lingua, ognuno con carattere, gusti, reazioni, registro e voce. Ora solo quelli giapponesi. Quali, si decide con l'autore.
