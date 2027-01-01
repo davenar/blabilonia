@@ -10,7 +10,7 @@ import { $, esc } from './util.js';
 const VIEWS = ['home', 'impostazioni'];
 let dead = '', cur = '';
 
-const home = () => { $('home').innerHTML = `${noticeBox()}<h1>Ciao ${esc(app.s.nome)}</h1>`; };
+const home = () => { $('home').innerHTML = `${noticeBox()}<h1>Ciao ${esc(app.s.nome)}</h1><p>${Object.keys(D.stats).length} schede ripassate.</p>`; };
 const SCREENS = { home, impostazioni: settings };
 
 function show() {
