@@ -40,6 +40,7 @@ async function open() {
 
 async function start(kept) {
   restore(kept);
+  if (typeof kept?.scritto === 'string') $('lans').value = kept.scritto;
   startNav(() => open().catch(() => fail('contenuti')));
   show();
   await loadVersion();
@@ -58,4 +59,5 @@ async function start(kept) {
     if (app.s) open().catch(() => fail('contenuti')); else show();
   }, e => { clearTimeout(slow); fail(e); });
 }
-keepAcrossVersions(() => S, start);
+// The message being written in Lezione must survive a new version too.
+keepAcrossVersions(() => ({ ...S, scritto: $('lans').value }), start);
