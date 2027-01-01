@@ -6,12 +6,12 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 - [x] 1. Repository, licenze, CLAUDE.md, piano, versione.
 - [x] 2. Prima schermata nella prova, con i test.
-- [ ] 3. Prova dell'aggiornamento, del cartello e della pagina su GitHub Pages. *(Fatto: dalla 0.3.0 alla 0.4.0 e alla 0.4.1 con i file scaricati da GitHub e Claude simulato; cartello letto dall'app vera. Manca: premere "Installa" nell'app vera, su telefono e Firefox. Lo fa l'autore)*
+- [x] 3. Prova dell'aggiornamento, del cartello e della pagina su GitHub Pages. Fatta anche dall'autore nell'app vera: dalla 0.3.0 alla 0.4.1, dati conservati.
 - [x] 4. Porting del quaderno e cambi previsti.
 - [x] 5. Agente e skill, con le prove.
 - [x] 6. Consumo di un gruppo di schede.
 
-La prova è ferma apposta alla 0.3.0, per far provare all'autore i due aggiornamenti. Dopo, si riallinea al repository.
+**Prossimo passo:** sezione Lezione (specifica, "Dopo", punto 1). Prima di cominciare, chiedere all'autore se vuole la voce: le funzioni di Claude vanno dichiarate prima della 1.0.
 
 ## Artefatti
 
@@ -23,7 +23,7 @@ La prova è ferma apposta alla 0.3.0, per far provare all'autore i due aggiornam
 ## Prove di agente e skill
 
 - 10 schede con 5 errori messi apposta (5 giapponesi, 5 russe): lo script ha trovato lettura, accento e desinenza; l'agente tutti e 5. Nessun falso allarme.
-- `/aggiungi-contenuto`: un gruppo di 10 schede per lingua, interrotto e ripreso da un agente nuovo (il russo a 8 schede su 10, il giapponese prima dello script). Le schede già scritte non sono cambiate. I passi 5-7 li ha fatti la sessione principale; la prova non è stata aggiornata, per il motivo scritto sopra.
+- `/aggiungi-contenuto`: un gruppo di 10 schede per lingua, interrotto e ripreso da un agente nuovo (il russo a 8 schede su 10, il giapponese prima dello script). Le schede già scritte non sono cambiate. I passi 5-7 li ha fatti la sessione principale; la prova è stata aggiornata dall'autore, con il file della release.
 - `/pubblica`: seguita fino alla richiesta di conferma, poi corretta nei punti ambigui.
 - `controllo-lingua` è stato provato come agente Sonnet con lo stesso testo di istruzioni: il file nuovo si carica solo in una sessione nuova. Lì va controllato che si lanci con il suo nome.
 
@@ -63,6 +63,12 @@ Somma dei messaggi degli agenti, compresa un'interruzione:
 - Oro e unità: `rules.spec.js`. Livelli: `levels.spec.js`. Diario, menu, intestazione: `frame.spec.js`.
 - Controllo delle risposte: 1436 risposte giudicate dal vecchio codice, `tests/golden/answers.json`.
 - Senza prova automatica: le animazioni, che nei confronti sono ferme, e come suonano i suoni (si prova solo che partono).
+
+## Da fare per la 1.0
+
+- README e pagina su GitHub Pages: come si installa la prima volta (aprire il link, duplicare, scegliere lingua e livello). Oggi spiegano solo gli aggiornamenti.
+- Cartello con link pubblico, altrimenti le copie degli altri non ricevono l'avviso.
+- Duplicazione da un secondo account: mai provata.
 
 ## Limiti noti
 
