@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/app',
   fullyParallel: true,
-  workers: 6,
+  workers: 8,
   timeout: 20000,
   reporter: 'dot',
   use: { baseURL: 'http://localhost:4173' },

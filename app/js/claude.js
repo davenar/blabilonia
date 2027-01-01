@@ -73,3 +73,11 @@ export async function signTitle() {
     return a && 'metadata' in a ? (await a.metadata([SIGN]))[SIGN]?.title || '' : '';
   } catch { return ''; }
 }
+
+/* ---- a new version reloads the open page: keep the state across it ---- */
+/** @param {() => any} state @param {(kept: any) => void} start */
+export function keepAcrossVersions(state, start) {
+  const hot = /** @type {any} */ (window).claude?.hot;
+  hot?.snapshot?.(state);
+  if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
+}
