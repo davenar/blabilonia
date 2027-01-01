@@ -2,6 +2,10 @@
 
 Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app dopo l'aggiornamento.
 
+## 0.5.1
+
+- Nel browser e sul telefono la voce si accende: il pulsante compare e resta finché non lo tocchi.
+
 ## 0.5.0
 
 - Le parole, le letture dei kanji e gli esempi si possono ascoltare: in Studia, nella Raccolta e negli Esercizi dopo la risposta.

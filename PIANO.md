@@ -13,7 +13,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 **Seconda sessione, in corso:** prova della voce, poi sezione Lezione per il giapponese.
 
-- [x] Voce: decisa e messa nell'app (0.5.0). Resta da sentire sul telefono e su Firefox con i pulsanti definitivi.
+- [x] Voce: decisa e messa nell'app (0.5.0, corretta nella 0.5.1: nel browser e su Android il suono non si accendeva). Resta da sentire lì la 0.5.1.
 - [ ] Lezione: bozza grafica mostrata all'autore (`work/bozze/lezione/`), si aspetta il sì. Poi la realizzazione, le prove dell'insegnante e "Fammi un test".
 
 ## Artefatti
@@ -81,7 +81,7 @@ Deciso con l'autore: solo la voce di Claude (`tts`), solo quando si preme un pul
 
 - Pulsanti in Studia, Raccolta ed Esercizi (solo dopo la risposta): `ear()` in `app/js/voice.js`. Dove la voce manca non compaiono.
 - "Voce lenta" nel menu ⋯: velocità 0,75, preferenza del dispositivo.
-- Su Firefox e sul telefono Claude disegna un suo pulsante del suono, spento a ogni apertura, e solo l'utente può accenderlo. Una striscia in alto dice dove toccare; il pulsante resta lì finché il suono è acceso, quindi l'intestazione gli lascia il posto.
+- Su Firefox e sul telefono Claude disegna un suo pulsante del suono, spento a ogni apertura, e solo l'utente può accenderlo. Da quando l'app gli assegna un posto (`soundButton`), `speak()` a suono spento viene rifiutata subito con `stopped`: bisogna aspettare `onSound` e solo allora chiedere la lettura. La 0.5.0 non lo faceva. Una striscia in alto dice dove toccare; il pulsante resta lì finché il suono è acceso, quindi l'intestazione gli lascia il posto.
 - Alla voce si passano i kana della scheda, il katakana com'è, le frasi senza spazi.
 - [ ] Sulle frasi dell'insegnante, insieme a Lezione.
 - [ ] Forse, più avanti: esercizi di ascolto, come dettato (senti e scrivi) e comprensione (senti e dici che cosa significa).

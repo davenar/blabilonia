@@ -22,20 +22,33 @@ export const toggleVoice = () => { mem.set('voce', slowly() ? 'normale' : 'lenta
 /** The strip that shows where to tap to turn the sound on. A popover, so an open card does not cover it. */
 const asking = () => $('suono').matches(':popover-open');
 const strip = open => { if (open !== asking()) $('suono').togglePopover(open); };
-/** The place is fixed because Claude's button stays there once it is on. */
-const ask = open => { strip(open); voice.place(open ? $('suonoqui') : null); };
+/** @type {any} */
+let giveUp;
+/** Ask for the sound, or stop asking. The place is fixed because Claude's button stays there once it is on. */
+function ask(open) {
+  clearTimeout(giveUp);
+  strip(open);
+  voice.place(open ? $('suonoqui') : null);
+  if (open) giveUp = setTimeout(() => { mark(''); ask(false); }, 30000);
+}
 
-async function say(text, id) {
-  if (now === text && lang === id) { voice.stop(); return; }
-  mark(text, id);
-  if (sound.theirs && !sound.on) ask(true);
+async function read(text, id) {
   const code = await voice.speak(text, { language: id, rate: slowly() ? 0.75 : 1 });
   // Another button may have taken its place in the meantime.
-  if (now === text && lang === id) { mark(''); if (asking()) ask(false); }
+  if (now === text && lang === id) mark('');
   if (code === 'not_granted' || code === 'unavailable') delete root.dataset.voce;
   if (code === 'unavailable') toast('La voce non è disponibile.');
   else if (code === 'rate_limited') toast('Hai raggiunto il limite della voce. Riprova più tardi.');
   else if (code === 'upstream_error') toast('La voce non è partita. Riprova.');
+}
+function say(text, id) {
+  if (now === text && lang === id) {
+    if (asking()) { mark(''); ask(false); } else voice.stop();
+    return;
+  }
+  mark(text, id);
+  // With the sound off Claude refuses at once: wait for the button, then read.
+  if (sound.theirs && !sound.on) ask(true); else read(text, id);
 }
 
 /** @returns {boolean} true when the click was for the voice */
@@ -51,10 +64,12 @@ export async function startVoice() {
   document.addEventListener('mousedown', e => { if (/** @type {Element} */ (e.target).closest('.ear')) e.preventDefault(); });
   if (!await voice.ready()) return;
   voice.onSound(({ drawn, on }) => {
-    sound.theirs = drawn; sound.on = on;
-    root.toggleAttribute('data-suono', drawn && on);
-    // Turned on: the strip has done its job. Turned off: the button goes away until it is needed.
-    if (on) strip(false); else if (!asking()) voice.place(null);
+    const was = sound.on;
+    sound.theirs ||= drawn; sound.on = on;
+    root.toggleAttribute('data-suono', sound.theirs && on);
+    if (on && asking()) { clearTimeout(giveUp); strip(false); read(now, lang); }
+    // Turned off by the user: the button goes away until it is needed.
+    else if (was && !on) voice.place(null);
   });
   sound.theirs = await voice.place(null) || sound.theirs;
   root.dataset.voce = '';

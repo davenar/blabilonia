@@ -53,6 +53,8 @@ test('where Claude has its own sound button the app says where to tap, above an 
   await open({ seed: started(), hash: 'raccolta', voice: 'theirs' });
   await page.locator('#grid .it').first().click();
   await page.locator('#det .ear').first().click();
+  // It must stay: a strip that flashes by was the fault of 0.5.0.
+  await page.waitForTimeout(600);
   await expect(page.locator('#suono')).toBeVisible();
   await expect(page.locator('#suono')).toContainText('Tocca l’altoparlante');
   expect(await fake(page, 'place')).toBe('suonoqui');
@@ -70,9 +72,24 @@ test('where Claude has its own sound button the app says where to tap, above an 
   await act(page, 'sound', false);
   expect(await fake(page, 'place')).toBe(null);
   await page.locator('#det .ear').first().click();
+  await page.waitForTimeout(300);
   await expect(page.locator('#suono')).toBeVisible();
-  await act(page, 'finish', 'stopped');
+  // The same button again: the user has changed their mind.
+  await page.locator('#det .ear').first().click();
   await expect(page.locator('#suono')).toBeHidden();
+  expect(await fake(page, 'place')).toBe(null);
+  await act(page, 'sound', true);
+  await page.waitForTimeout(200);
+  expect(await fake(page)).toHaveLength(2);
+});
+test('the strip goes away by itself if nobody turns the sound on', async ({ page, open }) => {
+  await open({ today: '2027-03-10T10:00:00', seed: started(), hash: 'raccolta', voice: 'theirs' });
+  await page.locator('#grid .it').first().click();
+  await page.locator('#det .ear').first().click();
+  await expect(page.locator('#suono')).toBeVisible();
+  await page.clock.runFor(31000);
+  await expect(page.locator('#suono')).toBeHidden();
+  await expect(page.locator('#det .ear[aria-pressed=true]')).toHaveCount(0);
 });
 test('the limit is said, and a voice turned off takes the buttons away', async ({ page, open }) => {
   await open({ seed: started(), hash: 'raccolta', voice: 'own', voiceFails: 'rate_limited' });

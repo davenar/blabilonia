@@ -1,7 +1,7 @@
 /**
  * A stand-in for window.claude, put in the page before the app starts.
  * The database lives in localStorage; publishing goes to the local server.
- * options: voice ('own' plays at once, 'theirs' waits for Claude's sound button), seed (documents by path), name, mine, title (of the sign), publish (error code to answer), today
+ * options: voice ('own' plays at once, 'theirs' refuses until Claude's sound button is on, as documented for a page that gave that button a place), seed (documents by path), name, mine, title (of the sign), publish (error code to answer), today
  */
 export function fakeClaude(options) {
   const KEY = 'fake-db' + location.pathname, listeners = [], w = /** @type {any} */ (window);
@@ -36,22 +36,23 @@ export function fakeClaude(options) {
   };
   if (options.voice) {
     const heard = [];
-    let on = options.voice === 'own', end = null, waiting = null;
+    let on = options.voice === 'own', end = null;
     /** What was read, where the sound button may go, and the hands of the user and of time. */
     const v = w.fake.voice = {
       read: [], place: null,
-      sound: to => { on = to; heard.forEach(f => f({ drawn: true, on })); if (on && waiting) { v.read.push(waiting); waiting = null; } },
-      finish: code => { const f = end; end = null; waiting = null; f?.(code); },
+      sound: to => { on = to; heard.forEach(f => f({ drawn: on || !!v.place, on })); },
+      finish: code => { const f = end; end = null; f?.(code); },
     };
     caps.tts = {
       speak: (text, how) => new Promise((done, fail) => {
         if (options.voiceFails) return fail({ code: options.voiceFails });
         v.finish('stopped');
+        if (!on) return fail({ code: 'stopped' });
         end = code => code ? fail({ code }) : done({ playedMs: 500 });
-        if (on) v.read.push({ text, ...how }); else waiting = { text, ...how };
+        v.read.push({ text, ...how });
       }),
       stop: async () => v.finish('stopped'),
-      soundButton: async slot => { v.place = slot?.id || null; return options.voice === 'theirs'; },
+      soundButton: async slot => { v.place = slot?.id || null; if (options.voice === 'theirs') setTimeout(() => heard.forEach(f => f({ drawn: on || !!v.place, on }))); return options.voice === 'theirs'; },
       onSound: f => { heard.push(f); return () => {}; },
     };
   }
