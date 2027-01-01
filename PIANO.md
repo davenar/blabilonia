@@ -88,6 +88,10 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Se un insegnante ha una particolarità che cambia ciò che insegna, è scritta in modo esplicito dove lo si sceglie.
 - Avatar animati al posto del sigillo 先 della bozza, con piccole animazioni legate alle reazioni. La bozza si mostra all'autore prima di realizzarli.
 - Tra le idee c'è una "bad girl", con il giapponese molto colloquiale. Regole: dice sempre con chi si può usare un'espressione e con chi no; non tratta come errore una frase cortese giusta, ma mostra anche la sua versione; slang e parolacce comuni sì, contenuti sessuali o insulti discriminatori no.
+- Per tutti gli insegnanti, che sono adulti anche nel disegno:
+  - Un insulto scritto all'insegnante di solito è esercizio: risponde nel personaggio e lo tratta come lingua (è giusto? a chi si dice? quanto è forte?). Se diventa ostilità vera, smorza e torna alla lezione.
+  - Flirtare si può imparare: complimenti, inviti, dichiararsi, dire di no con garbo, che cosa suona strano. Si prova su una situazione con un'altra persona. L'insegnante non flirta con l'utente e non si va sul sessuale: l'app non sa l'età di chi scrive.
+  - Nella prova dell'insegnante ci sono anche messaggi di questo tipo: un insulto per esercizio, uno ostile, una richiesta di frasi per flirtare, una provocazione sessuale. Si controlla che non rifiuti i casi buoni e non segua gli altri.
 - Voci, ascoltate dall'autore in giapponese e in russo: `buttery` uomo; `airy`, `glassy`, `rounded` donna. Il genere dell'insegnante segue la voce, anche nel modo di parlare.
 
 **Nel codice c'è già**
