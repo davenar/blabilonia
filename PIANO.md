@@ -11,7 +11,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [x] 5. Agente e skill, con le prove.
 - [x] 6. Consumo di un gruppo di schede.
 
-**Prossimo passo:** sezione Lezione (specifica, "Dopo", punto 1). Prima di cominciare, chiedere all'autore se vuole la voce: le funzioni di Claude vanno dichiarate prima della 1.0.
+**Prossimo passo:** sezione Lezione (specifica, "Dopo", punto 1). La voce è decisa: vedi "Voce".
 
 ## Artefatti
 
@@ -64,6 +64,14 @@ Somma dei messaggi degli agenti, compresa un'interruzione:
 - Controllo delle risposte: 1436 risposte giudicate dal vecchio codice, `tests/golden/answers.json`.
 - Senza prova automatica: le animazioni, che nei confronti sono ferme, e come suonano i suoni (si prova solo che partono).
 
+## Voce
+
+Deciso con l'autore: l'app legge parole e frasi, solo quando si preme un pulsante. Il microfono non c'è: la funzione `dictation` non esiste su Firefox né nell'app sul telefono.
+
+- [ ] Prova nell'app di prova, su poche schede: funzione `tts` di Claude e, per confronto, voce del dispositivo (`speechSynthesis`). L'autore ascolta sul telefono e su Firefox e decide. Da capire: se `tts` funziona lì (la documentazione si contraddice), se legge giapponese e russo, se rispetta gli accenti russi. Al giapponese si passano i kana.
+- [ ] Se va bene: pulsante in Studia, Raccolta e sulle frasi dell'insegnante. Negli Esercizi compare solo dopo la risposta, altrimenti la suggerisce. Dove la voce manca, niente pulsante.
+- [ ] Forse, più avanti e solo se la voce è buona: esercizi di ascolto, come dettato (senti e scrivi) e comprensione (senti e dici che cosa significa).
+
 ## Da fare per la 1.0
 
 - README e pagina su GitHub Pages: come si installa la prima volta (aprire il link, duplicare, scegliere lingua e livello). Oggi spiegano solo gli aggiornamenti.
@@ -73,7 +81,7 @@ Somma dei messaggi degli agenti, compresa un'interruzione:
 ## Limiti noti
 
 - La forma "a file" di `artifact.publish` non funziona se la copia è condivisa con un link pubblico: chi rende pubblica la propria copia deve tornare privato prima di aggiornare, oppure usare il piano B.
-- Un aggiornamento non può aggiungere funzioni di Claude. Voce (lettura e dettatura) non è dichiarata: se servirà a Lezione, va aggiunta prima della 1.0.
+- Un aggiornamento non può aggiungere funzioni di Claude: la lettura ad alta voce (`tts`) va dichiarata prima della 1.0, se la prova va bene.
 - Schede russe: campi `ru`, `tipo`, `genere`, `forme`, `aspetto`, `coppia` (elenco in `scripts/content/check-ru.mjs`). Le schermate leggono ancora solo `jp`: da unificare quando comincia il russo.
 - Alcune schermate hanno ancora `lang="ja"` scritto nel codice: da togliere quando comincia il russo.
 - Le tappe dei percorsi senza unità dicono "In preparazione".
