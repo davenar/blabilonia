@@ -17,7 +17,9 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [x] 1. Conversazione con un insegnante neutro: schermata, salvataggio, ripresa, Home, Diario, oro, reazioni lette da sole. Provata con Claude simulato.
 - [ ] L'autore prova la conversazione e la voce nell'app di prova: app per Windows, browser, Android.
 - [ ] 2. Insegnanti: scelta con l'autore, poi bozza di avatar, animazioni e schermata di scelta, poi il suo sì.
-- [ ] 3. Prova dell'insegnante con 20 messaggi, poi una più breve per ogni personaggio.
+  - Proposti il 1 gennaio 2027, in attesa della scelta: Haruka, bibliotecaria di Kyoto (`rounded`, standard); Kenji, cuoco di Osaka (`buttery`, anche dialetto di Osaka con la forma standard accanto); Rei, bassista di Tokyo, la "bad girl" (`glassy`, forma piana, slang e parolacce comuni, dicendo con chi si usano); Daichi, guida di montagna (`buttery`, situazioni di viaggio); signora Tanaka, ex locandiera (`airy`, formule molto cortesi). Consigliati i primi tre.
+- [x] 3a. Prova dell'insegnante neutro: 20 messaggi con Sonnet e il testo esatto che manda l'app. Errori visti 10 su 10, correzioni sbagliate 0 su 10, formato sempre giusto. Gli errori erano quasi tutti dei tipi nominati nelle regole, uno per messaggio: con errori più rari può andare peggio.
+- [ ] 3b. Una prova più breve per ogni personaggio.
 - [ ] 4. "Fammi un test" tra i livelli iniziali.
 
 ## Artefatti
@@ -91,6 +93,7 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Ragionamento dell'insegnante: lo sceglie l'utente nelle Impostazioni, Preciso (all'inizio) o Veloce (`effort: 'low'`).
 - Dopo la lezione la conversazione si rilegge dal Diario e si può cancellare. Una lezione pesa circa 15 KB su 100 MB di database, e si carica solo quando si apre.
 - Oro: vale anche la parola scritta in romaji, e fa contare pure i suoi kanji. L'oro arriva solo su schede già studiate.
+- L'insegnante non dà per scontato se chi studia è un uomo o una donna.
 - Kanji nelle frasi dell'insegnante: solo quelli con la scheda almeno a germoglio, il resto in kana.
 
 **Come funziona**
