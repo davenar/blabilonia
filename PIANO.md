@@ -19,6 +19,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [ ] 2. Insegnanti: scelta con l'autore, poi bozza di avatar, animazioni e schermata di scelta, poi il suo sì.
   - Proposti il 1 gennaio 2027, in attesa della scelta: Haruka, bibliotecaria di Kyoto (`rounded`, standard); Kenji, cuoco di Osaka (`buttery`, anche dialetto di Osaka con la forma standard accanto); Rei, bassista di Tokyo, la "bad girl" (`glassy`, forma piana, slang e parolacce comuni, dicendo con chi si usano); Daichi, guida di montagna (`buttery`, situazioni di viaggio); signora Tanaka, ex locandiera (`airy`, formule molto cortesi). Consigliati i primi tre.
 - [x] 3a. Prova dell'insegnante neutro: 20 messaggi con Sonnet e il testo esatto che manda l'app. Errori visti 10 su 10, correzioni sbagliate 0 su 10, formato sempre giusto. Gli errori erano quasi tutti dei tipi nominati nelle regole, uno per messaggio: con errori più rari può andare peggio.
+- [x] Genere dell'utente, al primo avvio e in Impostazioni → Profilo. Provato con Sonnet in 8 messaggi (uomo, donna, non detto): genere giusto in italiano e nelle parole per dire "io", nessuna correzione sbagliata. Negli esempi delle unità c'è ancora ぼく per tutti.
 - [ ] 3b. Una prova più breve per ogni personaggio.
 - [ ] 4. "Fammi un test" tra i livelli iniziali.
 
