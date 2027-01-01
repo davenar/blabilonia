@@ -4,8 +4,15 @@
 .lbar{position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -16px;padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line)}
 .lbar h1{flex:1;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbar h1 [lang=ja]{font-family:inherit}
 .lbar button{flex:none;border-radius:22px;padding:4px 14px}.lbar [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent;font-weight:700}
-.tea{align-self:start;width:min(100%,560px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}
-.tea>.hanko{margin-top:4px}.tea>div{background:var(--sheet);border:1.5px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 14px;display:grid;gap:10px}
+.tea{align-self:start;width:min(100%,600px);display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 10px;align-items:start}
+/* The portrait beside a message, like a photo, with the name under it. */
+.side{display:grid;gap:5px;width:76px;min-height:0;padding:0;border:0;background:none}.side small{font-size:14px;line-height:1.15;text-align:center;color:var(--soft);font-weight:500}.side small[lang=ja]{font-size:15px}
+.bye{display:flex;align-items:center;gap:16px}
+.cast{display:grid;gap:10px}.cast button{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border-radius:14px;padding:10px}.cast [aria-pressed=true]{border-color:var(--shu);box-shadow:0 0 0 1.5px var(--shu)}.cast button>span:last-child{display:grid;gap:2px;line-height:1.35}.cast b{font:600 20px/1.2 var(--pen)}.cast small{font-size:15px;color:var(--soft)}
+.act2{display:grid;gap:12px;padding-bottom:20px}.act2 .pri{min-height:54px;font-size:19px}#ltalk>.link{justify-self:start;align-self:start}
+.tastes.tastes{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.tastes li{display:flex;align-items:center;background:var(--bg);border-radius:22px;padding-left:14px}.tastes button{border:0;background:none;min-width:44px;padding:0;border-radius:22px}
+#foto{border:0;padding:0;background:var(--sheet);color:var(--ink);border-radius:18px;overflow:hidden;width:min(400px,calc(100vw - 32px))}#foto::backdrop{background:rgb(0 0 0/.6)}#foto .big{display:block;width:100%;padding:0;border:0;border-radius:0;background:none}#foto .big:active{transform:none}#foto .face{width:100%;aspect-ratio:240/289;max-height:calc(100dvh - 110px);border-radius:0}#foto .cap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}#foto b{font:600 22px/1.2 var(--pen)}
+.tea>.bub{background:var(--sheet);border:1.5px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 14px;display:grid;gap:10px}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-left:3px solid var(--shu);padding-left:12px}
 .says{display:grid;gap:1px;text-align:left;min-height:0;padding:0;border:0;border-radius:0;background:none}.says:disabled{opacity:1}.says:active{transform:none}
 .says [lang=ja]{font-size:24px;line-height:1.4}.says [lang=ja]>span{display:inline-block}.says i{font-style:normal;color:var(--soft)}

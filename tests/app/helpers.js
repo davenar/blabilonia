@@ -29,6 +29,6 @@ export { expect };
 
 /** The versions in versione.json. */
 export const NOW = JSON.parse((await import('node:fs')).readFileSync(new URL('../../versione.json', import.meta.url), 'utf8'));
-export const SETTINGS = { formato: NOW.dati, nome: 'Prova', lingua: 'ja', livelli: { ja: 'hira' }, versione: { n: NOW.app, dal: '2027-01-01' } };
+export const SETTINGS = { formato: NOW.dati, nome: 'Prova', lingua: 'ja', livelli: { ja: 'hira' }, insegnanti: { ja: 'shiori' }, versione: { n: NOW.app, dal: '2027-01-01' } };
 /** Documents of a user who has already started. */
 export const started = (more = {}) => ({ 'app/impostazioni': SETTINGS, ...more });

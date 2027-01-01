@@ -13,6 +13,7 @@ import { home, homeClick } from './sections/home.js';
 import { shelf } from './sections/paths.js';
 import { S, quiz, quizClick, stop } from './sections/quiz.js';
 import { lesson, lessonClick } from './sections/lesson.js';
+import { portraitClick } from './sections/portrait.js';
 import { recipes } from './sections/recipes.js';
 import { noted, saveBackup, settings, settingsClick } from './sections/settings.js';
 import { sources } from './sections/sources.js';
@@ -65,7 +66,7 @@ function click(e) {
   if (b.id === 'more') return menu($('menu').hidden);
   if (!$('welcome').hidden) { welcomeClick(d, restart); return; }
   if (!$('impostazioni').hidden && settingsClick(d, restart)) return;
-  for (const f of [voiceClick, talkClick, lessonClick, diaryClick, homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
+  for (const f of [voiceClick, talkClick, portraitClick, lessonClick, diaryClick, homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
   if (d.k) { const w = all('cards').filter(c => L.reading(c) && c.jp.includes(d.k)).slice(0, 3).map(c => c.jp).join(', '); toast(L.signHelp(d.k) + (w ? ' Es. ' + w : '')); }
   else if (d.soon) toast(`${d.soon}: in preparazione.`);
   else if (d.go) go(d.go);

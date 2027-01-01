@@ -42,8 +42,11 @@
  * @property {(c: any) => string} voiced a card as the voice must get it, '' when it has more than one reading
  * @property {(s: string) => string} voicedText a reading or a sentence of a card as the voice must get it
  * @property {import('./engine/teacher.js').Teacher[]} teachers
+ * @property {(t: import('./engine/teacher.js').Teacher) => {text: string, native: boolean}} teacherName the name in the language once its signs have been studied
+ * @property {(id: string, how: {small?: boolean, mood?: string, label?: string}) => string} portrait the drawing of a teacher
+ * @property {(id: string, mood: string) => number} moodTime how long a gesture takes, in milliseconds
  * @property {() => string} teacherLevel where the student is, for the teacher
- * @property {() => string} teacherRules how the teacher writes this language, and what is not a mistake
+ * @property {(t: import('./engine/teacher.js').Teacher) => string} teacherRules how the teacher writes this language, and what is not a mistake
  * @property {string} teacherSample an answer in the right format
  * @property {(w: import('./engine/lesson.js').Word, text: string) => boolean} wordSaid whether a text of the teacher has this word
  * @property {(w: import('./engine/lesson.js').Word) => string[]} cardsOf the cards of a word

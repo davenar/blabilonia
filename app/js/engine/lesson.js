@@ -11,7 +11,7 @@
 /** @typedef {{t: 'react'|'say'|'text', text: string, ro?: string, it?: string}} Part */
 /** @typedef {[string, string, string]} Word how it is written, how it is read, as the student wrote it */
 /** @typedef {{id: string, name: string, error: string, jp: string, ro: string}} Mistake */
-/** @typedef {{words: Word[], mistakes: Mistake[], right: string[], done: string, next: string, title: string, close: boolean}} Notes */
+/** @typedef {{words: Word[], mistakes: Mistake[], right: string[], done: string, next: string, title: string, close: boolean, tastes?: string[]}} Notes */
 
 const MARK = { '!': /** @type {const} */ ('react'), '>': /** @type {const} */ ('say') };
 const clip = (s, n) => (typeof s === 'string' ? s.trim().slice(0, n) : '');
@@ -44,12 +44,28 @@ export function notes(raw) {
   let d = {};
   const tail = raw.split(/^\s*---.*$/m).slice(1).join('\n'), a = tail.indexOf('{'), b = tail.lastIndexOf('}');
   try { d = JSON.parse(tail.slice(a, b + 1)) || {}; } catch { /* the message is still good to read */ }
+  const tastes = list(d.gusti).map(g => clip(g, 60)).filter(Boolean).slice(0, 3);
   return {
     words: list(d.usate).filter(w => Array.isArray(w) && w.length === 3 && w.every(x => typeof x === 'string' && x.trim())).slice(0, 20).map(w => /** @type {Word} */ (w.map(x => clip(x, 60)))),
     mistakes: list(d.errori).filter(e => isId(e?.id) && clip(e.nome, 60) && clip(e.errore, 200)).slice(0, 4).map(e => ({ id: e.id, name: clip(e.nome, 60), error: clip(e.errore, 200), jp: clip(e.frase, 120), ro: clip(e.romaji, 160) })),
     right: list(d.giusti).filter(isId).slice(0, 6),
     done: clip(d.fatto, 200), next: clip(d.prossima, 120), title: clip(d.titolo, 40), close: d.chiudi === true,
+    ...(tastes.length ? { tastes } : {}),
   };
+}
+
+/** What the face of the teacher says with a message. @param {string} raw @param {boolean} first the lesson begins with it @returns {'fix'|'hello'|'happy'|'calm'} */
+export function mood(raw, first) {
+  const n = notes(raw);
+  return n.mistakes.length ? 'fix' : first || n.close ? 'hello' : reaction(raw, true) ? 'happy' : 'calm';
+}
+
+/** How many tastes are kept: the oldest make room. */
+const TASTES = 30;
+/** The tastes after a message, the same list when there is nothing new. @param {string[]} now @param {string[]} more */
+export function tastesAfter(now, more) {
+  const same = s => bare(s), known = new Set(now.map(same)), fresh = more.filter(g => !known.has(same(g)) && known.add(same(g)));
+  return fresh.length ? [...now, ...fresh].slice(-TASTES) : now;
 }
 
 const bare = s => s.toLowerCase().normalize('NFKC').replace(/[\s.,;:!?。、！？「」"'’·-]/g, '');

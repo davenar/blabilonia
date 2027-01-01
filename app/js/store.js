@@ -4,7 +4,7 @@ import { toast } from './util.js';
 import { BACKUP_TYPE, convert } from './engine/formats.js';
 import { changes } from './engine/imports.js';
 
-/** @typedef {{formato: number, nome: string, lingua: string, livelli: Record<string, string>, genere?: 'uomo'|'donna'|'no', ragionamento?: ''|'veloce', versione?: {n: string, dal: string, letta?: string}}} Settings */
+/** @typedef {{formato: number, nome: string, lingua: string, livelli: Record<string, string>, genere?: 'uomo'|'donna'|'no', ragionamento?: ''|'veloce', insegnanti?: Record<string, string>, versione?: {n: string, dal: string, letta?: string}}} Settings */
 
 /** Collections saved for each language, under lingue/<id>/. */
 export const USER = ['stats', 'kana', 'schede', 'personali', 'unita', 'sessions', 'topics', 'diario', 'lezione'];

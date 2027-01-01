@@ -3,14 +3,16 @@ import { teacher as claude } from '../claude.js';
 import { compose } from '../content.js';
 import { all, stage, stt } from '../engine/cards.js';
 import { day, localDay } from '../engine/dates.js';
-import { GOLD_DAYS, notes, reaction, topicsAfter, useOn, used } from '../engine/lesson.js';
-import { turns } from '../engine/teacher.js';
+import { GOLD_DAYS, mood, notes, reaction, tastesAfter, topicsAfter, useOn, used } from '../engine/lesson.js';
+import { chosen, tastes, teacherOf, turns } from '../engine/teacher.js';
 import { L } from '../language.js';
 import { D, app, put } from '../store.js';
 import { $, arr, esc, mem } from '../util.js';
 import { askForSound, react } from '../voice.js';
 import { gold } from './gold.js';
-import { fromTeacher, sentence, sign, talk, teacherOf } from './talk.js';
+import { fill, place, side, speaking } from './portrait.js';
+import { fromTeacher, sentence, talk } from './talk.js';
+import { NOTICE, choose, pick, teacherList } from './teachers.js';
 
 /** Where the lesson in progress is kept. */
 const OPEN = 'lezione/aperta';
@@ -26,6 +28,11 @@ let wrong = '';
 let ended = '';
 /** Claude cannot be used here at all. */
 let absent = false;
+/** The teacher about to be chosen, '' when nobody is choosing. */
+let picking = '';
+/** The teacher there was when the choice was opened: if it changes elsewhere, the choice is made. */
+let before;
+const choosing = () => { before = chosen()?.id; picking = before || L.teachers[0].id; };
 
 /* ---- what to talk about ---- */
 /** @returns {{title: string, sub: string, topic: import('../engine/teacher.js').Topic}[]} */
@@ -49,7 +56,7 @@ const mine = l => l.messaggi.filter(m => m.da === 'tu').length;
 function begin(title, topic, text) {
   const t = new Date();
   ended = wrong = '';
-  save({ id: `s-${day()}-${String(t.getHours()).padStart(2, '0')}${String(t.getMinutes()).padStart(2, '0')}${String(t.getSeconds()).padStart(2, '0')}`, titolo: title, tema: topic, insegnante: teacherOf('').id, dal: t.toISOString(), messaggi: text ? [{ da: 'tu', testo: text }] : [], usate: [], errori: [], fatto: '', prossima: '' });
+  save({ id: `s-${day()}-${String(t.getHours()).padStart(2, '0')}${String(t.getMinutes()).padStart(2, '0')}${String(t.getSeconds()).padStart(2, '0')}`, titolo: title, tema: topic, insegnante: teacherOf(chosen()?.id).id, dal: t.toISOString(), messaggi: text ? [{ da: 'tu', testo: text }] : [], usate: [], errori: [], fatto: '', prossima: '' });
   askForSound();
   ask();
 }
@@ -60,6 +67,7 @@ function learn(l, raw) {
   if (!said) return out;
   for (const [id, t] of Object.entries(topicsAfter(D.topics, n, today))) put('topics/' + id, t);
   out.errori = [...l.errori, ...n.mistakes.map(e => ({ nome: e.name, errore: e.error, frase: e.jp, romaji: e.ro }))].slice(-20);
+  if (n.tastes && teacherOf(l.insegnante).tastes) { const was = tastes(), now = tastesAfter(was, n.tastes); if (now !== was) put('diario/gusti', { lista: now }); }
   const ids = new Set(used(n.words, said, before, L.wordSaid).flatMap(L.cardsOf));
   for (const id of ids) {
     const c = { ...D.cards[id], id }, r = useOn(arr(c.uses), today, { studied: stage(c) > 0, gold: stage(c) === 5 });
@@ -153,48 +161,55 @@ const pips = n => `<span class="pipz" role="img" aria-label="${n} su ${GOLD_DAYS
 function endPage(s) {
   const words = arr(s.usate).filter(id => D.cards[id]).map(id => ({ ...D.cards[id], id })).sort((a, b) => +L.isSign(a) - +L.isSign(b)), some = words.slice(0, 8);
   const part = (t, h) => h ? `<div><h3>${t}</h3>${h}</div>` : '';
-  return `<div><h1>Lezione finita</h1></div><div class="sheet pan lsum">${part('Che cosa hai fatto', `<p>${L.jaIn(s.done)}</p>`)}
-  ${part('Errori', arr(s.errori).map((e, i) => `<p>${L.jaIn(e.errore)}</p>${e.frase ? sentence({ text: e.frase, ro: e.romaji }, `e-${i}`, teacherOf(s.insegnante).voice) : ''}`).join(''))}
+  const t = teacherOf(s.insegnante);
+  return [`<div class="bye">${side(t, 'hello', true)}<h1>Lezione finita</h1></div>`, `<div class="sheet pan lsum">${part('Che cosa hai fatto', `<p>${L.jaIn(s.done)}</p>`)}
+  ${part('Errori', arr(s.errori).map((e, i) => `<p>${L.jaIn(e.errore)}</p>${e.frase ? sentence({ text: e.frase, ro: e.romaji }, `e-${i}`, t.voice) : ''}`).join(''))}
   ${part('Prossima volta', s.next && `<p>${L.jaIn(s.next)}</p>`)}
-  ${part('Parole usate bene', some.map(c => { const n = Math.min(GOLD_DAYS, arr(c.uses).length); return `<div class="wd"><span lang="${L.id}">${esc(c.jp)}</span><span>${esc(c.it.split(',')[0])}<br><small>${n} ${n === 1 ? 'giorno' : 'giorni'} su ${GOLD_DAYS} ${pips(n)}</small></span></div>`; }).join('') + (words.length > some.length ? `<p class="soft small">E altre ${words.length - some.length}.</p>` : ''))}</div>
-  <div class="two2"><button type="button" class="pri" data-do="lnew">Nuova lezione</button><button type="button" data-go="diario">Apri il diario</button></div>`;
+  ${part('Parole usate bene', some.map(c => { const n = Math.min(GOLD_DAYS, arr(c.uses).length); return `<div class="wd"><span lang="${L.id}">${esc(c.jp)}</span><span>${esc(c.it.split(',')[0])}<br><small>${n} ${n === 1 ? 'giorno' : 'giorni'} su ${GOLD_DAYS} ${pips(n)}</small></span></div>`; }).join('') + (words.length > some.length ? `<p class="soft small">E altre ${words.length - some.length}.</p>` : ''))}</div>`,
+  '<div class="two2"><button type="button" class="pri" data-do="lnew">Nuova lezione</button><button type="button" data-go="diario">Apri il diario</button></div>'];
 }
 function startPage() {
   offered = proposals();
-  return `<div><h1>Lezione</h1></div><div class="tea">${sign(teacherOf(''))}<div><p>Di che cosa parliamo?</p></div></div><div class="ways">${offered.map((o, i) => `<button type="button" data-way="${i}"><b>${L.jaIn(o.title)}</b>${o.sub ? `<small>${L.jaIn(o.sub)}</small>` : ''}</button>`).join('')}</div>`;
+  return ['<div><h1>Lezione</h1></div>', `<div class="tea">${side(teacherOf(chosen()?.id), 'hello', true)}<div class="bub"><p>Di che cosa parliamo?</p></div></div>`, `<div class="ways">${offered.map((o, i) => `<button type="button" data-way="${i}"><b>${L.jaIn(o.title)}</b>${o.sub ? `<small>${L.jaIn(o.sub)}</small>` : ''}</button>`).join('')}</div>`, '<button type="button" class="link" data-do="lwho">Cambia insegnante</button>'];
 }
+/** Who teaches: before the first lesson, and whenever the user wants to change. */
+const pickPage = () => ['<div><h1>Con chi fai lezione?</h1></div>', teacherList(picking), `<div class="act2"><button type="button" class="pri" data-do="lchose">Continua</button><p class="soft small">${NOTICE}</p></div>`];
+/** The answer on its way, or the thinking before it. */
+const coming = l => fromTeacher(now.text, l.id + '-now', teacherOf(l.insegnante), !now.text ? 'think' : mood(now.text, !l.messaggi.some(m => m.da === 'ins')), true);
 function talkPage(l) {
   const t = teacherOf(l.insegnante), last = l.messaggi.at(-1), full = l.messaggi.length >= MOST;
   const close = last?.da === 'ins' && !now && (full || (notes(last.testo).close && mine(l) > (l.continua || 0)));
-  return talk(l.messaggi, l.id, t)
-    + (now ? fromTeacher(now.text, l.id + '-now', t).replace('class="tea"', 'class="tea" id="lnow"') : '')
-    + (!now && (wrong || last?.da !== 'ins') ? `<div class="warn">${wrong ? `<p role="alert">${wrong}</p>` : ''}${last?.da !== 'ins' && !absent ? '<button type="button" data-do="lagain">' + (last ? 'Chiedi la risposta' : 'Comincia') + '</button>' : ''}</div>` : '')
-    + (close ? `<div class="two2"><button type="button" class="pri" data-do="lend">Finisci</button>${full ? '' : '<button type="button" data-do="lgo">Continua</button>'}</div>` : '');
+  return [...talk(l.messaggi, l.id, t, !now), now ? coming(l) : '',
+    !now && (wrong || last?.da !== 'ins') ? `<div class="warn">${wrong ? `<p role="alert">${wrong}</p>` : ''}${last?.da !== 'ins' && !absent ? '<button type="button" data-do="lagain">' + (last ? 'Chiedi la risposta' : 'Comincia') + '</button>' : ''}</div>` : '',
+    close ? `<div class="two2"><button type="button" class="pri" data-do="lend">Finisci</button>${full ? '' : '<button type="button" data-do="lgo">Continua</button>'}</div>` : ''].filter(Boolean);
 }
 const low = () => { const m = $('main'); return m.scrollHeight - m.scrollTop - m.clientHeight < 80; };
 const down = () => { $('main').scrollTop = $('main').scrollHeight; };
 /** The text on its way: only its bubble is drawn again. */
 function stream() {
-  const e = $('lnow'), l = openLesson();
-  if (!e || !l || $('lezione').hidden) return;
+  const box = $('ltalk'), l = openLesson();
+  if (!l || $('lezione').hidden || shown !== l.id) return;
   const stay = low();
-  e.innerHTML = fromTeacher(now.text, l.id + '-now', teacherOf(l.insegnante)).replace(/^<div class="tea">|<\/div>$/g, '');
+  place(box, l.messaggi.length, coming(l));
+  speaking(box);
   if (stay) down();
 }
 let shown = '';
 /** Draw the screen from the data. The box for the message stays, with what is written in it. @param {boolean|string} [sent] */
 export function lesson(sent) {
   const l = openLesson(), s = !l && ended && D.sessions?.[ended], stay = sent === true || shown !== (l?.id || '') || low(), old = $('main').scrollTop;
-  const phase = l ? 'talk' : s ? 'end' : 'start';
+  if (picking && chosen()?.id !== before) picking = '';
+  if (!l && !s && !picking && !chosen()) choosing();
+  const phase = l ? 'talk' : s ? 'end' : picking ? 'pick' : 'start';
   $('lezione').classList.toggle('noro', mem.get('ro') === '0');
   $('lbar').hidden = !l;
-  $('lform').hidden = absent || phase === 'end' || (!!l && l.messaggi.length >= MOST);
+  $('lform').hidden = absent || phase === 'end' || phase === 'pick' || (!!l && l.messaggi.length >= MOST);
   $('lro').setAttribute('aria-pressed', String(mem.get('ro') !== '0'));
   if (l) $('ltitle').innerHTML = L.jaIn(l.titolo);
   $('lans').placeholder = l ? 'Scrivi in giapponese o in italiano' : 'Oppure scrivi tu';
   $('lsend').textContent = now ? '■' : '↑';
   $('lsend').setAttribute('aria-label', now ? 'Ferma' : 'Invia');
-  $('ltalk').innerHTML = (absent && !l ? `<p class="msg">${DENIED}</p>` : '') + (l ? talkPage(l) : s ? endPage(s) : startPage());
+  fill($('ltalk'), [...(absent && !l ? [`<p class="msg">${DENIED}</p>`] : []), ...(l ? talkPage(l) : s ? endPage(s) : picking ? pickPage() : startPage())]);
   grow();
   if (l && stay) down(); else $('main').scrollTop = l ? old : 0;
   shown = l?.id || '';
@@ -216,6 +231,9 @@ export function lessonClick(d) {
   else if (d.do === 'lend') finish();
   else if (d.do === 'lgo') { const l = openLesson(); save({ ...l, continua: mine(l) }); lesson(); $('lans').focus(); }
   else if (d.do === 'lagain') ask();
+  else if (d.teacher) { picking = d.teacher; pick($('ltalk'), picking); }
+  else if (d.do === 'lwho') { choosing(); lesson(); }
+  else if (d.do === 'lchose') { choose(picking); picking = ''; lesson(); }
   else if (d.do === 'lnew') { ended = ''; lesson(); }
   else if (d.do === 'lro') { mem.set('ro', mem.get('ro') === '0' ? '1' : '0'); lesson(); }
   else return false;

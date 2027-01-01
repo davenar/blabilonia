@@ -6,7 +6,9 @@ import { KB, KD, hira } from './kana.js';
 import { chars, kn, mark } from './kana-progress.js';
 import { hana, scene } from './scene.js';
 import { ktab, openTab, tableClick, tq } from './table.js';
-import { TEACHERS, cardsOf, teacherLevel, teacherRules, teacherSample, wordSaid } from './teacher.js';
+import { moodTime, portrait } from './portraits.js';
+import { cardsOf, teacherLevel, teacherRules, teacherSample, wordSaid } from './teacher.js';
+import { TEACHERS, teacherName } from './teachers.js';
 import { chunk, jaIn, jp, toks } from './text.js';
 
 const hasK = c => /[一-龯]/.test(c.jp);
@@ -78,6 +80,9 @@ export const language = {
   voiced: c => (c.kind === 'kanji' ? '' : plain(c.kind === 'katakana' ? c.jp : c.kana || c.jp)),
   voicedText: s => plain(s),
   teachers: TEACHERS,
+  teacherName,
+  portrait,
+  moodTime,
   teacherLevel,
   teacherRules,
   teacherSample,

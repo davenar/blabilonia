@@ -7,7 +7,9 @@ import { flower } from '../drawings.js';
 import { L } from '../language.js';
 import { go } from '../nav.js';
 import { $, arr, esc, mem } from '../util.js';
-import { talk, teacherOf } from './talk.js';
+import { teacherOf } from '../engine/teacher.js';
+import { wake } from './portrait.js';
+import { talk } from './talk.js';
 /** Something to show. */
 export const hasDiary = () => ['sessions', 'topics', 'diario'].some(c => Object.keys(D[c] || {}).length > 0);
 export function diary(id) {
@@ -45,10 +47,11 @@ async function again(id) {
   const draw = body => {
     e.innerHTML = `<div class="chips"><button type="button" data-go="diario">Torna al diario</button><button type="button" data-do="ro">${mem.get('ro') === '0' ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div><h1>${L.jaIn(s.title)}</h1><p class="soft">${itDate(s.date)}</p></div><div class="past ${mem.get('ro') === '0' ? 'noro' : ''}">${body}</div>
   ${sure === id ? `<div class="warn"><p>Cancellare questa lezione? Errori e parole restano.</p><div class="chips"><button type="button" data-do="dno">Annulla</button><button type="button" class="pri" data-drop="${esc(id)}">Cancella</button></div></div>` : `<button type="button" class="link" data-ask="${esc(id)}">Cancella la lezione</button>`}`;
+    wake(e);
   };
   if (!e.querySelector('.past')) draw('<p class="msg" role="status">Apro la lezione…</p>');
   const c = await conversation(id).catch(() => null);
-  if (location.hash === '#diario-' + id) draw(c ? talk(arr(c.messaggi), 'd-' + id, teacherOf(c.insegnante)) : '<p class="msg">La lezione non si apre. Riprova più tardi.</p>');
+  if (location.hash === '#diario-' + id) draw(c ? talk(arr(c.messaggi), 'd-' + id, teacherOf(c.insegnante)).join('') : '<p class="msg">La lezione non si apre. Riprova più tardi.</p>');
 }
 /** @returns {boolean} true when the click was for a past lesson */
 export function diaryClick(d) {

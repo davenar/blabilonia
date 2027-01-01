@@ -5,6 +5,8 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 ## 0.6.0
 
 - Lezione: una conversazione in giapponese con l’insegnante, che corregge mentre parlate.
+- Quattro insegnanti, ognuno con il suo carattere, la sua voce e il suo modo di parlare. Si cambia tra una lezione e l’altra.
+- Tocca il ritratto dell’insegnante per vederlo in grande.
 - Puoi partire da un errore, dalla grammatica in corso o da quello che vuoi. Una lezione interrotta si riprende.
 - Argomenti, errori e lezioni fatte restano nel Diario, dove ogni conversazione si rilegge.
 - Una scheda usata bene in Lezione in 3 giorni diversi diventa d’oro.

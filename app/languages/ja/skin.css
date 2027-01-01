@@ -1,3 +1,4 @@
+@import url("portraits.css");
 /* Japanese skin: sepia school stationery, traditional colours (ai, shu, matcha, kin). Dark = pure black. */
 :root{color-scheme:light dark;--bg:light-dark(#e9d9b6,#000);--hair:light-dark(#dfcca2,#120e08);--sheet:light-dark(#f5e9cf,#000);--ink:light-dark(#33261a,#e6d8bb);--soft:light-dark(#614b34,#b0a083);--line:light-dark(#ccb486,#3b3122);--grid:light-dark(#dcb39b,#4a3225);
 --ai:light-dark(#264a70,#8db4dc);--shu:light-dark(#ad321a,#f58a6b);--ma:light-dark(#54631f,#b3c367);--kin:light-dark(#855a00,#f0c052);

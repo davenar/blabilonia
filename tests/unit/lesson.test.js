@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { convert } from '../../app/js/engine/formats.js';
-import { notes, parts, reaction, topicsAfter, useOn, used } from '../../app/js/engine/lesson.js';
+import { mood, notes, parts, reaction, tastesAfter, topicsAfter, useOn, used } from '../../app/js/engine/lesson.js';
 
 globalThis.document ??= /** @type {any} */ ({ documentElement: {}, getElementById: () => null });
 const { D } = await import('../../app/js/store.js');
@@ -64,4 +64,21 @@ test('format 1 becomes 2 without losing anything, also when repeated', () => {
   const two = convert(b, 2);
   assert.deepEqual(two.lingue.ja, { ...b.lingue.ja, lezione: {}, conversazioni: {} });
   assert.deepEqual(convert({ ...two, formato: 1 }, 2), two);
+});
+test('the face follows the message: a mistake first, then hello, then a reaction', () => {
+  const wrong = '---\n{"errori":[{"id":"x","nome":"x","errore":"y"}]}', react = '! うん | un | Sì\n';
+  assert.equal(mood('Ciao\n' + wrong, true), 'fix');
+  assert.equal(mood(react + 'Ciao\n---\n{}', true), 'hello');
+  assert.equal(mood('A domani\n---\n{"chiudi":true}', false), 'hello');
+  assert.equal(mood(react + 'Ciao', false), 'happy');
+  assert.equal(mood('Ciao', false), 'calm');
+});
+test('tastes are kept once, and the oldest make room', () => {
+  const now = ['ama il ramen'];
+  assert.equal(tastesAfter(now, ['Ama il ramen.']), now);
+  assert.deepEqual(tastesAfter(now, ['non ama il caffè', 'non ama il caffè']), ['ama il ramen', 'non ama il caffè']);
+  const many = tastesAfter(Array.from({ length: 30 }, (_, i) => 'g' + i), ['nuovo']);
+  assert.equal(many.length, 30);
+  assert.equal(many.at(-1), 'nuovo');
+  assert.deepEqual(notes('x\n---\n{"gusti":["ama il tè",3,"","b","c","d"]}').tastes, ['ama il tè', 'b', 'c']);
 });

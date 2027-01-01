@@ -4,11 +4,15 @@ import { download, publishSelf } from '../claude.js';
 import { day } from '../engine/dates.js';
 import { readUpdate } from '../engine/update.js';
 import { checkUrl, closeNotice, notes, notice, version } from '../installed.js';
-import { SAVED, app, backup, replaceAll, setSettings } from '../store.js';
+import { D, SAVED, app, backup, put, replaceAll, setSettings } from '../store.js';
+import { chosen, tastes, teacherOf } from '../engine/teacher.js';
+import { L } from '../language.js';
 import { known } from '../content.js';
 import { readBackup } from '../engine/imports.js';
 import { itDate } from '../engine/dates.js';
 import { $, esc, toast } from '../util.js';
+import { wake } from './portrait.js';
+import { NOTICE, choose, pick, teacherList } from './teachers.js';
 import { GENDERS, cover, genderChips, levelChips } from './welcome.js';
 
 /** @type {{phase: ''|'ready'|'busy'|'done', update?: import('../engine/update.js').Update, error?: string, saved?: boolean}} */
@@ -36,7 +40,7 @@ function importBox() {
 function importedSettings(b) {
   const s = b.impostazioni, l = LANGUAGES.find(x => x.ready && x.id === s?.lingua);
   const ok = l && typeof s.nome === 'string' && s.livelli && l.levels.some(([k]) => k === s.livelli[l.id]);
-  return { ...(ok ? { ...app.s, nome: s.nome.slice(0, 40), ...(GENDERS.some(([k]) => k === s.genere) ? { genere: s.genere } : {}), lingua: s.lingua, livelli: { ...app.s.livelli, ...s.livelli } } : app.s), formato: version.dati };
+  return { ...(ok ? { ...app.s, nome: s.nome.slice(0, 40), ...(GENDERS.some(([k]) => k === s.genere) ? { genere: s.genere } : {}), ...(s.insegnanti && typeof s.insegnanti === 'object' ? { insegnanti: s.insegnanti } : {}), lingua: s.lingua, livelli: { ...app.s.livelli, ...s.livelli } } : app.s), formato: version.dati };
 }
 async function runImport(changed) {
   im.step = 'Importo…';
@@ -51,16 +55,27 @@ async function runImport(changed) {
   changed();
 }
 
+/** What a teacher remembers about the user: read here, and deleted one by one. */
+function tasteBox() {
+  const l = tastes(), t = L.teachers.find(x => x.tastes);
+  return l.length && t ? `<div class="field"><span>Gusti che ricorda ${esc(t.name)}</span><ul class="tastes">${l.map((g, i) => `<li><span>${esc(g)}</span><button type="button" data-taste="${i}" aria-label="Cancella: ${esc(g)}">✕</button></li>`).join('')}</ul></div>` : '';
+}
+/** A lesson in progress keeps its teacher. */
+function openNote() {
+  const o = D.lezione?.aperta;
+  return o && teacherOf(o.insegnante) !== teacherOf(chosen()?.id) ? `<p class="soft small">La lezione in corso resta con ${esc(teacherOf(o.insegnante).name)}.</p>` : '';
+}
 export function settings() {
   const s = app.s,
     l = LANGUAGES.find(x => x.id === s.lingua);
   $('impostazioni').innerHTML = `<h1>Impostazioni</h1>
-  <div class="sheet pan"><h2>Profilo</h2><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(l, s.genere, 'setgender')}</div></div>
+  <div class="sheet pan"><h2>Profilo</h2><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(l, s.genere, 'setgender')}</div>${tasteBox()}</div>
   <div class="sheet pan"><h2>Lingua</h2><div class="covers small">${LANGUAGES.map(x => cover(x, x.id === s.lingua)).join('')}</div></div>
   <div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(l, s.livelli[l.id], 'setlevel')}</div></div>
-  <div class="sheet pan"><h2>Insegnante</h2><div class="seg" style="justify-self:start" role="group" aria-label="Insegnante">${[['', 'Preciso'], ['veloce', 'Veloce']].map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore.</p></div>
+  <div class="sheet pan"><h2>Insegnante</h2>${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${[['', 'Preciso'], ['veloce', 'Veloce']].map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore.</p><p class="soft small">${NOTICE}</p></div>
   <div class="sheet pan" id="dataio"><h2>Dati</h2>${importBox()}</div>
   <div class="sheet pan" id="update"><h2>Versione ${esc(version.app)}</h2>${updateBox()}</div>`;
+  wake($('impostazioni'));
   $('sname').addEventListener('change', e => {
     const n = e.target.value.trim();
     if (n) setSettings({ nome: n });
@@ -120,6 +135,18 @@ export function settingsClick(d, changed) {
   }
   if (d.setgender) {
     setSettings({ genere: d.setgender });
+    settings();
+    return true;
+  }
+  if (d.teacher) {
+    choose(d.teacher);
+    const note = $('tnote');
+    note.innerHTML = openNote();
+    pick($('impostazioni'), d.teacher);
+    return true;
+  }
+  if (d.taste) {
+    put('diario/gusti', { lista: tastes().filter((_, i) => i !== +d.taste) });
     settings();
     return true;
   }
