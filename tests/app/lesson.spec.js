@@ -147,7 +147,7 @@ test('what the teacher and the user write is never markup', async ({ page, open 
 test('reactions are read by themselves, unless the user says no', async ({ page, open }) => {
   await open({ ...day, teacher: [REACT, REACT, REACT], voice: 'own', seed: started() });
   await write(page, 'ciao');
-  await expect.poll(() => voice(page)).toEqual([{ text: 'いいですね！', language: 'ja', rate: 1 }]);
+  await expect.poll(() => voice(page)).toEqual([{ text: 'いいですね！', language: 'ja', rate: 1, voice: 'rounded' }]);
   await expect(page.locator('#suono')).toBeHidden();
   // Still speaking: the next one keeps quiet.
   await write(page, 'ancora');
