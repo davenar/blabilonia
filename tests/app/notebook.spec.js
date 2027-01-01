@@ -75,6 +75,9 @@ async function shot(browser, info, url, seed, day, steps, hide) {
     const h = document.querySelector('main > header'); if (h) document.body.prepend(h);
     for (const e of document.querySelectorAll('h2, .vol .small')) if (names[e.textContent]) e.textContent = names[e.textContent];
   }, RENAMED);
+  // Same scroll after the removals, and no tile under the pointer.
+  await p.mouse.move(0, 0);
+  if (steps.includes(end)) await end(p);
   // The steam in the recipe drawings moves on its own: stop it on both sides.
   await p.evaluate(() => { for (const i of document.images) if (i.src.startsWith('data:image/svg')) i.src = i.src.replace(/%3C%2Fsvg%3E\s*$/, encodeURIComponent('<style>*{animation:none!important}</style></svg>')); });
   await p.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => 0))).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));

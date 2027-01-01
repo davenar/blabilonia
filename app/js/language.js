@@ -5,15 +5,21 @@
  * @property {string} id
  * @property {Record<string, string>} KIND names of the kinds of card, plural
  * @property {Record<string, string>} ONE names of the kinds of card, singular
+ * @property {Record<string, {fresh: string, many: string, learnt: string, today: string, o: string}>} TEXT names of a card in titles, and the ending of its adjectives
+ * @property {(c: any) => boolean} isSign a single sign, shown big
  * @property {[string, string][]} signs the kinds in the exercises, with their sign
  * @property {(level: string) => string[]} files content files of a level
  * @property {(c: any) => boolean} reading cards to read aloud, never studied first
  * @property {() => boolean} readingDone every sign of those cards is learnt
+ * @property {() => boolean} readingOpen those cards can already be read
  * @property {() => string[]} studyKinds kinds that can be studied now
+ * @property {() => string[]} nextKinds kinds the Home proposes, in order
+ * @property {() => string} studyNote what opens next, '' when everything is open
+ * @property {(c: any) => boolean} canWrite the card can be asked from Italian
  * @property {(c: any) => string[]} questions what an exercise can ask about a card
  * @property {(c: any) => string[]} lessonQuestions the two questions of the short quiz after a lesson
  * @property {(c: any, q: string, v: string) => 'ok'|'near'|'other'|'ko'} check
- * @property {(c: any, v: string) => boolean} readsAs the text is a right reading of the card
+ * @property {(c: any, v: string, asked: any) => boolean} readsAs the text is a right reading of the card, when another one was asked
  * @property {(c: any, ok: boolean, text: string, table: boolean) => string[]} mark count what was read, give back the wrong signs
  * @property {(c: any) => any} readingRecord what mark() changes, to undo it
  * @property {(old: any) => void} readingRestore

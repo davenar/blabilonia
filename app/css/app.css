@@ -18,3 +18,6 @@ main>header{margin:0}
 #menu .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px}
 #menu .sw{display:grid;padding:0;background:none}#menu .sw:hover{background:none}
 #fonti .link{display:inline;padding:0;min-height:0}
+/* Hiragana to study: the reading first, then a word that has it. */
+.k-hiragana{--k:light-dark(#70486f,#c79ac6);--kf:var(--muF)}.chips .k-hiragana[aria-pressed=true]{color:var(--on)}
+.k-hiragana .back .mean{font-size:20px;order:1}.k-hiragana .back .ro{font-size:34px!important}

@@ -4,7 +4,7 @@ import { S, turning } from '../../js/sections/quiz.js';
 import { kn } from './kana-progress.js';
 import { $, esc } from '../../js/util.js';
 import { G1, G2, G3, G4, GX, KB, KD, kata } from './kana.js';
-export const tq = (x, c) => c.kind === 'katakana' && x.q === 'read';
+export const tq = (x, c) => (c.kind === 'katakana' || c.kind === 'hiragana') && x.q === 'read';
 export let tk = 'kata';
 export function kanaTab() {
   const x = !$('quiz').hidden && S.q[S.i],
@@ -26,7 +26,7 @@ export function kanaTab() {
 export function openTab() {
   const x = S.q[S.i];
   if (turning || !x) return;
-  tk = 'kata';
+  tk = D.cards[x.id].kind === 'hiragana' ? 'hira' : 'kata';
   if (!x.tab && S.on === 'esercizi') {
     x.tab = 1;
     const p = D.stats[x.id] || {};

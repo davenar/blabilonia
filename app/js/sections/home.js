@@ -15,10 +15,10 @@ import { vivo } from './home-picture.js';
 export function nextUp() {
   const d = dueL(Object.keys(L.KIND)),
     dk = d.filter(c => !L.reading(c)).length,
-    s = toStudy('kanji').length ? 'kanji' : toStudy('word').length ? 'word' : '';
+    s = L.nextKinds().find(k => toStudy(k).length) || '';
   if (dk >= 5 || (d.length && (!s || fragile().length > 10)))
     return { t: 'Esercizi', s: d.length === 1 ? '1 scheda da ripassare' : `${d.length > 10 ? 'Più di 10' : d.length} schede da ripassare`, a: 'es' };
-  if (s) return { t: s === 'kanji' ? 'Kanji nuovi' : 'Parole nuove', s: `${toStudy(s).length} da studiare`, a: 'st-' + s };
+  if (s) return { t: L.TEXT[s].many, s: `${toStudy(s).length} da studiare`, a: 'st-' + s };
   if (d.length) return { t: 'Katakana', s: 'Qualche parola da leggere', a: 'es' };
   return { t: 'Ripasso libero', s: 'Le schede di oggi sono finite', a: 'free' };
 }
@@ -46,7 +46,7 @@ export function home() {
       .slice(-5);
   $('home').innerHTML =
     `${noticeBox()}<div class="hero">${pic()}<div class="in"><div><div class="gr" lang="ja">${esc(g[0])}</div><span class="ro">${esc(g[1])}</span> <span class="soft">${esc(g[2])}</span></div><button type="button" class="pri go" data-up="${n.a}">${n.t}<small>${n.s}</small><i aria-hidden="true">→</i></button></div></div>
-  <div class="home">${c ? `<div class="sheet wid w half k-${c.kind}"><h2>${c.kind === 'kanji' ? 'Kanji del giorno' : 'Parola del giorno'}</h2><button type="button" class="today" data-c="${esc(c.id)}"><span class="j" lang="ja" ${[...c.jp].length > 2 ? `style="font-size:${[...c.jp].length > 4 ? 26 : 34}px"` : ''}>${esc(c.jp)}</span><span><b>${esc(c.it)}</b><br><span class="ro">${esc(c.ro)}</span></span></button><p class="small">${esc(c.hint || c.note || (c.ex && `${c.ex.jp} ${c.ex.it}`) || '')}</p></div>` : ''}
+  <div class="home">${c ? `<div class="sheet wid w half k-${c.kind}"><h2>${L.TEXT[c.kind].today}</h2><button type="button" class="today" data-c="${esc(c.id)}"><span class="j" lang="ja" ${[...c.jp].length > 2 ? `style="font-size:${[...c.jp].length > 4 ? 26 : 34}px"` : ''}>${esc(c.jp)}</span><span><b>${esc(c.it)}</b><br><span class="ro">${esc(c.ro)}</span></span></button><p class="small">${esc(c.hint || c.note || (c.ex && `${c.ex.jp} ${c.ex.it}`) || '')}</p></div>` : ''}
   ${cp ? `<div class="sheet wid w half"><h2>Grammatica</h2><a class="today" style="text-decoration:none;color:inherit;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)" href="#percorsi-${esc(cp.id)}"><span class="hanko" lang="ja" style="font-size:26px!important;background:${cov(cp.n)}">${esc([...(cp.now?.jp || cp.jp)][0])}</span><span><b>${esc(cp.now?.title || cp.title)}</b><br><span class="soft">${esc(cp.title)}, tappa ${cp.at} di ${cp.steps.length}</span></span></a></div>` : ''}
   ${H.nota?.testo ? `<div class="sheet wid w"><h2>${esc(H.nota.titolo)}</h2>${H.nota.jp ? `<div><span lang="ja" style="font-size:30px">${esc(H.nota.jp)}</span> <span class="ro">${esc(H.nota.ro)}</span></div>` : ''}<p>${esc(H.nota.testo)}</p></div>` : ''}
   ${culHome()}

@@ -16,6 +16,7 @@ export const item = c => {
 const opened = new Set();
 let groups = {};
 export function coll() {
+  if (!L.KIND[kf]) kf = 'kanji';
   const a = all('cards').sort((x, y) => (x.n || 0) - (y.n || 0)),
     q = $('cerca').value.trim().toLowerCase();
   $('cfil').innerHTML = Object.entries(L.KIND)
@@ -26,7 +27,7 @@ export function coll() {
     (n, i) => `<button type="button" data-sf="${i}" aria-pressed="${sf === String(i)}">${plant(i, 15)}${n} ${inK.filter(c => stage(c) === i).length}</button>`,
   ).join('');
   const l = inK.filter(c => (sf === '' || stage(c) === +sf) && (!q || JSON.stringify([c.jp, c.kana, c.ro, c.it, c.kun, c.on, c.words]).toLowerCase().includes(q)));
-  const cls = kf === 'kanji' && !q ? 'kj' : 'g';
+  const cls = L.isSign({ kind: kf }) && !q ? 'kj' : 'g';
   if (q || sf !== '') {
     groups = {};
     curList = l.map(c => c.id);
@@ -65,13 +66,13 @@ export function detail(id, dir = 0) {
   const s = stt(c),
     u = Math.min(3, arr(c.uses).length),
     i = curList.indexOf(id),
-    k = c.kind === 'kanji',
+    k = L.TEXT[c.kind].o === 'o',
     e = $('det'),
     pv = i > 0 ? curList[i - 1] : '',
     nx = i >= 0 ? curList[i + 1] || '' : '',
     g = stage(c),
     lk = !known(c) && !open_(c),
-    comp = k ? all('cards').filter(x => arr(x.needs).includes(id)) : [];
+    comp = c.kind === 'kanji' ? all('cards').filter(x => arr(x.needs).includes(id)) : [];
   e.className = 'k-' + c.kind;
   e.innerHTML = `<div class="dh"><button type="button" data-n="${esc(pv)}" ${pv ? '' : 'disabled style="visibility:hidden"'} aria-label="Precedente">←</button><span class="soft">${i >= 0 ? `${i + 1} di ${curList.length}` : ''}</span><button type="button" data-n="${esc(nx)}" ${nx ? '' : 'disabled style="visibility:hidden"'} aria-label="Successiva">→</button><button type="button" data-do="close" aria-label="Chiudi">✕</button></div>
   <div class="stack fresh">${cells(c.jp, 170, g === 5)}${back(c, 3)}${made(c)}${hint(c)}${sent(c)}${arr(c.sim).length ? simB(c) : ''}

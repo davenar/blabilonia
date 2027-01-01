@@ -14,3 +14,9 @@ test('answers are judged as in the original notebook', () => {
   const wrong = cases.filter(([id, q, v, expected]) => check(cards[id], q, v) !== expected);
   assert.deepEqual(wrong, []);
 });
+test('every hiragana is read by its own romaji, and by nothing else’s', async () => {
+  const cards = Object.entries(JSON.parse(readFileSync(new URL('../../app/languages/ja/content/n5/hiragana.json', import.meta.url), 'utf8')));
+  assert.equal(cards.length, 104);
+  for (const [id, c] of cards) for (const [other, o] of cards) assert.equal(check(c, 'read', o.ro) === 'ok', c.ro === o.ro, `${id} ${other}`);
+  for (const [jp, v] of [['し', 'si'], ['つ', 'tu'], ['を', 'wo'], ['ぢ', 'di'], ['じゃ', 'jya'], ['あ', 'あ']]) assert.equal(check(cards.find(([, c]) => c.jp === jp)[1], 'read', v), 'ok', v);
+});

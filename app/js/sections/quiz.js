@@ -11,7 +11,7 @@ import { isMean } from '../engine/italian.js';
 import { back, cells, hint, made, rowc, sent, simB } from '../pieces.js';
 import { $, arr, calm, esc, fit, mem, shuf } from '../util.js';
 /** Which kinds the exercises use. */
-export const EK = { kanji: 1, word: 1, katakana: 1 };
+export const EK = { hiragana: 1, kanji: 1, word: 1, katakana: 1 };
 export let S = { on: '', les: null, p: 0, ids: [], lk: [], dir: 'jp', m: 'scrivi', q: [], i: 0, ph: 'ask', res: {}, near: 0 },
   last = null;
 export const say = (t, c = '') => {
@@ -26,7 +26,7 @@ const ask = id => {
   return {
     id,
     q:
-      S.dir === 'it' && (!L.reading(c) || L.readingDone())
+      S.dir === 'it' && L.canWrite(c)
         ? 'write'
         : q.length > 1
           ? l === 'lettura'
@@ -109,7 +109,7 @@ const tape = t => `<span class="tape">${t}</span>`,
 function face() {
   const x = S.q[S.i],
     c = { ...D.cards[x.id], id: x.id },
-    k = c.kind === 'kanji',
+    k = L.isSign(c),
     g = isGold(c),
     e = $('card');
   e.className = `sheet card fresh k-${c.kind} ${S.ph}`;
@@ -145,7 +145,7 @@ export function quiz() {
     $('lh').innerHTML = S.les.map((y, i) => `<i lang="ja" class="${i === S.p ? 'now' : i < S.p ? 'was' : ''}">${esc([...D.cards[y].jp][0])}</i>`).join('');
     e.className = 'sheet card fresh k-' + c.kind;
     e.innerHTML =
-      tape(arr(c.needs).length ? 'Parola sbloccata' : c.kind === 'kanji' ? 'Nuovo kanji' : 'Nuova parola') +
+      tape(arr(c.needs).length ? 'Parola sbloccata' : L.TEXT[c.kind].fresh) +
       cells(c.jp, 150) +
       back(c, 3) +
       made(c) +
@@ -295,7 +295,7 @@ const turn = f => {
     e.animate([{ transform: 'perspective(900px) rotateY(-88deg)' }, { transform: 'none' }], { duration: 190, easing: 'ease-out' });
   };
 };
-const who = (x, v) => all('cards').find(c => c.id !== x.id && (x.q === 'mean' ? isMean(c, v) : v && L.readsAs(c, v)));
+const who = (x, v) => all('cards').find(c => c.id !== x.id && (x.q === 'mean' ? isMean(c, v) : v && L.readsAs(c, v, D.cards[x.id])));
 const upT = g => (g ? ` <span class="grow up">${plant(g, 24)} ${SG[g][0].toUpperCase() + SG[g].slice(1)}!</span>` : '');
 $('form').addEventListener('submit', e => {
   e.preventDefault();

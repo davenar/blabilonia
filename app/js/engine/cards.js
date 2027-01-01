@@ -13,7 +13,7 @@ export const stt = c => D.stats?.[c.id],
 export const known = c => {
   const s = stt(c);
   if (s && (s.imp || s.ok || s.ko)) return true;
-  return L.reading(c) ? !L.readingDone() : si(c) >= 2;
+  return L.reading(c) ? L.readingOpen() && !L.readingDone() : si(c) >= 2;
 };
 /** Gold by use in the lessons (also in the old notebook) or after a 30-day wait. It is never lost. */
 export const isGold = c => c.state === 'solido' || !!stt(c)?.oro;
