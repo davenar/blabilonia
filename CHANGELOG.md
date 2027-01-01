@@ -2,6 +2,10 @@
 
 Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app dopo l'aggiornamento.
 
+## 0.4.1
+
+- Aggiunta la trascrizione che mancava nell’esempio di メタル.
+
 ## 0.4.0
 
 - Dieci parole nuove di giapponese: “Ogni giorno”.
