@@ -1,5 +1,6 @@
 /** Which screen is shown, the menu, and every click. */
 import { all } from './engine/cards.js';
+import { checkUnits } from './engine/units.js';
 import { L } from './language.js';
 import { look, toggleFont, toggleMode, watchLook } from './look.js';
 import { coll, collClick } from './sections/collection.js';
@@ -47,7 +48,7 @@ export function show() {
 }
 export const go = h => { menu(false); location.hash === '#' + h ? show() : location.hash = h; };
 /** End the session and go back to its section. */
-export const leave = () => { stop(); unpick(); show(); $('main').scrollTop = 0; setTimeout(gold, 300); };
+export const leave = () => { checkUnits(); stop(); unpick(); show(); $('main').scrollTop = 0; setTimeout(gold, 300); };
 
 function click(e) {
   const t = /** @type {Element} */ (e.target), b = /** @type {HTMLElement} */ (t.closest('button'));

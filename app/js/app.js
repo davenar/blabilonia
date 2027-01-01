@@ -2,7 +2,7 @@
 import { LANGUAGES } from '../languages/list.js';
 import { connect, isMine, keepAcrossVersions, watch } from './claude.js';
 import { compose, loadContent } from './content.js';
-import { checkVersion, loadVersion } from './installed.js';
+import { checkVersion, loadVersion, notice } from './installed.js';
 import { setLanguage } from './language.js';
 import { clearStop, show, startNav, stopWith } from './nav.js';
 import { gold } from './sections/gold.js';
@@ -32,7 +32,7 @@ async function open() {
     if (first && S.on && [...S.q.map(x => x.id), ...arr(S.les)].some(i => !D.cards[i])) stop();
     show(); gold();
   }, e => { clearTimeout(slow); fail(e); });
-  checkVersion().then(() => { if (ready() && $('quiz').hidden) show(); });
+  checkVersion().then(() => { if (notice.kind && ready() && !$('home').hidden) show(); });
 }
 
 async function start(kept) {

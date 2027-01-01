@@ -3,8 +3,7 @@ import { D } from '../store.js';
 import { L } from '../language.js';
 import { arr } from '../util.js';
 import { day } from './dates.js';
-export const ST = ['nuovo', 'incerto', 'quasi', 'solido'],
-  GAP = [0, 1, 3, 7, 14, 30];
+export const ST = ['nuovo', 'incerto', 'quasi', 'solido'];
 export const all = c => Object.entries(D[c] || {}).map(([id, d]) => ({ ...d, id })),
   si = c => Math.max(0, ST.indexOf(c.state));
 export const SG = ['da studiare', 'seme', 'germoglio', 'bocciolo', 'fiore', 'oro'],
@@ -16,7 +15,9 @@ export const known = c => {
   if (s && (s.imp || s.ok || s.ko)) return true;
   return L.reading(c) ? !L.readingDone() : si(c) >= 2;
 };
-export const stage = c => (c.state === 'solido' ? 5 : !known(c) || (L.reading(c) && !stt(c)?.last) ? 0 : [1, 1, 2, 3, 4, 4][bx(c)]);
+/** Gold by use in the lessons (also in the old notebook) or after a 30-day wait. It is never lost. */
+export const isGold = c => c.state === 'solido' || !!stt(c)?.oro;
+export const stage = c => (isGold(c) ? 5 : !known(c) || (L.reading(c) && !stt(c)?.last) ? 0 : [1, 1, 2, 3][bx(c)] ?? 4);
 export const open_ = c => arr(c.needs).every(id => D.cards[id] && known({ ...D.cards[id], id }) && bx({ ...D.cards[id], id }) >= 2);
 export const toStudy = k =>
   all('cards')

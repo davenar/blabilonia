@@ -1,5 +1,6 @@
 /** A grammar unit, with "Componi la frase". */
 import { D } from '../store.js';
+import { progress, sentenceRight, sentences } from '../engine/units.js';
 import { all, known } from '../engine/cards.js';
 import { L } from '../language.js';
 import { go, show } from '../nav.js';
@@ -23,18 +24,24 @@ function blk(b, i) {
     return `<div class="sheet blk"><h2>${L.jp(b.title)}</h2><div class="ex" style="border:0;padding:0"><div class="fit bad" lang="ja">${esc(b.wrong)}</div><div class="fit" lang="ja">${L.jp(b.right)}</div><span class="ro">${esc(b.ro)}</span></div><p>${esc(b.text)}</p></div>`;
   return `<div class="sheet blk"><div class="hd">${b.big ? `<div class="disc" lang="ja" style="--c:${c}">${esc(b.big)}</div>` : ''}<div><h2>${esc(b.title)}</h2>${b.ro ? `<span class="ro">${esc(b.ro)}</span>` : ''}</div></div>${b.text ? `<p>${esc(b.text)}</p>` : ''}${exs(b.ex)}</div>`;
 }
+/** Complete, or what is still missing. */
+function unitState(id) {
+  const u = D.units[id],
+    p = progress(id),
+    done = u.state === 'completata';
+  return `Unità ${esc(u.n)}, ${done ? 'completata' : 'in corso'}${done ? '' : `<br><span class="small">Frasi giuste in due giorni: ${p.sentencesDone} di ${p.sentences}${p.words ? `. Parole a germoglio: ${p.wordsDone} di ${p.words}` : ''}</span>`}`;
+}
 /* componi la frase */
 export let G = null;
+// A sentence in progress survives a redraw, not a change of screen.
+addEventListener('hashchange', () => {
+  G = null;
+});
 export function game(u, keep) {
   const el = $('game');
   if (!el) return;
   if (!keep) {
-    const l = [
-      ...arr(u.blocks).flatMap(b => arr(b.ex)),
-      ...all('cards')
-        .filter(c => c.unit === u.id && c.ex)
-        .map(c => c.ex),
-    ].filter((e, i, a) => L.toks(e.jp).length > 4 && a.findIndex(x => x.jp === e.jp) === i);
+    const l = sentences(u);
     if (!l.length) {
       el.hidden = true;
       return;
@@ -46,6 +53,11 @@ export function game(u, keep) {
   const full = G.s.length === G.t.length,
     ok = full && L.chunk(G.s.map(x => x.w)) === L.chunk(L.toks(G.e.jp)),
     b = x => `<button type="button" lang="ja" data-t="${x.i}">${L.jp(x.w)}</button>`;
+  if (ok && !G.done) {
+    G.done = true;
+    sentenceRight(u.id, G.e.jp);
+    if ($('ustate')) $('ustate').innerHTML = unitState(u.id);
+  }
   el.innerHTML = `<h2>Componi la frase</h2><p>${esc(G.e.it)}</p><div class="tiles slot">${G.s.map(b).join('')}</div><div class="tiles">${G.t
     .filter(x => !G.s.includes(x))
     .map(b)
@@ -60,9 +72,8 @@ export function units(id) {
   const pt = paths().find(p => p.steps.some(s => s.unit === id));
   const cs = all('cards').filter(c => c.unit === id),
     no = mem.get('ro') === '0';
-  el.innerHTML = `<div class="chips"><button type="button" data-go="percorsi${pt ? '-' + esc(pt.id) : ''}">Torna al percorso</button><button type="button" data-do="ro">${no ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div class="cover" style="--c:${cov(pt?.n)}"><div class="lab"><h1>${esc(u.title)}</h1><div class="big" lang="ja">${esc(u.jp)}</div><p>${esc(u.intro)}</p></div><span>Unità ${esc(u.n)}, ${esc(u.state)}</span></div><div class="list ${no ? 'noro' : ''}">${arr(u.blocks).map(blk).join('')}</div><div class="sheet blk" id="game"></div>${cs.length ? `<h2>Parole di questa unità</h2><div class="g">${cs.map(item).join('')}</div><div class="act"><button type="button" class="full pri" data-u="${esc(id)}">Studia queste parole</button></div>` : ''}`;
-  G = null;
-  game(u);
+  el.innerHTML = `<div class="chips"><button type="button" data-go="percorsi${pt ? '-' + esc(pt.id) : ''}">Torna al percorso</button><button type="button" data-do="ro">${no ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div class="cover" style="--c:${cov(pt?.n)}"><div class="lab"><h1>${esc(u.title)}</h1><div class="big" lang="ja">${esc(u.jp)}</div><p>${esc(u.intro)}</p></div><span id="ustate">${unitState(id)}</span></div><div class="list ${no ? 'noro' : ''}">${arr(u.blocks).map(blk).join('')}</div><div class="sheet blk" id="game"></div>${cs.length ? `<h2>Parole di questa unità</h2><div class="g">${cs.map(item).join('')}</div><div class="act"><button type="button" class="full pri" data-u="${esc(id)}">Studia queste parole</button></div>` : ''}`;
+  game(u, G?.u === id);
   fit(el);
 }
 /** @returns {boolean} true when the click was for a unit */

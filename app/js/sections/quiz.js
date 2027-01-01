@@ -1,7 +1,9 @@
 /** The session: lesson, short quiz, exercises. S is its whole state. */
 import { D, put } from '../store.js';
 import { day } from '../engine/dates.js';
-import { GAP, SG, all, bx, dueL, inEs, open_, stage, stt } from '../engine/cards.js';
+import { review } from '../engine/repetition.js';
+import { checkUnits } from '../engine/units.js';
+import { SG, isGold, all, bx, dueL, inEs, open_, stage, stt } from '../engine/cards.js';
 import { plant } from '../drawings.js';
 import { L } from '../language.js';
 import { go, leave } from '../nav.js';
@@ -108,7 +110,7 @@ function face() {
   const x = S.q[S.i],
     c = { ...D.cards[x.id], id: x.id },
     k = c.kind === 'kanji',
-    g = c.state === 'solido',
+    g = isGold(c),
     e = $('card');
   e.className = `sheet card fresh k-${c.kind} ${S.ph}`;
   e.style.transform = '';
@@ -208,6 +210,7 @@ function finish() {
     A.innerHTML = '<button type="button" data-do="exit">Studia altro</button><button type="button" class="pri" data-go2="home">Alla home</button>';
     return;
   }
+  checkUnits();
   const l = S.q.map((x, i) => [x, i]).filter(([x]) => !x.rip),
     y = l.filter(([, i]) => S.res[i] === true).length,
     miss = l.filter(([, i]) => S.res[i] !== true).map(([x]) => x.id),
@@ -230,14 +233,13 @@ function record(ok, txt) {
   last = { S: JSON.parse(JSON.stringify(S)), id: x.id, prev: o || null, kana: L.readingRecord(c), wrote: 0 };
   if (S.on === 'esercizi' && !x.rip) {
     const tb = !!x.tab,
-      b = ok ? (tb ? Math.max(1, b0) : Math.min(5, b0 + 1)) : Math.max(0, b0 - 2);
+      r = review({ ...p, box: b0 }, { ok, table: tb, today: day() });
     last.wrote = 1;
     put('stats/' + x.id, {
       ...p,
       ok: (p.ok || 0) + (ok ? 1 : 0),
       ko: (p.ko || 0) + (ok ? 0 : 1),
-      box: b,
-      due: day(ok && tb ? 1 : GAP[b]),
+      ...r,
       last: now,
       log: [
         ...arr(p.log),
