@@ -6,7 +6,10 @@ export const BACKUP_TYPE = 'blabilonia-dati';
 /** @typedef {{tipo: string, app: string, formato: number, esportato: string, impostazioni: any, lingue: Record<string, Record<string, Record<string, any>>>}} Backup */
 
 /** @type {Record<number, (b: Backup) => Backup>} */
-export const CONVERSIONS = {};
+export const CONVERSIONS = {
+  // 2: the lessons. The open one is in lezione, the messages of the others in conversazioni.
+  1: b => { for (const l of Object.values(b.lingue)) { l.lezione ||= {}; l.conversazioni ||= {}; } return b; },
+};
 
 /** @param {Backup} b @param {number} target @returns {Backup} */
 export function convert(b, target, conversions = CONVERSIONS) {

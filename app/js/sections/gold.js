@@ -4,10 +4,11 @@ import { all, isGold } from '../engine/cards.js';
 import { L } from '../language.js';
 import { cells } from '../pieces.js';
 import { $, esc } from '../util.js';
+import { talking } from './lesson.js';
 import { S } from './quiz.js';
 let goldBusy = false;
 export function gold() {
-  if (goldBusy || !ready() || S.on || document.querySelector('dialog[open]')) return;
+  if (goldBusy || !ready() || S.on || talking() || document.querySelector('dialog[open]')) return;
   const c = all('cards').find(c => isGold(c) && !D.stats[c.id]?.goldSeen);
   if (!c) return;
   const fem = L.TEXT[c.kind].o,

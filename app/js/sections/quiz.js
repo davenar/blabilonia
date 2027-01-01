@@ -405,7 +405,7 @@ let low = 0,
   shut = false;
 const vh = () => (visualViewport ? visualViewport.height : innerHeight),
   kb = () => {
-    const f = document.activeElement === $('ans'),
+    const f = document.activeElement === $('ans') || document.activeElement === $('lans'),
       h = vh();
     if (!f) {
       low = 0;
@@ -417,15 +417,17 @@ const vh = () => (visualViewport ? visualViewport.height : innerHeight),
     }
     document.body.classList.toggle('kb', f && !shut && (h < 560 || innerWidth < 760));
   };
-$('ans').addEventListener('focus', () => setTimeout(kb, 60));
-$('ans').addEventListener('click', () => {
-  if (shut) {
-    shut = false;
-    low = 0;
-    setTimeout(kb, 300);
-  }
-});
-$('ans').addEventListener('blur', () => setTimeout(kb, 120));
+for (const e of [$('ans'), $('lans')]) {
+  e.addEventListener('focus', () => setTimeout(kb, 60));
+  e.addEventListener('click', () => {
+    if (shut) {
+      shut = false;
+      low = 0;
+      setTimeout(kb, 300);
+    }
+  });
+  e.addEventListener('blur', () => setTimeout(kb, 120));
+}
 (window.visualViewport || window).addEventListener('resize', kb);
 /** Back to the start of the section, without a session. */
 export function stop() {

@@ -1,0 +1,23 @@
+/* Lezione: a chat on the same paper. The teacher is on the sheet, the student writes in ink. */
+.les{display:flex;flex-direction:column;gap:14px;min-height:100%}main>section.les{padding-block:16px 0}.les:has(.lbar:not([hidden])){padding-top:0}
+#ltalk,.past{display:flex;flex-direction:column;gap:14px}
+.lbar{position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -16px;padding:10px 16px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--line)}
+.lbar h1{flex:1;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbar h1 [lang=ja]{font-family:inherit}
+.lbar button{flex:none;border-radius:22px;padding:4px 14px}.lbar [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent;font-weight:700}
+.tea{align-self:start;width:min(100%,560px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}
+.tea>.hanko{margin-top:4px}.tea>div{background:var(--sheet);border:1.5px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 14px;display:grid;gap:10px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-left:3px solid var(--shu);padding-left:12px}
+.says{display:grid;gap:1px;text-align:left;min-height:0;padding:0;border:0;border-radius:0;background:none}.says:disabled{opacity:1}.says:active{transform:none}
+.says [lang=ja]{font-size:24px;line-height:1.4}.says [lang=ja]>span{display:inline-block}.says i{font-style:normal;color:var(--soft)}
+.line .ear{margin-right:-8px}
+.stu{align-self:end;max-width:min(86%,480px);background:var(--aiF);color:var(--on);border-radius:14px 14px 4px 14px;padding:9px 14px;font-size:19px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}.stu [lang=ja]{font-size:21px;font-weight:500}
+.ways{display:grid;gap:9px}.ways button{display:grid;text-align:left;padding:12px 14px;border-radius:12px;gap:1px}.ways b{font-size:18px}.ways small{font-size:15px;color:var(--soft)}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.two2>:only-child{grid-column:1/-1}.les>#ltalk{padding-bottom:4px}
+#lform{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:auto -16px 0;padding:6px 16px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+#lans{display:block;width:100%;min-height:54px;max-height:160px;resize:none;font:inherit;font-size:19px;line-height:1.4;padding:11px 14px;background:var(--sheet);border:2px solid var(--line);border-radius:12px;color:var(--ink)}#lans:focus{outline:0;border-color:var(--ai)}#lans::placeholder{color:var(--soft);opacity:1}
+#lform .pri{min-width:58px;min-height:54px;font-size:24px;padding:0}
+.lsum{gap:14px}.lsum h3{font-size:18px;color:var(--soft)}.lsum .wd:first-of-type{border-top:0}.lsum>div{display:grid;gap:4px}
+.pipz{display:inline-flex;gap:4px;vertical-align:middle;margin-left:4px}.pipz i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--kin)}.pipz .y{background:var(--kin)}
+/* Three dots while the teacher thinks. */
+.dots{display:flex;gap:6px;padding:8px 0}.dots i{width:9px;height:9px;border-radius:50%;background:var(--soft);animation:dot 1.2s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+body.kb main>section.les{padding-block:0}

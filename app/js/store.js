@@ -1,13 +1,15 @@
 /** What the user has saved. D mirrors the database; put() writes one document. */
-import { readOnce, save, watch } from './claude.js';
+import { readDoc, readOnce, save, watch } from './claude.js';
 import { toast } from './util.js';
 import { BACKUP_TYPE, convert } from './engine/formats.js';
 import { changes } from './engine/imports.js';
 
-/** @typedef {{formato: number, nome: string, lingua: string, livelli: Record<string, string>, versione?: {n: string, dal: string, letta?: string}}} Settings */
+/** @typedef {{formato: number, nome: string, lingua: string, livelli: Record<string, string>, ragionamento?: ''|'veloce', versione?: {n: string, dal: string, letta?: string}}} Settings */
 
 /** Collections saved for each language, under lingue/<id>/. */
-export const USER = ['stats', 'kana', 'schede', 'personali', 'unita', 'sessions', 'topics', 'diario'];
+export const USER = ['stats', 'kana', 'schede', 'personali', 'unita', 'sessions', 'topics', 'diario', 'lezione'];
+/** Everything a backup holds. The conversations of past lessons grow for years, so they are read one at a time, when needed. */
+export const SAVED = [...USER, 'conversazioni'];
 
 /** @type {Record<string, Record<string, any>>} */
 export const D = {};
@@ -19,19 +21,32 @@ let lang = '';
 
 const dir = c => c === 'app' ? 'app' : `lingue/${lang}/${c}`;
 const chain = {};
+/** Writes on their way, by path: until they land, what is here is newer than what arrives. */
+const flying = {};
 /** Write one document (path is collection/id), or delete it when data is missing. */
 export function put(p, data) {
   const [c, id] = p.split('/'), full = `${dir(c)}/${id}`;
   D[c] = D[c] || {};
   if (data) D[c][id] = data; else delete D[c][id];
+  flying[full] = (flying[full] || 0) + 1;
   return chain[full] = (chain[full] || Promise.resolve()).then(() => save(full, data || null))
-    .then(() => true, () => { toast('Risposta non salvata: controlla la connessione.'); return false; });
+    .then(() => true, () => { toast('Risposta non salvata: controlla la connessione.'); return false; })
+    .finally(() => { if (!--flying[full]) delete flying[full]; });
 }
 
 /** @param {Partial<Settings>} change */
 export function setSettings(change) {
   app.s = /** @type {Settings} */ ({ ...app.s, ...change });
   return put('app/impostazioni', app.s);
+}
+
+/** The messages of a past lesson. @param {string} id of its session */
+export const conversation = (id, language = lang) => readDoc(`lingue/${language}/conversazioni/${id}`);
+/** All of them, by id. The sessions say which ones exist. @param {Record<string, any>} sessions */
+export async function conversations(sessions, language = lang) {
+  const ids = Object.keys(sessions).filter(id => sessions[id].messaggi), out = {};
+  for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(async id => { const c = await conversation(id, language); if (c) out[id] = c; }));
+  return out;
 }
 
 let stops = [];
@@ -42,6 +57,7 @@ export function follow(id, next, fail) {
   for (const c of USER) { D[c] = {}; live[c] = false; }
   stops = USER.map(c => watch(dir(c), (docs, confirmed) => {
     const first = !live[c];
+    for (const p of Object.keys(flying)) if (p.startsWith(dir(c) + '/')) { const k = p.split('/').at(-1); if (D[c][k]) docs[k] = D[c][k]; else delete docs[k]; }
     D[c] = docs;
     if (confirmed) live[c] = true;
     next(c, first);
@@ -53,14 +69,17 @@ export const ready = () => USER.every(c => live[c]);
 export function pause() { stops.forEach(f => f()); stops = []; }
 
 /** Every collection of one language, as it is in the database. */
-const readLanguage = async id => Object.fromEntries(await Promise.all(USER.map(async c => [c, await readOnce(`lingue/${id}/${c}`)])));
+async function readLanguage(id) {
+  const docs = Object.fromEntries(await Promise.all(USER.map(async c => [c, await readOnce(`lingue/${id}/${c}`)])));
+  return { ...docs, conversazioni: await conversations(docs.sessions, id) };
+}
 /**
  * Everything the user has saved, for every language, in the current format.
  * @param {import('./engine/version.js').Version} version @returns {Promise<import('./engine/formats.js').Backup>}
  */
 export async function backup(version) {
   const lingue = {};
-  for (const id of new Set([lang, ...Object.keys(app.s.livelli)])) lingue[id] = id === lang && ready() ? Object.fromEntries(USER.map(c => [c, D[c]])) : await readLanguage(id);
+  for (const id of new Set([lang, ...Object.keys(app.s.livelli)])) lingue[id] = id === lang && ready() ? { ...Object.fromEntries(USER.map(c => [c, D[c]])), conversazioni: await conversations(D.sessions) } : await readLanguage(id);
   return { tipo: BACKUP_TYPE, app: version.app, formato: version.dati, esportato: new Date().toISOString(), impostazioni: app.s, lingue };
 }
 

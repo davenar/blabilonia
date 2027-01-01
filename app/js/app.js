@@ -6,6 +6,7 @@ import { checkVersion, loadVersion, notice, version } from './installed.js';
 import { setLanguage } from './language.js';
 import { clearStop, show, startNav, stopWith } from './nav.js';
 import { gold } from './sections/gold.js';
+import { startLesson } from './sections/lesson.js';
 import { S, restore, stop } from './sections/quiz.js';
 import { D, app, follow, migrate, ready } from './store.js';
 import { $, arr } from './util.js';
@@ -45,6 +46,7 @@ async function start(kept) {
   waitData();
   const connected = connect();
   startVoice();
+  startLesson();
   if (!await connected) { clearTimeout(slow); return stopWith('Dati non disponibili. Apri l’app da Claude con il tuo account.'); }
   if (!await isMine()) { clearTimeout(slow); return stopWith('Questa copia è di un’altra persona. Duplicala per avere la tua.'); }
   watch('app', (docs, confirmed) => {

@@ -3,6 +3,7 @@
 /**
  * @typedef {object} Language
  * @property {string} id
+ * @property {string} name in Italian, lower case
  * @property {Record<string, string>} KIND names of the kinds of card, plural
  * @property {Record<string, string>} ONE names of the kinds of card, singular
  * @property {Record<string, {fresh: string, many: string, learnt: string, today: string, o: string}>} TEXT names of a card in titles, and the ending of its adjectives
@@ -40,6 +41,12 @@
  * @property {(c: any) => string} spoken how a card is pronounced, in the signs of the language
  * @property {(c: any) => string} voiced a card as the voice must get it, '' when it has more than one reading
  * @property {(s: string) => string} voicedText a reading or a sentence of a card as the voice must get it
+ * @property {import('./engine/teacher.js').Teacher[]} teachers
+ * @property {() => string} teacherLevel where the student is, for the teacher
+ * @property {() => string} teacherRules how the teacher writes this language, and what is not a mistake
+ * @property {string} teacherSample an answer in the right format
+ * @property {(w: import('./engine/lesson.js').Word, text: string) => boolean} wordSaid whether a text of the teacher has this word
+ * @property {(w: import('./engine/lesson.js').Word) => string[]} cardsOf the cards of a word
  */
 /** @type {Language} */
 export let L = null;

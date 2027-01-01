@@ -6,13 +6,13 @@
 /** Artifact whose title carries the number of the latest version. */
 export const SIGN = '875238c1-dcdc-4c4b-b7a4-c52db6f96056';
 
-/** @type {{db?: any, artifact?: any, downloads?: any, user?: any, tts?: any}} */
+/** @type {{db?: any, artifact?: any, downloads?: any, user?: any, tts?: any, sample?: any}} */
 const caps = {};
 const use = name => Promise.resolve(/** @type {any} */ (window).claude?.use(name)).catch(() => null);
 
 /** Ask for the capabilities the app needs at start. The others light up later. */
 export async function connect() {
-  for (const n of ['artifact', 'downloads', 'user', 'tts']) caps[n] = use(n);
+  for (const n of ['artifact', 'downloads', 'user', 'tts', 'sample']) caps[n] = use(n);
   caps.db = await use('db');
   return !!caps.db;
 }
@@ -50,6 +50,9 @@ export const readOnce = path => new Promise((done, fail) => {
   if (over) off(); else stop = off;
 });
 
+/** One document, undefined when it is not there. @param {string} path @returns {Promise<any>} */
+export const readDoc = async path => { const d = (await caps.db.doc(path).get()).data(); return d && { ...d }; };
+
 const write = (path, data) => data ? caps.db.doc(path).set(data) : caps.db.doc(path).delete();
 /** Write a whole document, or delete it when data is null. One retry if the store is briefly away. */
 export const save = (path, data) => write(path, data).catch(e => e?.code === 'unavailable'
@@ -63,11 +66,30 @@ export async function download(filename, text) {
   try { await d.save({ filename, data: text }); return 'ok'; } catch (e) { return e?.code === 'declined' ? 'declined' : 'failed'; }
 }
 
+/* ---- teacher ---- */
+/** Claude as the teacher. ask() never throws: it gives the text or the error code. */
+export const teacher = {
+  ready: async () => !!await caps.sample,
+  /**
+   * @param {{role: 'user'|'assistant', content: string}[]} turns
+   * @param {{fast: boolean, signal: AbortSignal, onText: (text: string) => void}} how
+   * @returns {Promise<{text?: string, code?: string}>}
+   */
+  async ask(turns, { fast, signal, onText }) {
+    const sample = await caps.sample;
+    if (!sample) return { code: 'not_granted' };
+    try {
+      const { text } = await sample(turns, { modelTier: 'default', cache: false, signal, onText: e => onText(e.text), ...(fast ? { effort: 'low' } : {}) });
+      return { text };
+    } catch (e) { return { code: e?.code || 'upstream_error' }; }
+  },
+};
+
 /* ---- voice ---- */
 /** Reading aloud. Nothing here throws: speak() gives '' or the error code. */
 export const voice = {
   ready: async () => !!await caps.tts,
-  /** @param {string} text @param {{language: string, rate: number}} how @returns {Promise<string>} */
+  /** @param {string} text @param {{language: string, rate: number, voice?: string}} how @returns {Promise<string>} */
   async speak(text, how) {
     const t = await caps.tts;
     if (!t) return 'not_granted';

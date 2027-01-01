@@ -1,4 +1,4 @@
-import { expect, started, test } from './helpers.js';
+import { NOW, expect, started, test } from './helpers.js';
 
 test('first start: language, name from the account, level', async ({ page, open }) => {
   await open({ name: 'Ada Prova' });
@@ -15,7 +15,7 @@ test('first start: language, name from the account, level', async ({ page, open 
   await page.getByRole('button', { name: 'Inizia' }).click();
   await expect(page.locator('#home')).toBeVisible();
   const saved = await page.evaluate(() => /** @type {any} */ (window).fake.db()['app/impostazioni']);
-  expect(saved).toMatchObject({ formato: 1, nome: '<b>Ada</b>', lingua: 'ja', livelli: { ja: 'hira' } });
+  expect(saved).toMatchObject({ formato: NOW.dati, nome: '<b>Ada</b>', lingua: 'ja', livelli: { ja: 'hira' } });
   await page.reload();
   await expect(page.locator('#home')).toBeVisible();
   await expect(page.locator('#welcome')).toBeHidden();

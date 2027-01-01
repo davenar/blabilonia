@@ -6,6 +6,7 @@ import { KB, KD, hira } from './kana.js';
 import { chars, kn, mark } from './kana-progress.js';
 import { hana, scene } from './scene.js';
 import { ktab, openTab, tableClick, tq } from './table.js';
+import { TEACHERS, cardsOf, teacherLevel, teacherRules, teacherSample, wordSaid } from './teacher.js';
 import { chunk, jaIn, jp, toks } from './text.js';
 
 const hasK = c => /[一-龯]/.test(c.jp);
@@ -26,6 +27,7 @@ const plain = s => String(s || '').replace(/[ ()（）]/g, '');
 /** @type {import('../../js/language.js').Language} */
 export const language = {
   id: 'ja',
+  name: 'giapponese',
   get KIND() {
     return level() === 'zero' ? { hiragana: 'Hiragana', ...KINDS } : KINDS;
   },
@@ -75,4 +77,10 @@ export const language = {
   spoken: c => c.kana || hira(c.jp),
   voiced: c => (c.kind === 'kanji' ? '' : plain(c.kind === 'katakana' ? c.jp : c.kana || c.jp)),
   voicedText: s => plain(s),
+  teachers: TEACHERS,
+  teacherLevel,
+  teacherRules,
+  teacherSample,
+  wordSaid,
+  cardsOf,
 };

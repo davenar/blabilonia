@@ -5,28 +5,30 @@ import { L } from './language.js';
 import { look, toggleFont, toggleMode, watchLook } from './look.js';
 import { coll, collClick } from './sections/collection.js';
 import { culture, level, moreCulture } from './sections/culture.js';
-import { copyData, data } from './sections/data.js';
-import { diary, hasDiary } from './sections/diary.js';
+import { copyData, data, openData } from './sections/data.js';
+import { diary, diaryClick, hasDiary } from './sections/diary.js';
 import { exer, exerClick } from './sections/exercises.js';
 import { gold, goldClick } from './sections/gold.js';
 import { home, homeClick } from './sections/home.js';
 import { shelf } from './sections/paths.js';
 import { S, quiz, quizClick, stop } from './sections/quiz.js';
+import { lesson, lessonClick } from './sections/lesson.js';
 import { recipes } from './sections/recipes.js';
 import { noted, saveBackup, settings, settingsClick } from './sections/settings.js';
 import { sources } from './sections/sources.js';
 import { study, studyClick, unpick } from './sections/study.js';
+import { talkClick } from './sections/talk.js';
 import { unitClick, units } from './sections/unit.js';
 import { welcome, welcomeClick } from './sections/welcome.js';
 import { D, app, ready } from './store.js';
 import { $, fit, toast } from './util.js';
-import { toggleVoice, voiceClick } from './voice.js';
+import { toggleAloud, toggleVoice, voiceClick } from './voice.js';
 
-const SCREENS = { home, studia: study, esercizi: exer, percorsi: shelf, unita: units, raccolta: coll, diario: diary, dati: data, ricette: recipes, cultura: culture, fonti: sources, impostazioni: settings };
+const SCREENS = { home, lezione: lesson, studia: study, esercizi: exer, percorsi: shelf, unita: units, raccolta: coll, diario: diary, dati: openData, ricette: recipes, cultura: culture, fonti: sources, impostazioni: settings };
 const VIEWS = Object.keys(SCREENS);
 /** Screens reached from another one: the tab that stays lit. */
 const UNDER = { unita: 'percorsi', ricette: 'home', cultura: 'home' };
-const TABS = [['home', '家', 'Home'], ['studia', '学', 'Studia'], ['esercizi', '練', 'Esercizi'], ['percorsi', '道', 'Percorsi'], ['raccolta', '語', 'Raccolta']];
+const TABS = [['home', '家', 'Home'], ['lezione', '話', 'Lezione'], ['studia', '学', 'Studia'], ['esercizi', '練', 'Esercizi'], ['percorsi', '道', 'Percorsi'], ['raccolta', '語', 'Raccolta']];
 
 /** A message that takes the place of every screen. */
 let dead = '', cur = '', restart = () => {};
@@ -41,6 +43,8 @@ export function show() {
   $('status').hidden = ok && !dead;
   if (dead) $('statustxt').textContent = dead;
   for (const x of [...VIEWS, 'quiz']) $(x).hidden = !ok || fresh || !!dead || x !== (qz ? 'quiz' : v);
+  // The lesson needs the whole page.
+  $('head').hidden = v === 'lezione' && ok && !dead && !fresh;
   $('welcome').hidden = !fresh || !!dead;
   $('mdiario').hidden = !ok || fresh || !hasDiary();
   $('more').hidden = $('tabs').hidden = fresh;
@@ -61,7 +65,7 @@ function click(e) {
   if (b.id === 'more') return menu($('menu').hidden);
   if (!$('welcome').hidden) { welcomeClick(d, restart); return; }
   if (!$('impostazioni').hidden && settingsClick(d, restart)) return;
-  for (const f of [voiceClick, homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
+  for (const f of [voiceClick, talkClick, lessonClick, diaryClick, homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
   if (d.k) { const w = all('cards').filter(c => L.reading(c) && c.jp.includes(d.k)).slice(0, 3).map(c => c.jp).join(', '); toast(L.signHelp(d.k) + (w ? ' Es. ' + w : '')); }
   else if (d.soon) toast(`${d.soon}: in preparazione.`);
   else if (d.go) go(d.go);
@@ -82,6 +86,7 @@ export function startNav(onRestart) {
   $('swfont').onclick = () => { toggleFont(); fit($('main')); level(); };
   $('swmode').onclick = toggleMode;
   $('swvoce').onclick = toggleVoice;
+  $('swreaz').onclick = toggleAloud;
   look(); watchLook();
   $('det').addEventListener('click', e => { if (e.target === $('det')) $('det').close(); });
   $('det').addEventListener('close', () => setTimeout(gold, 200));

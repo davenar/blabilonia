@@ -13,7 +13,12 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 **Seconda sessione, chiusa:** la voce di Claude è nell'app (0.5.0, corretta nella 0.5.1, avviso animato nella 0.5.2). L'autore l'ha provata anche nel browser e su Android.
 
-**Prossimo passo:** sezione Lezione per il giapponese. La bozza grafica è approvata e le decisioni sono in "Lezione": si può realizzare. Prima di disegnare gli insegnanti vanno scelti insieme all'autore.
+**Terza sessione, in corso:** sezione Lezione per il giapponese (0.6.0).
+- [x] 1. Conversazione con un insegnante neutro: schermata, salvataggio, ripresa, Home, Diario, oro, reazioni lette da sole. Provata con Claude simulato.
+- [ ] L'autore prova la conversazione e la voce nell'app di prova: app per Windows, browser, Android.
+- [ ] 2. Insegnanti: scelta con l'autore, poi bozza di avatar, animazioni e schermata di scelta, poi il suo sì.
+- [ ] 3. Prova dell'insegnante con 20 messaggi, poi una più breve per ogni personaggio.
+- [ ] 4. "Fammi un test" tra i livelli iniziali.
 
 ## Artefatti
 
@@ -81,6 +86,19 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 
 **Rifiuti**
 - Claude può rifiutare un messaggio (`refused`), anche a metà risposta: un avviso breve, e la conversazione non si perde.
+
+**Deciso nella terza sessione**
+- Ragionamento dell'insegnante: lo sceglie l'utente nelle Impostazioni, Preciso (all'inizio) o Veloce (`effort: 'low'`).
+- Dopo la lezione la conversazione si rilegge dal Diario e si può cancellare. Una lezione pesa circa 15 KB su 100 MB di database, e si carica solo quando si apre.
+- Oro: vale anche la parola scritta in romaji, e fa contare pure i suoi kanji. L'oro arriva solo su schede già studiate.
+- Kanji nelle frasi dell'insegnante: solo quelli con la scheda almeno a germoglio, il resto in kana.
+
+**Come funziona**
+- L'insegnante scrive per righe (`!` reazione, `>` frase, `---` e poi JSON per l'app): una sola chiamata per messaggio, senza strumenti, che ripeterebbero la richiesta. Il formato è in `engine/lesson.js`, le regole in `engine/teacher.js` e `languages/ja/teacher.js`.
+- Riassunto e proposta per la volta dopo arrivano con ogni messaggio: "Finisci" non aspetta Claude.
+- Gli errori li segnala l'insegnante; stato degli argomenti, parole usate bene e oro li decide l'app. Una parola conta solo se è davvero nel messaggio dell'utente.
+- Lezione aperta in `lezione/aperta`; finita, va in `sessions/<id>` (riepilogo) e `conversazioni/<id>` (messaggi). Formato dei dati 2.
+- Un messaggio rifiutato torna nella casella e non resta nella conversazione, altrimenti verrebbe rifiutato anche il successivo.
 
 **Insegnanti**
 - 2 o 3 per lingua, ognuno con carattere, gusti, reazioni, registro e voce. Ora solo quelli giapponesi. Quali, si decide con l'autore.

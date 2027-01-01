@@ -1,4 +1,4 @@
-nav .wrap{grid-template-columns:repeat(5,minmax(0,1fr));max-width:620px;padding-inline:4px}nav a{font-size:clamp(13px,3.6vw,15px)}
+nav .wrap{grid-template-columns:repeat(6,minmax(0,1fr));max-width:620px;padding-inline:4px}nav a{font-size:clamp(13px,3.6vw,15px)}
 .t{display:contents}@media(max-width:350px){header h1 .t{display:none}header h1 .hanko{display:inline-grid!important}}
 @media(max-height:440px){header .wrap{min-height:44px}.sw{min-height:36px}.sw::before{inset:2px 0}.sw::after{top:5px;bottom:5px}nav a{grid-auto-flow:column;gap:5px;align-items:center;justify-content:center;padding:2px}nav a i{font:600 18px/28px var(--pen)}nav svg{display:none}.card{min-height:0}}
 .qh{display:flex;align-items:center;gap:10px}.qh #lant{flex:1;margin:-4px 0 -8px;max-width:none}.qh button{flex:none;min-width:44px;padding:0;font-size:18px}

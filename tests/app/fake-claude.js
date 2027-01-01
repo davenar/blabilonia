@@ -1,7 +1,7 @@
 /**
  * A stand-in for window.claude, put in the page before the app starts.
  * The database lives in localStorage; publishing goes to the local server.
- * options: voice ('own' plays at once, 'theirs' refuses until Claude's sound button is on, as documented for a page that gave that button a place), seed (documents by path), name, mine, title (of the sign), publish (error code to answer), today
+ * options: teacher (answers in order: a text, or {code} to fail, after `text` if given; each waits for fake.teacher.go() when `hold` is set), voice ('own' plays at once, 'theirs' refuses until Claude's sound button is on, as documented for a page that gave that button a place), seed (documents by path), name, mine, title (of the sign), publish (error code to answer), today
  */
 export function fakeClaude(options) {
   const KEY = 'fake-db' + location.pathname, listeners = [], w = /** @type {any} */ (window);
@@ -16,7 +16,7 @@ export function fakeClaude(options) {
     doc(path) {
       check(path, true);
       const change = f => { const d = all(); f(d); localStorage.setItem(KEY, JSON.stringify(d)); tell(path); return Promise.resolve(); };
-      return { set: data => change(d => { d[path] = JSON.parse(JSON.stringify(data)); }), delete: () => change(d => { delete d[path]; }) };
+      return { get: async () => { const d = all()[path]; return { id: path.split('/').at(-1), exists: !!d, data: () => d && Object.freeze(d) }; }, set: data => change(d => { d[path] = JSON.parse(JSON.stringify(data)); }), delete: () => change(d => { delete d[path]; }) };
     },
   };
   const log = w.fake = { downloads: [], published: 0, db: all };
@@ -34,6 +34,32 @@ export function fakeClaude(options) {
       metadata: async ids => Object.fromEntries(ids.map(id => [id, { id, title: options.title ?? '', type: null }])),
     },
   };
+  if (options.teacher) {
+    const answers = [...options.teacher];
+    /** What was asked, and the hand of time. */
+    const t = w.fake.teacher = { asked: [], how: [], go: () => {} };
+    caps.sample = (input, how = {}) => new Promise((done, fail) => {
+      t.asked.push(structuredClone(input));
+      t.how.push({ modelTier: how.modelTier, effort: how.effort, cache: how.cache });
+      if (!Array.isArray(input) || input[0].role !== 'user' || input.at(-1).role !== 'user' || input.some(m => !m.content)) return fail({ code: 'invalid_request', message: 'turns' });
+      const a = answers.shift() ?? { code: 'upstream_error' }, text = typeof a === 'string' ? a : a.text || '';
+      let over = false;
+      how.signal?.addEventListener('abort', () => { if (!over) { over = true; fail({ code: 'cancelled' }); } });
+      // In two pieces, like an answer that is being written.
+      const half = Math.ceil(text.length / 2), run = () => {
+        if (over) return;
+        if (text) how.onText?.({ text: text.slice(0, half), delta: text.slice(0, half) });
+        setTimeout(() => {
+          if (over) return;
+          over = true;
+          if (typeof a !== 'string') return fail({ code: a.code, message: 'finto' });
+          how.onText?.({ text, delta: text.slice(half) });
+          done({ text, truncated: false, modelTierApplied: 'default' });
+        }, 20);
+      };
+      if (options.hold) t.go = run; else setTimeout(run, 10);
+    });
+  }
   if (options.voice) {
     const heard = [];
     let on = options.voice === 'own', end = null;

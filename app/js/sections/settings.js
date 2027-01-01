@@ -4,7 +4,7 @@ import { download, publishSelf } from '../claude.js';
 import { day } from '../engine/dates.js';
 import { readUpdate } from '../engine/update.js';
 import { checkUrl, closeNotice, notes, notice, version } from '../installed.js';
-import { USER, app, backup, replaceAll, setSettings } from '../store.js';
+import { SAVED, app, backup, replaceAll, setSettings } from '../store.js';
 import { known } from '../content.js';
 import { readBackup } from '../engine/imports.js';
 import { itDate } from '../engine/dates.js';
@@ -58,6 +58,7 @@ export function settings() {
   <div class="sheet pan"><h2>Lingua</h2><div class="covers small">${LANGUAGES.map(x => cover(x, x.id === s.lingua)).join('')}</div></div>
   <div class="sheet pan"><h2>Nome</h2><input id="sname" type="text" maxlength="40" aria-label="Nome" value="${esc(s.nome)}"></div>
   <div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(l, s.livelli[l.id], 'setlevel')}</div></div>
+  <div class="sheet pan"><h2>Insegnante</h2><div class="seg" style="justify-self:start" role="group" aria-label="Insegnante">${[['', 'Preciso'], ['veloce', 'Veloce']].map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore.</p></div>
   <div class="sheet pan" id="dataio"><h2>Dati</h2>${importBox()}</div>
   <div class="sheet pan" id="update"><h2>Versione ${esc(version.app)}</h2>${updateBox()}</div>`;
   $('sname').addEventListener('change', e => {
@@ -68,7 +69,7 @@ export function settings() {
   $('imfile')?.addEventListener('change', async e => {
     const f = e.target.files[0];
     if (!f) return;
-    im = readBackup(await f.text(), { formato: version.dati, collections: USER, known });
+    im = readBackup(await f.text(), { formato: version.dati, collections: SAVED, known });
     settings();
   });
   $('upfile')?.addEventListener('change', async e => {
@@ -115,6 +116,11 @@ export function settingsClick(d, changed) {
   if (d.setlevel) {
     setSettings({ livelli: { ...app.s.livelli, [app.s.lingua]: d.setlevel } });
     changed();
+    return true;
+  }
+  if (d.think !== undefined) {
+    setSettings({ ragionamento: d.think === 'veloce' ? 'veloce' : '' });
+    settings();
     return true;
   }
   if (d.do === 'upsave') {

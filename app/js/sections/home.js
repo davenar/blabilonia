@@ -8,6 +8,7 @@ import { $, esc, fit } from '../util.js';
 import { culHome, level } from './culture.js';
 import { cov, paths } from './paths.js';
 import { go } from '../nav.js';
+import { openLesson } from './lesson.js';
 import { exercise } from './quiz.js';
 import { noticeBox } from './settings.js';
 import { chooseKind } from './study.js';
@@ -43,7 +44,8 @@ export function home() {
     cp = ps.find(p => p.open && !p.done) || ps[0],
     ss = all('sessions')
       .sort((x, y) => x.id.localeCompare(y.id))
-      .slice(-5);
+      .slice(-5),
+    ol = openLesson();
   $('home').innerHTML =
     `${noticeBox()}<div class="hero">${pic()}<div class="in"><div><div class="gr" lang="ja">${esc(g[0])}</div><span class="ro">${esc(g[1])}</span> <span class="soft">${esc(g[2])}</span></div><button type="button" class="pri go" data-up="${n.a}">${n.t}<small>${n.s}</small><i aria-hidden="true">→</i></button></div></div>
   <div class="home">${c ? `<div class="sheet wid w half k-${c.kind}"><h2>${L.TEXT[c.kind].today}</h2><button type="button" class="today" data-c="${esc(c.id)}"><span class="j" lang="ja" ${[...c.jp].length > 2 ? `style="font-size:${[...c.jp].length > 4 ? 26 : 34}px"` : ''}>${esc(c.jp)}</span><span><b>${esc(c.it)}</b><br><span class="ro">${esc(c.ro)}</span></span></button><p class="small">${esc(c.hint || c.note || (c.ex && `${c.ex.jp} ${c.ex.it}`) || '')}</p></div>` : ''}
@@ -52,7 +54,7 @@ export function home() {
   ${culHome()}
   <div class="sheet wid w"><h2>Giardino</h2><div class="garden sway">${gd.map((x, i) => `<button type="button" data-c="${esc(x.id)}" aria-label="${esc(x.jp + ', ' + SG[stage(x)])}">${plant(stage(x), 29, i)}</button>`).join('') || '<p class="soft" style="padding:10px">Ancora vuoto.</p>'}</div>${leg(a)}</div>
   <div class="sheet wid w half"><h2>${L.progressTitle()}</h2>${L.progressTable()}</div>
-  ${ss.length ? `<div class="sheet wid w half"><h2>Lezioni</h2><div class="stamps" style="padding:4px">${Array.from({ length: 5 }, (_, i) => (ss[i] ? `<div class="y">${flower(ss[i].date, i)}</div>` : '<div></div>')).join('')}</div><button type="button" data-go="diario">Apri il diario</button></div>` : ''}</div>`;
+  ${ss.length || ol ? `<div class="sheet wid w half"><h2>Lezioni</h2>${ol ? `<button type="button" class="pri" data-go="lezione">Riprendi: ${L.jaIn(ol.titolo)}</button>` : ''}${ss.length ? `<div class="stamps" style="padding:4px">${Array.from({ length: 5 }, (_, i) => (ss[i] ? `<div class="y">${flower(ss[i].date, i)}</div>` : '<div></div>')).join('')}</div><button type="button" data-go="diario">Apri il diario</button>` : ''}</div>` : ''}</div>`;
   fit($('home'));
   level();
   vivo();
