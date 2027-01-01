@@ -1,0 +1,61 @@
+/** Reading aloud in Claude's voice, only when a button is pressed. Where the voice is missing no button shows. */
+import { voice } from './claude.js';
+import { $, esc, mem, root, toast } from './util.js';
+
+const SPEAKER = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>';
+/** What is being read, '' when silent. */
+let now = '', lang = '';
+/** On Firefox and on the phone Claude draws its own sound button, off every time the app opens. */
+const sound = { theirs: false, on: false };
+
+/** The button that reads a text. @param {string} text as the language wants it read @param {string} id language */
+export const ear = (text, id) => text ? `<button type="button" class="ear" data-say="${esc(text)}" data-in="${esc(id)}" aria-pressed="${text === now && id === lang}" aria-label="Ascolta">${SPEAKER}</button>` : '';
+function mark(text, id = '') {
+  now = text; lang = id;
+  document.querySelectorAll('.ear').forEach((/** @type {any} */ e) => e.setAttribute('aria-pressed', String(!!text && e.dataset.say === text && e.dataset.in === id)));
+}
+
+const slowly = () => mem.get('voce') === 'lenta';
+const drawSwitch = () => $('swvoce').setAttribute('aria-checked', slowly());
+export const toggleVoice = () => { mem.set('voce', slowly() ? 'normale' : 'lenta'); drawSwitch(); };
+
+/** The strip that shows where to tap to turn the sound on. A popover, so an open card does not cover it. */
+const asking = () => $('suono').matches(':popover-open');
+const strip = open => { if (open !== asking()) $('suono').togglePopover(open); };
+/** The place is fixed because Claude's button stays there once it is on. */
+const ask = open => { strip(open); voice.place(open ? $('suonoqui') : null); };
+
+async function say(text, id) {
+  if (now === text && lang === id) { voice.stop(); return; }
+  mark(text, id);
+  if (sound.theirs && !sound.on) ask(true);
+  const code = await voice.speak(text, { language: id, rate: slowly() ? 0.75 : 1 });
+  // Another button may have taken its place in the meantime.
+  if (now === text && lang === id) { mark(''); if (asking()) ask(false); }
+  if (code === 'not_granted' || code === 'unavailable') delete root.dataset.voce;
+  if (code === 'unavailable') toast('La voce non è disponibile.');
+  else if (code === 'rate_limited') toast('Hai raggiunto il limite della voce. Riprova più tardi.');
+  else if (code === 'upstream_error') toast('La voce non è partita. Riprova.');
+}
+
+/** @returns {boolean} true when the click was for the voice */
+export function voiceClick(d) {
+  if (!d.say) return false;
+  say(d.say, d.in);
+  return true;
+}
+
+export async function startVoice() {
+  drawSwitch();
+  // A tap on a button must not close the keyboard.
+  document.addEventListener('mousedown', e => { if (/** @type {Element} */ (e.target).closest('.ear')) e.preventDefault(); });
+  if (!await voice.ready()) return;
+  voice.onSound(({ drawn, on }) => {
+    sound.theirs = drawn; sound.on = on;
+    root.toggleAttribute('data-suono', drawn && on);
+    // Turned on: the strip has done its job. Turned off: the button goes away until it is needed.
+    if (on) strip(false); else if (!asking()) voice.place(null);
+  });
+  sound.theirs = await voice.place(null) || sound.theirs;
+  root.dataset.voce = '';
+}

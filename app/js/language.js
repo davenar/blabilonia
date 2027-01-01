@@ -38,6 +38,8 @@
  * @property {() => string[]} greet greeting, transcription, Italian
  * @property {(d: DOMStringMap) => boolean} click clicks inside the table
  * @property {(c: any) => string} spoken how a card is pronounced, in the signs of the language
+ * @property {(c: any) => string} voiced a card as the voice must get it, '' when it has more than one reading
+ * @property {(s: string) => string} voicedText a reading or a sentence of a card as the voice must get it
  */
 /** @type {Language} */
 export let L = null;

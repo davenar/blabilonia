@@ -2,6 +2,11 @@
 
 Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app dopo l'aggiornamento.
 
+## 0.5.0
+
+- Le parole, le letture dei kanji e gli esempi si possono ascoltare: in Studia, nella Raccolta e negli Esercizi dopo la risposta.
+- Nel menu ⋯ c’è “Voce lenta”.
+
 ## 0.4.1
 
 - Aggiunta la trascrizione che mancava nell’esempio di メタル.

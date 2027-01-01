@@ -20,6 +20,7 @@ import { unitClick, units } from './sections/unit.js';
 import { welcome, welcomeClick } from './sections/welcome.js';
 import { D, app, ready } from './store.js';
 import { $, fit, toast } from './util.js';
+import { toggleVoice, voiceClick } from './voice.js';
 
 const SCREENS = { home, studia: study, esercizi: exer, percorsi: shelf, unita: units, raccolta: coll, diario: diary, dati: data, ricette: recipes, cultura: culture, fonti: sources, impostazioni: settings };
 const VIEWS = Object.keys(SCREENS);
@@ -60,7 +61,7 @@ function click(e) {
   if (b.id === 'more') return menu($('menu').hidden);
   if (!$('welcome').hidden) { welcomeClick(d, restart); return; }
   if (!$('impostazioni').hidden && settingsClick(d, restart)) return;
-  for (const f of [homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
+  for (const f of [voiceClick, homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
   if (d.k) { const w = all('cards').filter(c => L.reading(c) && c.jp.includes(d.k)).slice(0, 3).map(c => c.jp).join(', '); toast(L.signHelp(d.k) + (w ? ' Es. ' + w : '')); }
   else if (d.soon) toast(`${d.soon}: in preparazione.`);
   else if (d.go) go(d.go);
@@ -80,6 +81,7 @@ export function startNav(onRestart) {
   addEventListener('resize', () => { if (rw !== innerWidth) { rw = innerWidth; fit($('main')); level(); } });
   $('swfont').onclick = () => { toggleFont(); fit($('main')); level(); };
   $('swmode').onclick = toggleMode;
+  $('swvoce').onclick = toggleVoice;
   look(); watchLook();
   $('det').addEventListener('click', e => { if (e.target === $('det')) $('det').close(); });
   $('det').addEventListener('close', () => setTimeout(gold, 200));

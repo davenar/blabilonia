@@ -20,6 +20,9 @@ const KINDS = { kanji: 'Kanji', word: 'Parole', katakana: 'Katakana' };
 const SIGNS = /** @type {[string, string][]} */ ([['kanji', '字'], ['word', 'ことば'], ['katakana', 'カ']]);
 const hcell = ([id, c]) => `<button type="button" data-c="${id}" lang="ja" class="${sprout(id) ? 'full' : D.stats?.[id] ? 'half' : ''}" style="--p:${sprout(id) ? 100 : D.stats?.[id] ? 50 : 0}%" aria-label="${c.jp}">${c.jp}</button>`;
 
+/** Without the spaces between the words and the brackets around the endings. */
+const plain = s => String(s || '').replace(/[ ()（）]/g, '');
+
 /** @type {import('../../js/language.js').Language} */
 export const language = {
   id: 'ja',
@@ -70,4 +73,6 @@ export const language = {
   hana,
   greet,
   spoken: c => c.kana || hira(c.jp),
+  voiced: c => (c.kind === 'kanji' ? '' : plain(c.kind === 'katakana' ? c.jp : c.kana || c.jp)),
+  voicedText: s => plain(s),
 };

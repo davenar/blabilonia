@@ -9,6 +9,7 @@ import { gold } from './sections/gold.js';
 import { S, restore, stop } from './sections/quiz.js';
 import { D, app, follow, migrate, ready } from './store.js';
 import { $, arr } from './util.js';
+import { startVoice } from './voice.js';
 
 const fail = code => stopWith(code === 'revoked' ? 'Il collegamento ai dati si è chiuso: riapri l’app.' : `Errore nel leggere i dati (${code}). Riapri l’app.`);
 /** @type {any} */
@@ -42,7 +43,9 @@ async function start(kept) {
   show();
   await loadVersion();
   waitData();
-  if (!await connect()) { clearTimeout(slow); return stopWith('Dati non disponibili. Apri l’app da Claude con il tuo account.'); }
+  const connected = connect();
+  startVoice();
+  if (!await connected) { clearTimeout(slow); return stopWith('Dati non disponibili. Apri l’app da Claude con il tuo account.'); }
   if (!await isMine()) { clearTimeout(slow); return stopWith('Questa copia è di un’altra persona. Duplicala per avere la tua.'); }
   watch('app', (docs, confirmed) => {
     if (!confirmed) return;

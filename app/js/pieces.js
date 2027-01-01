@@ -3,12 +3,15 @@ import { D } from './store.js';
 import { all } from './engine/cards.js';
 import { L } from './language.js';
 import { arr, esc } from './util.js';
+import { ear } from './voice.js';
+/** The button that reads a sentence or a reading. */
+export const hear = s => ear(L.voicedText(s), L.id);
 export const cells = (t, max, g) => {
   const a = [...String(t || '')].filter(c => c.trim());
   return `<div class="cells ${g ? 'gold' : ''}" lang="ja" role="img" aria-label="${esc(t)}" style="--n:${a.length};--max:${a.length === 1 ? max : Math.min(max, 84)}px">${a.map((c, i) => `<span style="--i:${i}"><em>${esc(c)}</em></span>`).join('')}</div>`;
 };
 export const rd = c =>
-  `<div class="rd">${c.kun ? `<div><span class="soft small">Kun</span><span lang="ja">${esc(c.kun)}</span><span class="ro">${esc(c.kunro)}</span></div>` : ''}${c.on ? `<div><span class="soft small">On</span><span lang="ja">${esc(c.on)}</span><span class="ro">${esc(c.onro)}</span></div>` : ''}</div>`;
+  `<div class="rd">${c.kun ? `<div><span class="soft small">Kun</span><span lang="ja">${esc(c.kun)}</span><span class="ro">${esc(c.kunro)}</span>${hear(c.kun)}</div>` : ''}${c.on ? `<div><span class="soft small">On</span><span lang="ja">${esc(c.on)}</span><span class="ro">${esc(c.onro)}</span>${hear(c.on)}</div>` : ''}</div>`;
 export const wds = (c, n) =>
   arr(c.words)
     .slice(0, n)
@@ -19,7 +22,7 @@ export const wds = (c, n) =>
     .join('');
 export const back = (c, n = 1) => {
   const k = L.spoken(c);
-  return `<div class="back"><div class="mean">${esc(c.it)}</div>${c.kind === 'kanji' ? rd(c) : `<div>${k !== c.jp ? `<div class="read" lang="ja">${esc(k)}</div>` : ''}<span class="ro" style="font-size:20px">${esc(c.ro)}</span></div>`}${wds(c, n)}${c.note ? `<p class="soft small nt">${esc(c.note)}</p>` : ''}</div>`;
+  return `<div class="back"><div class="mean">${esc(c.it)}</div>${c.kind === 'kanji' ? rd(c) : `<div class="heard">${k !== c.jp ? `<div class="read" lang="ja">${esc(k)}</div>` : ''}<span class="ro" style="font-size:20px">${esc(c.ro)}</span>${ear(L.voiced(c), L.id)}</div>`}${wds(c, n)}${c.note ? `<p class="soft small nt">${esc(c.note)}</p>` : ''}</div>`;
 };
 export const made = c =>
   arr(c.needs).length
@@ -34,7 +37,7 @@ export const made = c =>
     : '';
 export const sent = c =>
   c.ex
-    ? `<div class="box"><h3>Esempio</h3><div class="ex" style="border:0;padding:0"><div class="fit" lang="ja">${L.jp(c.ex.jp)}</div><span class="ro">${esc(c.ex.ro)}</span><span>${esc(c.ex.it)}</span></div></div>`
+    ? `<div class="box heard"><h3>Esempio</h3>${hear(c.ex.jp)}<div class="ex" style="border:0;padding:0"><div class="fit" lang="ja">${L.jp(c.ex.jp)}</div><span class="ro">${esc(c.ex.ro)}</span><span>${esc(c.ex.it)}</span></div></div>`
     : '';
 export const hint = c => (c.hint ? `<div class="box"><h3>Trucco</h3><p>${esc(c.hint)}</p></div>` : '');
 export const rowc = c => `<div class="wd"><span lang="ja">${esc(c.jp)}</span><span>${esc(c.it)}<br><small class="ro">${esc(c.ro)}</small></span></div>`;

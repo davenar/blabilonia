@@ -13,7 +13,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 **Seconda sessione, in corso:** prova della voce, poi sezione Lezione per il giapponese.
 
-- [ ] Voce: la prova è nell'app di prova (pulsante "Prova voce"). Si aspetta che cosa sente l'autore sul telefono e su Firefox.
+- [x] Voce: decisa e messa nell'app (0.5.0). Resta da sentire sul telefono e su Firefox con i pulsanti definitivi.
 - [ ] Lezione: bozza grafica mostrata all'autore (`work/bozze/lezione/`), si aspetta il sì. Poi la realizzazione, le prove dell'insegnante e "Fammi un test".
 
 ## Artefatti
@@ -77,12 +77,14 @@ Somma dei messaggi degli agenti, compresa un'interruzione:
 
 ## Voce
 
-Deciso con l'autore: l'app legge parole e frasi, solo quando si preme un pulsante. Il microfono non c'è: la funzione `dictation` non esiste su Firefox né nell'app sul telefono.
+Deciso con l'autore: solo la voce di Claude (`tts`), solo quando si preme un pulsante. Provata dall'autore: giapponese e russo vanno bene, sia a velocità normale sia lenta. La voce del dispositivo non si sente né su desktop né su telefono: scartata. Il microfono non c'è: `dictation` non esiste su Firefox né nell'app sul telefono.
 
-- La prova sta in `scripts/trial/` e non fa parte dei file pubblicati: la aggiunge `node scripts/trial/page.mjs`. Finché l'autore non ha scelto, la prova si aggiorna con quell'elenco di file, non con `published.mjs`. `tts` è già dichiarata nell'app di prova.
-- [ ] Prova nell'app di prova, su poche schede: funzione `tts` di Claude e, per confronto, voce del dispositivo (`speechSynthesis`). L'autore ascolta sul telefono e su Firefox e decide. Da capire: se `tts` funziona lì (la documentazione si contraddice), se legge giapponese e russo, se rispetta gli accenti russi. Al giapponese si passano i kana.
-- [ ] Se va bene: pulsante in Studia, Raccolta e sulle frasi dell'insegnante. Negli Esercizi compare solo dopo la risposta, altrimenti la suggerisce. Dove la voce manca, niente pulsante.
-- [ ] Forse, più avanti e solo se la voce è buona: esercizi di ascolto, come dettato (senti e scrivi) e comprensione (senti e dici che cosa significa).
+- Pulsanti in Studia, Raccolta ed Esercizi (solo dopo la risposta): `ear()` in `app/js/voice.js`. Dove la voce manca non compaiono.
+- "Voce lenta" nel menu ⋯: velocità 0,75, preferenza del dispositivo.
+- Su Firefox e sul telefono Claude disegna un suo pulsante del suono, spento a ogni apertura, e solo l'utente può accenderlo. Una striscia in alto dice dove toccare; il pulsante resta lì finché il suono è acceso, quindi l'intestazione gli lascia il posto.
+- Alla voce si passano i kana della scheda, il katakana com'è, le frasi senza spazi.
+- [ ] Sulle frasi dell'insegnante, insieme a Lezione.
+- [ ] Forse, più avanti: esercizi di ascolto, come dettato (senti e scrivi) e comprensione (senti e dici che cosa significa).
 
 ## Da fare per la 1.0
 
@@ -93,7 +95,7 @@ Deciso con l'autore: l'app legge parole e frasi, solo quando si preme un pulsant
 ## Limiti noti
 
 - La forma "a file" di `artifact.publish` non funziona se la copia è condivisa con un link pubblico: chi rende pubblica la propria copia deve tornare privato prima di aggiornare, oppure usare il piano B.
-- Un aggiornamento non può aggiungere funzioni di Claude: la lettura ad alta voce (`tts`) va dichiarata prima della 1.0, se la prova va bene.
+- Un aggiornamento non può aggiungere funzioni di Claude: una copia nata prima della 0.5.0 non ha la voce. `tts` è dichiarata nell'app di prova e va dichiarata in ogni app nuova.
 - Schede russe: campi `ru`, `tipo`, `genere`, `forme`, `aspetto`, `coppia` (elenco in `scripts/content/check-ru.mjs`). Le schermate leggono ancora solo `jp`: da unificare quando comincia il russo.
 - Alcune schermate hanno ancora `lang="ja"` scritto nel codice: da togliere quando comincia il russo.
 - Le tappe dei percorsi senza unità dicono "In preparazione".
