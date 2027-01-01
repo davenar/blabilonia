@@ -39,7 +39,7 @@ Se uno non passa, fermati:
 3. App pubblica: `publish_files` con tutti i file di `node scripts/published.mjs`, `base_version` appena letta e, se è condivisa, `shared_live` e `artifact_title` come li riporta `get_artifact`. File tolti dall'app: elencali in `remove`. Il campo `prova` di `versione.json` resta com'è: l'app non lo mostra.
 4. Copia dell'autore: gli stessi file. Mai il suo database.
 5. Release definitiva con `gh release create v<numero> --verify-tag`, titolo `Blabilonia <numero>`, le righe del changelog e il file di aggiornamento. Una release non si modifica e non si rifà: se è sbagliata, ne esce un'altra.
-6. Per ultimo il cartello: si cambia solo il titolo in `Blabilonia, versione <numero>`, con `publish_files`, `files` vuoto e `title`.
+6. Per ultimo il cartello: si cambia solo il titolo in `Blabilonia, versione <numero>`, con `publish_files`: `title` nuovo e, come unico file, `index.html` da `scripts/sign.html`.
 
 ## 5. Controlli dopo
 

@@ -6,10 +6,12 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 - [x] 1. Repository, licenze, CLAUDE.md, piano, versione.
 - [x] 2. Prima schermata nella prova, con i test.
-- [ ] 3. Prova dell'aggiornamento, del cartello e della pagina su GitHub Pages. *(superata con Claude simulato; con il vero Claude la fa l'autore, su telefono e Firefox)*
+- [ ] 3. Prova dell'aggiornamento, del cartello e della pagina su GitHub Pages. *(Fatto: dalla 0.3.0 alla 0.4.0 e alla 0.4.1 con i file scaricati da GitHub e Claude simulato; cartello letto dall'app vera. Manca: premere "Installa" nell'app vera, su telefono e Firefox. Lo fa l'autore)*
 - [x] 4. Porting del quaderno e cambi previsti.
-- [ ] 5. Agente e skill, con le prove.
-- [ ] 6. Consumo di un gruppo di schede.
+- [x] 5. Agente e skill, con le prove.
+- [x] 6. Consumo di un gruppo di schede.
+
+La prova è ferma apposta alla 0.3.0, per far provare all'autore i due aggiornamenti. Dopo, si riallinea al repository.
 
 ## Artefatti
 
@@ -17,6 +19,28 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 |---|---|---|
 | Cartello (privato) | `875238c1-dcdc-4c4b-b7a4-c52db6f96056` | si cambia solo il titolo; pagina in `scripts/sign.html` |
 | Prova (privata, dati finti) | `789c600d-8a4d-4f07-be3d-91d91c1a357c` | file elencati da `node scripts/published.mjs` |
+
+## Prove di agente e skill
+
+- 10 schede con 5 errori messi apposta (5 giapponesi, 5 russe): lo script ha trovato lettura, accento e desinenza; l'agente tutti e 5. Nessun falso allarme.
+- `/aggiungi-contenuto`: un gruppo di 10 schede per lingua, interrotto e ripreso da un agente nuovo (il russo a 8 schede su 10, il giapponese prima dello script). Le schede già scritte non sono cambiate. I passi 5-7 li ha fatti la sessione principale; la prova non è stata aggiornata, per il motivo scritto sopra.
+- `/pubblica`: seguita fino alla richiesta di conferma, poi corretta nei punti ambigui.
+- `controllo-lingua` è stato provato come agente Sonnet con lo stesso testo di istruzioni: il file nuovo si carica solo in una sessione nuova. Lì va controllato che si lanci con il suo nome.
+
+## Consumo di un gruppo di 10 schede
+
+Somma dei messaggi degli agenti, compresa un'interruzione:
+
+| | Token nuovi in entrata | Riletti dalla cache | Scritti |
+|---|---|---|---|
+| Giapponese: scrittura e script (Opus) | 142 mila | 712 mila | 10,5 mila |
+| Giapponese: controllo (Sonnet) | 23 mila | 75 mila | 0,8 mila |
+| Russo: scrittura e script (Opus) | 122 mila | 896 mila | 9,4 mila |
+| Russo: controllo (Sonnet) | 23 mila | 75 mila | 0,8 mila |
+
+- Quasi tutto è costo fisso: istruzioni e file letti all'inizio. Un gruppo di 25 schede dovrebbe costare poco più di uno da 10 (stima, non misurata).
+- L'interruzione pesa per circa un terzo dei token nuovi.
+- Non sono compresi i passi 5-7 (salvataggio, test, prova), fatti nella sessione principale.
 
 ## Decisioni tecniche
 
@@ -44,5 +68,6 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 - La forma "a file" di `artifact.publish` non funziona se la copia è condivisa con un link pubblico: chi rende pubblica la propria copia deve tornare privato prima di aggiornare, oppure usare il piano B.
 - Un aggiornamento non può aggiungere funzioni di Claude. Voce (lettura e dettatura) non è dichiarata: se servirà a Lezione, va aggiunta prima della 1.0.
+- Schede russe: campi `ru`, `tipo`, `genere`, `forme`, `aspetto`, `coppia` (elenco in `scripts/content/check-ru.mjs`). Le schermate leggono ancora solo `jp`: da unificare quando comincia il russo.
 - Alcune schermate hanno ancora `lang="ja"` scritto nel codice: da togliere quando comincia il russo.
 - Le tappe dei percorsi senza unità dicono "In preparazione".
