@@ -8,6 +8,7 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 - Puoi partire da un errore, dalla grammatica in corso o da quello che vuoi. Una lezione interrotta si riprende.
 - Argomenti, errori e lezioni fatte restano nel Diario, dove ogni conversazione si rilegge.
 - Una scheda usata bene in Lezione in 3 giorni diversi diventa d’oro.
+- All’inizio, e poi in Impostazioni → Profilo, puoi dire se sei un uomo o una donna: in giapponese alcune parole e frasi cambiano.
 - Nelle Impostazioni scegli se l’insegnante è più preciso o più veloce.
 
 ## 0.5.2

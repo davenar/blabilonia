@@ -191,6 +191,22 @@ test('fast answers are a choice, and a backup holds the conversations', async ({
   await write(page, 'ciao');
   await expect.poll(() => teacher(page, 'how')).toEqual([{ modelTier: 'default', effort: 'low', cache: false }]);
 });
+test('the teacher knows whether a man or a woman is speaking, and guesses nothing without an answer', async ({ page, open }) => {
+  const rules = async () => (await teacher(page)).at(-1)[0].content;
+  await open({ ...day, hash: 'lezione', teacher: [FIX, FIX, FIX], seed: started() });
+  await write(page, 'ciao');
+  await expect.poll(() => teacher(page)).toHaveLength(1);
+  expect(await rules()).toContain('Non sai se chi studia è un uomo o una donna');
+  for (const [name, text, word] of [['Donna', 'Chi studia è una donna', 'quella che direbbe una donna'], ['Uomo', 'Chi studia è un uomo', 'quella che direbbe un uomo']]) {
+    await page.evaluate(() => { location.hash = 'impostazioni'; });
+    await page.getByRole('button', { name, exact: true }).click();
+    await page.evaluate(() => { location.hash = 'lezione'; });
+    await write(page, 'ciao');
+    await expect.poll(rules).toContain(text);
+    expect(await rules()).toContain(word);
+  }
+});
+
 test('after ten answers the teacher is told that it may stop', async ({ page, open }) => {
   const messaggi = Array.from({ length: 18 }, (_, i) => ({ da: i % 2 ? 'ins' : 'tu', testo: i % 2 ? 'Sì.\n---\n{}' : 'ciao ' + i }));
   await open({ ...day, teacher: [REACT, FIRST], seed: started({ 'lingue/ja/lezione/aperta': { id: 's-1', titolo: 'Prova', tema: { kind: 'libera' }, insegnante: 'neutro', dal: '2027-03-09T10:00:00.000Z', messaggi, usate: [], errori: [], fatto: '', prossima: '' } }) });

@@ -1,4 +1,4 @@
-/** Settings: language, name, level, version and updates. */
+/** Settings: profile, language, level, version and updates. */
 import { LANGUAGES } from '../../languages/list.js';
 import { download, publishSelf } from '../claude.js';
 import { day } from '../engine/dates.js';
@@ -9,7 +9,7 @@ import { known } from '../content.js';
 import { readBackup } from '../engine/imports.js';
 import { itDate } from '../engine/dates.js';
 import { $, esc, toast } from '../util.js';
-import { cover, levelChips } from './welcome.js';
+import { GENDERS, cover, genderChips, levelChips } from './welcome.js';
 
 /** @type {{phase: ''|'ready'|'busy'|'done', update?: import('../engine/update.js').Update, error?: string, saved?: boolean}} */
 let up = { phase: '' };
@@ -36,7 +36,7 @@ function importBox() {
 function importedSettings(b) {
   const s = b.impostazioni, l = LANGUAGES.find(x => x.ready && x.id === s?.lingua);
   const ok = l && typeof s.nome === 'string' && s.livelli && l.levels.some(([k]) => k === s.livelli[l.id]);
-  return { ...(ok ? { ...app.s, nome: s.nome.slice(0, 40), lingua: s.lingua, livelli: { ...app.s.livelli, ...s.livelli } } : app.s), formato: version.dati };
+  return { ...(ok ? { ...app.s, nome: s.nome.slice(0, 40), ...(GENDERS.some(([k]) => k === s.genere) ? { genere: s.genere } : {}), lingua: s.lingua, livelli: { ...app.s.livelli, ...s.livelli } } : app.s), formato: version.dati };
 }
 async function runImport(changed) {
   im.step = 'Importo…';
@@ -55,8 +55,8 @@ export function settings() {
   const s = app.s,
     l = LANGUAGES.find(x => x.id === s.lingua);
   $('impostazioni').innerHTML = `<h1>Impostazioni</h1>
+  <div class="sheet pan"><h2>Profilo</h2><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(l, s.genere, 'setgender')}</div></div>
   <div class="sheet pan"><h2>Lingua</h2><div class="covers small">${LANGUAGES.map(x => cover(x, x.id === s.lingua)).join('')}</div></div>
-  <div class="sheet pan"><h2>Nome</h2><input id="sname" type="text" maxlength="40" aria-label="Nome" value="${esc(s.nome)}"></div>
   <div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(l, s.livelli[l.id], 'setlevel')}</div></div>
   <div class="sheet pan"><h2>Insegnante</h2><div class="seg" style="justify-self:start" role="group" aria-label="Insegnante">${[['', 'Preciso'], ['veloce', 'Veloce']].map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore.</p></div>
   <div class="sheet pan" id="dataio"><h2>Dati</h2>${importBox()}</div>
@@ -116,6 +116,11 @@ export function settingsClick(d, changed) {
   if (d.setlevel) {
     setSettings({ livelli: { ...app.s.livelli, [app.s.lingua]: d.setlevel } });
     changed();
+    return true;
+  }
+  if (d.setgender) {
+    setSettings({ genere: d.setgender });
+    settings();
     return true;
   }
   if (d.think !== undefined) {

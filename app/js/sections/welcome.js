@@ -1,18 +1,24 @@
-/** First start: language, name, level. */
+/** First start: language, name, man or woman, level. */
 import { LANGUAGES } from '../../languages/list.js';
 import { accountName } from '../claude.js';
 import { $, esc, toast } from '../util.js';
 import { version } from '../installed.js';
 import { setSettings } from '../store.js';
 
-/** @type {{lang: string, name: string, level: string}} */
-const choice = { lang: '', name: '', level: '' };
+/** @type {{lang: string, name: string, gender: ''|'uomo'|'donna'|'no', level: string}} */
+const choice = { lang: '', name: '', gender: '', level: '' };
 let asked = false;
 
 export const cover = (l, on) =>
   `<button type="button" class="vol lang-${l.id}" data-lang="${l.id}" aria-pressed="${on}" ${l.ready ? '' : 'disabled'}><span class="lab"><b lang="${l.id}">${l.sign}</b></span><span><b>${l.name}</b>${l.ready ? '' : '<br><span class="small">in preparazione</span>'}</span></button>`;
 export const levelChips = (l, now, attr = 'level') =>
   l.levels.map(([k, t]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === now}">${t}</button>`).join('');
+
+/** @type {['uomo'|'donna'|'no', string][]} */
+export const GENDERS = [['uomo', 'Uomo'], ['donna', 'Donna'], ['no', 'Preferisco non dirlo']];
+/** The choice with the reason for it, which belongs to the language. */
+export const genderChips = (l, now, attr = 'gender') =>
+  `<div class="chips" role="group" aria-label="Genere">${GENDERS.map(([k, t]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === now}">${t}</button>`).join('')}</div><p class="soft small">${l.gender}</p>`;
 
 export function welcome() {
   const l = LANGUAGES.find(x => x.id === choice.lang);
@@ -21,8 +27,9 @@ export function welcome() {
   ${
     l
       ? `<label class="field"><span>Come ti chiami?</span><input id="wname" type="text" maxlength="40" autocomplete="given-name" value="${esc(choice.name)}"></label>
+  <div class="field"><span>Sei un uomo o una donna?</span>${genderChips(l, choice.gender)}</div>
   <div class="field"><span>Da dove parti?</span><div class="chips" role="group" aria-label="Livello">${levelChips(l, choice.level)}</div></div>
-  <button type="button" class="pri" data-do="start" ${choice.level ? '' : 'disabled'}>Inizia</button>`
+  <button type="button" class="pri" data-do="start" ${choice.level && choice.gender ? '' : 'disabled'}>Inizia</button>`
       : ''
   }`;
   $('wname')?.addEventListener('input', e => {
@@ -48,6 +55,11 @@ export function welcomeClick(d, done) {
     welcome();
     return true;
   }
+  if (d.gender) {
+    choice.gender = d.gender;
+    welcome();
+    return true;
+  }
   if (d.level) {
     choice.level = d.level;
     welcome();
@@ -59,7 +71,7 @@ export function welcomeClick(d, done) {
       $('wname').focus();
       return true;
     }
-    done(setSettings({ formato: version.dati, nome: choice.name.trim(), lingua: choice.lang, livelli: { [choice.lang]: choice.level } }));
+    done(setSettings({ formato: version.dati, nome: choice.name.trim(), genere: choice.gender || 'no', lingua: choice.lang, livelli: { [choice.lang]: choice.level } }));
     return true;
   }
   return false;

@@ -93,7 +93,7 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Ragionamento dell'insegnante: lo sceglie l'utente nelle Impostazioni, Preciso (all'inizio) o Veloce (`effort: 'low'`).
 - Dopo la lezione la conversazione si rilegge dal Diario e si può cancellare. Una lezione pesa circa 15 KB su 100 MB di database, e si carica solo quando si apre.
 - Oro: vale anche la parola scritta in romaji, e fa contare pure i suoi kanji. L'oro arriva solo su schede già studiate.
-- L'insegnante non dà per scontato se chi studia è un uomo o una donna.
+- Genere dell'utente (`genere` nelle impostazioni: `uomo`, `donna`, `no`): chiesto al primo avvio e in Impostazioni → Profilo, insieme al nome. Il motivo scritto sotto la scelta è della lingua (`gender` in `languages/list.js`). Lo usa l'insegnante, per l'italiano e per le parole che cambiano con chi parla. Se manca vale come `no`. Campo facoltativo: il formato dei dati resta 2.
 - Kanji nelle frasi dell'insegnante: solo quelli con la scheda almeno a germoglio, il resto in kana.
 
 **Come funziona**

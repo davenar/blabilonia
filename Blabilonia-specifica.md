@@ -7,7 +7,7 @@ Cartella: `S:\code\blabilonia`. Resta un progetto piccolo: se una cosa si può f
 
 ## App
 
-**Primo avvio:** lingua, nome (preso dall'account Claude, modificabile), livello. Poi si riapre l'ultima lingua usata; lingua e nome si cambiano dalle impostazioni.
+**Primo avvio:** lingua, nome (preso dall'account Claude, modificabile), genere (uomo, donna, preferisco non dirlo; sotto è scritto perché lo si chiede), livello. Poi si riapre l'ultima lingua usata; lingua, nome e genere si cambiano dalle impostazioni.
 
 **Sezioni:** Home, Lezione, Studia, Esercizi, Percorsi, Raccolta. Stessa disposizione in tutte le lingue. L'intestazione sparisce scorrendo; in Lezione non c'è.
 
