@@ -11,10 +11,9 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [x] 5. Agente e skill, con le prove.
 - [x] 6. Consumo di un gruppo di schede.
 
-**Seconda sessione, in corso:** prova della voce, poi sezione Lezione per il giapponese.
+**Seconda sessione, chiusa:** la voce di Claude è nell'app (0.5.0, corretta nella 0.5.1, avviso animato nella 0.5.2). L'autore l'ha provata anche nel browser e su Android.
 
-- [x] Voce: decisa e messa nell'app (0.5.0, corretta nella 0.5.1: nel browser e su Android il suono non si accendeva). L'autore l'ha provata lì: funziona.
-- [ ] Lezione: bozza grafica mostrata all'autore (`work/bozze/lezione/`). L'autore ha delle osservazioni: aspettarle prima di toccare la bozza o realizzarla. Poi la realizzazione, le prove dell'insegnante e "Fammi un test".
+**Prossimo passo:** sezione Lezione per il giapponese. La bozza grafica è approvata e le decisioni sono in "Lezione": si può realizzare. Prima di disegnare gli insegnanti vanno scelti insieme all'autore.
 
 ## Artefatti
 
@@ -22,6 +21,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 |---|---|---|
 | Cartello (privato) | `875238c1-dcdc-4c4b-b7a4-c52db6f96056` | si cambia solo il titolo; pagina in `scripts/sign.html` |
 | Prova (privata, dati finti) | `789c600d-8a4d-4f07-be3d-91d91c1a357c` | file elencati da `node scripts/published.mjs` |
+| Voci di Claude (privata, si può cancellare dopo Lezione) | `a0534909-7f27-452b-a749-672b363e9c2a` | pagina in `work/voci/` |
 
 ## Prove di agente e skill
 
@@ -58,14 +58,40 @@ Somma dei messaggi degli agenti, compresa un'interruzione:
 - Da zero: prima si aprono solo gli hiragana (104, id `h-…`); quando i 46 di base sono germogli si apre tutto il resto, come per chi li sa già.
 - L'importazione prende il posto dei dati: prima scrive, poi cancella, per ultime le impostazioni. Se si interrompe, si ripete con lo stesso file.
 - Le conversioni di formato devono dare lo stesso risultato se ripetute su dati già convertiti.
+- `tests/app/fake-claude.js` deve comportarsi come dice la documentazione di Claude, rifiuti compresi: la 0.5.0 passava i test ma nel browser non funzionava, perché la voce finta aspettava invece di rifiutare.
+- Telefono e Firefox si provano insieme solo con il server già acceso (`npm run serve`), altrimenti uno dei due non parte.
 
 ## Lezione: deciso con l'autore
 
+Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, schermate in `shot.mjs`). Solo sul PC dell'autore.
+
+**Conversazione**
 - Inizio: l'insegnante propone alcune scelte, ma si può anche scrivere liberamente.
 - Durante: l'insegnante salva argomenti ed errori quando serve, senza aspettare la fine.
 - Fine: "Finisci" salva e chiude in qualsiasi momento. Dopo circa 10 risposte l'insegnante propone di chiudere; decide l'utente.
 - Frasi giapponesi: romaji visibile, che si può togliere; italiano toccando la frase.
 - Oro: una parola non conta se era nell'ultimo messaggio dell'insegnante.
+
+**Voce dell'insegnante**
+- Le reazioni brevi ("いいですね！") si leggono da sole, non in ogni messaggio. L'insegnante le scrive per prime: così possono partire mentre arriva il resto.
+- Ogni frase in lingua straniera ha il suo pulsante. Leggere tutto in automatico: scartato.
+- Nel menu si sceglie: solo reazioni (all'inizio) o solo quando si preme.
+- Dove Claude ha il suo pulsante del suono, l'avviso compare una volta a inizio lezione. Se l'utente lo ignora, l'insegnante resta muto senza altri avvisi.
+- Da verificare prima di costruirci sopra: una lettura che parte da sola, diversi secondi dopo l'ultimo tocco. L'autore non l'ha ancora provata; la pagina "Voci di Claude" ha il pulsante apposta. Nel browser e su Android è la parte più a rischio.
+
+**Insegnanti**
+- 2 o 3 per lingua, ognuno con carattere, gusti, reazioni, registro e voce. Ora solo quelli giapponesi. Quali, si decide con l'autore.
+- In comune: programma, correzioni, errori salvati, diario, oro. Si cambia insegnante solo tra una lezione e l'altra.
+- Se un insegnante ha una particolarità che cambia ciò che insegna, è scritta in modo esplicito dove lo si sceglie.
+- Avatar animati al posto del sigillo 先 della bozza, con piccole animazioni legate alle reazioni. La bozza si mostra all'autore prima di realizzarli.
+- Tra le idee c'è una "bad girl", con il giapponese molto colloquiale. Regole: dice sempre con chi si può usare un'espressione e con chi no; non tratta come errore una frase cortese giusta, ma mostra anche la sua versione; slang e parolacce comuni sì, contenuti sessuali o insulti discriminatori no.
+- Voci, ascoltate dall'autore in giapponese e in russo: `buttery` uomo; `airy`, `glassy`, `rounded` donna. Il genere dell'insegnante segue la voce, anche nel modo di parlare.
+
+**Nel codice c'è già**
+- `schede/<id>.uses`: i giorni in cui una scheda è stata usata bene in Lezione. La Raccolta li mostra, il quaderno li importa.
+- `stats.oro = {modo: 'lezione', il}`, con il suo testo nell'effetto oro. Manca chi li scrive.
+- `sessions`, `topics` e `diario`: Home e Diario li mostrano, oggi li riempie solo l'importazione.
+- `sample` è già dichiarata nell'app di prova.
 
 ## "Si porta uguale": dove sono le prove
 
