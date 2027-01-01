@@ -33,7 +33,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
   - Nella chat è vivo solo l'ultimo ritratto: pensa mentre si aspetta, fa il gesto adatto alla risposta, poi sta a riposo e ogni tanto fa un gesto suo; saluta all'inizio e alla fine. Gli altri sono fermi. Toccandolo si apre in grande.
   - Nel codice: testi e carattere in `app/languages/ja/teachers.js`, disegni in `portraits.js` e `portraits.css`, movimento in `app/js/sections/portrait.js`, scelta in `app/js/sections/teachers.js`. La chat si aggiorna un pezzo alla volta, perché ridisegnarla farebbe ripartire le animazioni. I ritratti fuori dallo schermo non si disegnano: una lezione da 99 messaggi ne ha 5, a 60 fotogrammi al secondo con il computer rallentato 4 volte.
   - Il cambio vale dalla lezione successiva: quella in corso tiene il suo insegnante. Una lezione vecchia senza insegnante va a Shiori.
-  - [ ] L'autore sceglie le voci delle tre donne (ora Shiori `rounded`, Maki `airy`, Kei `glassy`) ascoltandole.
+  - [ ] L'autore sceglie le voci delle tre donne (ora Shiori `rounded`, Maki `airy`, Kei `glassy`) ascoltandole. C'è una pagina apposta, "Voci degli insegnanti". Di una voce si può cambiare solo la velocità (da 0,7 a 1,5), non il tono.
   - Sasaki: appena uscito dall'ufficio il venerdì sera, non trascurato, davanti a un konbini con la neve; dà del lei. Shiori: nessun riferimento storico nel disegno.
   - Animazioni: solo CSS, in cicli che si ripetono; senza animazioni ogni espressione è già una posa completa. Controlli: `film.mjs` (fotogrammi), `moods.mjs` (pose nella pagina, anche Firefox e computer rallentato), `look.mjs` (pagina).
   - Gli easter egg non si scrivono mai nell'app: niente "Da scoprire", né altri accenni.
@@ -51,6 +51,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 | Cartello (privato) | `875238c1-dcdc-4c4b-b7a4-c52db6f96056` | si cambia solo il titolo; pagina in `scripts/sign.html` |
 | Prova (privata, dati finti) | `789c600d-8a4d-4f07-be3d-91d91c1a357c` | file elencati da `node scripts/published.mjs` |
 | Bozza degli insegnanti (privata, si può cancellare dopo il sì) | `e70e3bcd-290d-44b8-a276-76ecaed941fa` | i quattro file in `work/bozze/insegnanti/` |
+| Voci degli insegnanti (privata, si può cancellare dopo la scelta) | `f9d3c752-ecbe-4a9c-b4f2-f38022eddde3` | i file in `work/provini/` |
 | Voci di Claude (privata, si può cancellare dopo Lezione) | `a0534909-7f27-452b-a749-672b363e9c2a` | pagina in `work/voci/` |
 
 ## Prove di agente e skill
