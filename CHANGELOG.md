@@ -2,6 +2,10 @@
 
 Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app dopo l'aggiornamento.
 
+## 0.5.2
+
+- L’avviso per accendere la voce è animato, così si vede subito dove toccare.
+
 ## 0.5.1
 
 - Nel browser e sul telefono la voce si accende: il pulsante compare e resta finché non lo tocchi.

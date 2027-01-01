@@ -13,8 +13,8 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 **Seconda sessione, in corso:** prova della voce, poi sezione Lezione per il giapponese.
 
-- [x] Voce: decisa e messa nell'app (0.5.0, corretta nella 0.5.1: nel browser e su Android il suono non si accendeva). Resta da sentire lì la 0.5.1.
-- [ ] Lezione: bozza grafica mostrata all'autore (`work/bozze/lezione/`), si aspetta il sì. Poi la realizzazione, le prove dell'insegnante e "Fammi un test".
+- [x] Voce: decisa e messa nell'app (0.5.0, corretta nella 0.5.1: nel browser e su Android il suono non si accendeva). L'autore l'ha provata lì: funziona.
+- [ ] Lezione: bozza grafica mostrata all'autore (`work/bozze/lezione/`). L'autore ha delle osservazioni: aspettarle prima di toccare la bozza o realizzarla. Poi la realizzazione, le prove dell'insegnante e "Fammi un test".
 
 ## Artefatti
 
