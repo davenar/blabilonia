@@ -4,7 +4,10 @@ import { download, publishSelf } from '../claude.js';
 import { day } from '../engine/dates.js';
 import { readUpdate } from '../engine/update.js';
 import { checkUrl, closeNotice, notes, notice, version } from '../installed.js';
-import { app, backup, setSettings } from '../store.js';
+import { USER, app, backup, replaceAll, setSettings } from '../store.js';
+import { known } from '../content.js';
+import { readBackup } from '../engine/imports.js';
+import { itDate } from '../engine/dates.js';
 import { $, esc, toast } from '../util.js';
 import { cover, levelChips } from './welcome.js';
 
@@ -20,6 +23,34 @@ function updateBox() {
   return `<p><a class="link" href="${checkUrl()}" target="_blank" rel="noopener">Controlla aggiornamenti ↗</a></p><label class="file"><span>Installa da un file</span><input id="upfile" type="file" accept=".json,application/json"></label>${up.error ? `<p class="t-ko" role="alert">${esc(up.error)}</p>` : ''}`;
 }
 
+/** @type {{backup?: import('../engine/formats.js').Backup, error?: string, step?: string, saved?: boolean}} */
+let im = {};
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+function importBox() {
+  const b = im.backup;
+  if (!b) return `<button type="button" data-do="save">Salva una copia</button><label class="file"><span>Importa da un file</span><input id="imfile" type="file" accept=".json,application/json"></label>${im.error ? `<p class="t-ko" role="alert">${esc(im.error)}</p>` : ''}`;
+  const l = Object.values(b.lingue), count = c => l.reduce((s, x) => s + Object.keys(x[c]).length, 0), when = itDate(b.esportato);
+  return `<h3>Copia del ${when || 'file scelto'}</h3><p>${plural(count('stats'), 'scheda ripassata', 'schede ripassate')}, ${plural(count('personali'), 'scheda personale', 'schede personali')}, ${plural(count('sessions'), 'lezione', 'lezioni')}.</p><p><b>Prende il posto dei dati che hai ora.</b></p><button type="button" data-do="imsave">${im.saved ? 'Copia dei dati salvata' : 'Salva prima una copia dei dati'}</button><div class="chips"><button type="button" data-do="imno" ${im.step ? 'disabled' : ''}>Annulla</button><button type="button" class="pri" data-do="import" ${im.step ? 'disabled' : ''}>${im.step || 'Importa'}</button></div>`;
+}
+/** The settings in the file, if they make sense here; otherwise those of now. The version stays the one installed. */
+function importedSettings(b) {
+  const s = b.impostazioni, l = LANGUAGES.find(x => x.ready && x.id === s?.lingua);
+  const ok = l && typeof s.nome === 'string' && s.livelli && l.levels.some(([k]) => k === s.livelli[l.id]);
+  return { ...(ok ? { ...app.s, nome: s.nome.slice(0, 40), lingua: s.lingua, livelli: { ...app.s.livelli, ...s.livelli } } : app.s), formato: version.dati };
+}
+async function runImport(changed) {
+  im.step = 'Importo…';
+  settings();
+  try {
+    await replaceAll(im.backup, importedSettings(im.backup), (n, all) => { im.step = `Importo… ${Math.round(100 * n / all)}%`; const b = $('impostazioni').querySelector('[data-do=import]'); if (b) b.textContent = im.step; });
+    im = {};
+    toast('Dati importati.');
+  } catch {
+    im = { error: 'Importazione interrotta: alcuni dati mancano. Scegli di nuovo lo stesso file per finirla.' };
+  }
+  changed();
+}
+
 export function settings() {
   const s = app.s,
     l = LANGUAGES.find(x => x.id === s.lingua);
@@ -27,11 +58,18 @@ export function settings() {
   <div class="sheet pan"><h2>Lingua</h2><div class="covers small">${LANGUAGES.map(x => cover(x, x.id === s.lingua)).join('')}</div></div>
   <div class="sheet pan"><h2>Nome</h2><input id="sname" type="text" maxlength="40" aria-label="Nome" value="${esc(s.nome)}"></div>
   <div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(l, s.livelli[l.id], 'setlevel')}</div></div>
+  <div class="sheet pan" id="dataio"><h2>Dati</h2>${importBox()}</div>
   <div class="sheet pan" id="update"><h2>Versione ${esc(version.app)}</h2>${updateBox()}</div>`;
   $('sname').addEventListener('change', e => {
     const n = e.target.value.trim();
     if (n) setSettings({ nome: n });
     else e.target.value = app.s.nome;
+  });
+  $('imfile')?.addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    im = readBackup(await f.text(), { formato: version.dati, collections: USER, known });
+    settings();
   });
   $('upfile')?.addEventListener('change', async e => {
     const f = e.target.files[0];
@@ -58,7 +96,7 @@ async function install() {
 }
 /** Save a backup file. @returns {Promise<boolean>} */
 export async function saveBackup() {
-  const r = await download(`blabilonia-dati-${day()}.json`, JSON.stringify(backup(version), null, 2));
+  const r = await download(`blabilonia-dati-${day()}.json`, JSON.stringify(await backup(version), null, 2));
   if (r === 'ok') toast('File salvato.');
   else if (r === 'missing') toast('Qui non posso scaricare file: usa “Copia tutto” in Dati salvati.');
   else if (r === 'failed') toast('Non sono riuscito a salvare il file: usa “Copia tutto” in Dati salvati.');
@@ -86,6 +124,24 @@ export function settingsClick(d, changed) {
         settings();
       }
     });
+    return true;
+  }
+  if (d.do === 'imno') {
+    im = {};
+    settings();
+    return true;
+  }
+  if (d.do === 'imsave') {
+    saveBackup().then(ok => {
+      if (ok && im.backup && !im.step) {
+        im.saved = true;
+        settings();
+      }
+    });
+    return true;
+  }
+  if (d.do === 'import') {
+    runImport(changed);
     return true;
   }
   if (d.do === 'install') {

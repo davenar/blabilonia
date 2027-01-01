@@ -4,6 +4,8 @@ import { itDate } from '../engine/dates.js';
 import { all, si } from '../engine/cards.js';
 import { flower } from '../drawings.js';
 import { $, arr, esc } from '../util.js';
+/** Something to show: until the Lezione section exists, only what was imported. */
+export const hasDiary = () => ['sessions', 'topics', 'diario'].some(c => Object.keys(D[c] || {}).length > 0);
 export function diary() {
   const m = D.meta?.diario || {},
     t = all('topics').sort((a, b) => si(a) - si(b) || (a.n || 0) - (b.n || 0)),

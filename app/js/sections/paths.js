@@ -20,7 +20,7 @@ export function shelf(id) {
     p = ps.find(x => x.id === id);
   if (p) return board(p);
   const l = [...ps].sort((a, b) => +a.done - +b.done || +(b.open > 0) - +(a.open > 0));
-  el.innerHTML = `<h1>Percorsi</h1><div class="shelf">${l.map(p => `<a class="vol" href="#percorsi-${esc(p.id)}" style="--c:${cov(p.n)}"><div class="lab"><b>${esc(p.title)}</b><span lang="ja" class="fit">${esc(p.jp)}</span></div><div><div class="pips" role="img" aria-label="${p.dn} tappe finite su ${p.steps.length}">${p.steps.map(s => `<i class="${s.u ? (s.u.state === 'completata' ? 'y' : 'h') : ''}"></i>`).join('')}</div><span class="small">${p.done ? 'Finito' : p.open ? 'In corso' : 'Da iniziare'}</span></div>${p.done ? '<span class="hanko" lang="ja" style="position:absolute;right:8px;bottom:10px;font-size:22px!important">済</span>' : ''}</a>`).join('') || '<p class="msg">Ancora nessun percorso.</p>'}</div>`;
+  el.innerHTML = `<h1>Percorsi</h1><div class="shelf">${l.map(p => `<a class="vol" href="#percorsi-${esc(p.id)}" style="--c:${cov(p.n)}"><div class="lab"><b>${esc(p.title)}</b><span lang="ja" class="fit">${esc(p.jp)}</span></div><div><div class="pips" role="img" aria-label="${p.dn} tappe finite su ${p.steps.length}">${p.steps.map(s => `<i class="${s.u ? (s.u.state === 'completata' ? 'y' : 'h') : ''}"></i>`).join('')}</div><span class="small">${p.done ? 'Finito' : p.open ? 'In corso' : 'In preparazione'}</span></div>${p.done ? '<span class="hanko" lang="ja" style="position:absolute;right:8px;bottom:10px;font-size:22px!important">済</span>' : ''}</a>`).join('') || '<p class="msg">Ancora nessun percorso.</p>'}</div>`;
   fit(el);
 }
 const mast = c => [0, 0.15, 0.4, 0.7, 0.95, 1][stage(c)],
@@ -43,7 +43,7 @@ function board(p) {
       .map(([x, y], i) => (i ? `C${pts[i - 1][0]} ${pts[i - 1][1] + 66} ${x} ${y - 66} ${x} ${y}` : `M${x} ${y}`))
       .join('');
   $('percorsi').innerHTML =
-    `<div class="chips"><button type="button" data-go="percorsi">Tutti i percorsi</button></div><div><h1>${esc(p.title)}</h1><p class="soft">${esc(p.desc)}</p></div>${p.done ? '<p class="msg">Percorso finito.</p>' : `<p class="msg">${p.open ? 'Per la prossima tappa continua' : 'Per iniziare fai'} la lezione in chat.</p>`}<div class="board" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true"><path class="way" d="${path(pts.length)}"/>${cur > 0 ? `<path class="done" d="${path(cur + 1)}"/>` : ''}<path class="dots" d="${path(pts.length)}"/></svg>
+    `<div class="chips"><button type="button" data-go="percorsi">Tutti i percorsi</button></div><div><h1>${esc(p.title)}</h1><p class="soft">${esc(p.desc)}</p></div>${p.done ? '<p class="msg">Percorso finito.</p>' : p.open ? '' : '<p class="msg">In preparazione.</p>'}<div class="board" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true"><path class="way" d="${path(pts.length)}"/>${cur > 0 ? `<path class="done" d="${path(cur + 1)}"/>` : ''}<path class="dots" d="${path(pts.length)}"/></svg>
   ${steps.map((s, i) => {
     const r = i % 2,
       o = s.u,
@@ -54,7 +54,7 @@ function board(p) {
     return (
       (o
         ? `<a class="st ${i === cur && !p.done ? 'now' : ''}" href="#unita-${esc(s.unit)}" style="${pos};--c:${cov(p.n)}" aria-label="Apri ${esc(s.title)}"><b lang="ja">${esc(g)}</b></a>`
-        : `<button type="button" class="st next" style="${pos}" data-soon="${esc(s.title)}" aria-label="${esc(s.title)}, non ancora aperta"><b lang="ja">${esc(g)}</b></button>`) +
+        : `<button type="button" class="st next" style="${pos}" data-soon="${esc(s.title)}" aria-label="${esc(s.title)}, in preparazione"><b lang="ja">${esc(g)}</b></button>`) +
       `<div class="lb ${r ? 'r' : ''}" style="top:${top}%;${r ? 'right:36%' : 'left:36%'}"><h3 class="${o ? '' : 'soft'}">${esc(s.title)}</h3><span lang="ja" class="${o ? '' : 'soft'}">${esc(s.jp)}</span>${o ? `<div class="bar" role="img" aria-label="Parole: ${q} per cento"><i style="width:${q}%"></i></div>` : ''}</div>`
     );
   }).join('')}

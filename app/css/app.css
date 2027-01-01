@@ -12,3 +12,9 @@
 .file{display:grid;gap:6px}.file input{max-width:100%}.pan ul,.note ul{margin:0;padding-left:22px}
 .pan .pri{justify-self:start}.note{padding:10px 14px}.note .link{padding:4px 6px}
 .lang-ru.vol{background-image:none}
+/* The header goes away with the page; theme and font live in the menu. */
+main>header{margin:0}
+#menu [hidden]{display:none}
+#menu .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px}
+#menu .sw{display:grid;padding:0;background:none}#menu .sw:hover{background:none}
+#fonti .link{display:inline;padding:0;min-height:0}

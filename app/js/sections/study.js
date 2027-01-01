@@ -20,7 +20,7 @@ export function study() {
   el.innerHTML = `<div><h1>Studia</h1></div><div class="chips" role="group" aria-label="Che cosa studiare">${ks.map(k => `<button type="button" class="k-${k}" data-sk="${k}" aria-pressed="${SK === k}">${L.KIND[k]} ${toStudy(k).length}</button>`).join('')}</div>
   ${
     !l.length
-      ? `<div class="warn"><h2>Finite!</h2><p>${lk.length ? 'Per sbloccarne altre ripassa i kanji negli Esercizi.' : 'Chiedine altre in chat.'}</p><button type="button" class="pri" data-go="esercizi">Vai agli esercizi</button></div>`
+      ? `<div class="warn"><h2>Finite!</h2><p>${lk.length ? 'Per sbloccarne altre ripassa i kanji negli Esercizi.' : 'Per ora non ce ne sono altre.'}</p><button type="button" class="pri" data-go="esercizi">Vai agli esercizi</button></div>`
       : stop
         ? `<div class="warn"><h2>Prima un po’ di esercizi</h2><p>Hai ${fr.length} schede nuove che non hai ancora ripassato bene.</p><div class="made">${fr
             .slice(0, 8)

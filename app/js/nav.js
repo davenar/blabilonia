@@ -6,7 +6,7 @@ import { look, toggleFont, toggleMode, watchLook } from './look.js';
 import { coll, collClick } from './sections/collection.js';
 import { culture, level, moreCulture } from './sections/culture.js';
 import { copyData, data } from './sections/data.js';
-import { diary } from './sections/diary.js';
+import { diary, hasDiary } from './sections/diary.js';
 import { exer, exerClick } from './sections/exercises.js';
 import { gold, goldClick } from './sections/gold.js';
 import { home, homeClick } from './sections/home.js';
@@ -14,13 +14,14 @@ import { shelf } from './sections/paths.js';
 import { S, quiz, quizClick, stop } from './sections/quiz.js';
 import { recipes } from './sections/recipes.js';
 import { noted, saveBackup, settings, settingsClick } from './sections/settings.js';
+import { sources } from './sections/sources.js';
 import { study, studyClick, unpick } from './sections/study.js';
 import { unitClick, units } from './sections/unit.js';
 import { welcome, welcomeClick } from './sections/welcome.js';
 import { D, app, ready } from './store.js';
 import { $, fit, toast } from './util.js';
 
-const SCREENS = { home, studia: study, esercizi: exer, percorsi: shelf, unita: units, raccolta: coll, diario: diary, dati: data, ricette: recipes, cultura: culture, impostazioni: settings };
+const SCREENS = { home, studia: study, esercizi: exer, percorsi: shelf, unita: units, raccolta: coll, diario: diary, dati: data, ricette: recipes, cultura: culture, fonti: sources, impostazioni: settings };
 const VIEWS = Object.keys(SCREENS);
 /** Screens reached from another one: the tab that stays lit. */
 const UNDER = { unita: 'percorsi', ricette: 'home', cultura: 'home' };
@@ -40,6 +41,7 @@ export function show() {
   if (dead) $('statustxt').textContent = dead;
   for (const x of [...VIEWS, 'quiz']) $(x).hidden = !ok || fresh || !!dead || x !== (qz ? 'quiz' : v);
   $('welcome').hidden = !fresh || !!dead;
+  $('mdiario').hidden = !ok || fresh || !hasDiary();
   $('more').hidden = $('tabs').hidden = fresh;
   const tab = UNDER[v] || v;
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -58,9 +60,9 @@ function click(e) {
   if (b.id === 'more') return menu($('menu').hidden);
   if (!$('welcome').hidden) { welcomeClick(d, restart); return; }
   if (!$('impostazioni').hidden && settingsClick(d, restart)) return;
-  for (const f of [homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L.click]) if (f(d, b)) return;
+  for (const f of [homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
   if (d.k) { const w = all('cards').filter(c => L.reading(c) && c.jp.includes(d.k)).slice(0, 3).map(c => c.jp).join(', '); toast(L.signHelp(d.k) + (w ? ' Es. ' + w : '')); }
-  else if (d.soon) toast(`${d.soon}: prima serve la lezione in chat.`);
+  else if (d.soon) toast(`${d.soon}: in preparazione.`);
   else if (d.go) go(d.go);
   else if (d.do === 'cmore') moreCulture();
   else if (d.do === 'noted') { noted(); show(); }

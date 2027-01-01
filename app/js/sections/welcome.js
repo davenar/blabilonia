@@ -2,6 +2,7 @@
 import { LANGUAGES } from '../../languages/list.js';
 import { accountName } from '../claude.js';
 import { $, esc, toast } from '../util.js';
+import { version } from '../installed.js';
 import { setSettings } from '../store.js';
 
 /** @type {{lang: string, name: string, level: string}} */
@@ -58,7 +59,7 @@ export function welcomeClick(d, done) {
       $('wname').focus();
       return true;
     }
-    done(setSettings({ formato: 1, nome: choice.name.trim(), lingua: choice.lang, livelli: { [choice.lang]: choice.level } }));
+    done(setSettings({ formato: version.dati, nome: choice.name.trim(), lingua: choice.lang, livelli: { [choice.lang]: choice.level } }));
     return true;
   }
   return false;

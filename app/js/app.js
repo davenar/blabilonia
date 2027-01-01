@@ -2,12 +2,12 @@
 import { LANGUAGES } from '../languages/list.js';
 import { connect, isMine, keepAcrossVersions, watch } from './claude.js';
 import { compose, loadContent } from './content.js';
-import { checkVersion, loadVersion, notice } from './installed.js';
+import { checkVersion, loadVersion, notice, version } from './installed.js';
 import { setLanguage } from './language.js';
 import { clearStop, show, startNav, stopWith } from './nav.js';
 import { gold } from './sections/gold.js';
 import { S, restore, stop } from './sections/quiz.js';
-import { D, app, follow, ready } from './store.js';
+import { D, app, follow, migrate, ready } from './store.js';
 import { $, arr } from './util.js';
 
 const fail = code => stopWith(code === 'revoked' ? 'Il collegamento ai dati si è chiuso: riapri l’app.' : `Errore nel leggere i dati (${code}). Riapri l’app.`);
@@ -18,6 +18,7 @@ const arrived = () => { clearTimeout(slow); clearStop(); };
 
 /** Open the language in the settings: its rules, its contents, the user's data. */
 async function open() {
+  if (await migrate(version.dati) === 'newer') return stopWith('I tuoi dati sono di una versione più recente dell’app. Installa l’ultima versione.');
   const info = LANGUAGES.find(l => l.id === app.s.lingua), { language } = await import(`../languages/${info.id}/language.js`);
   $('skin').href = info.skin;
   setLanguage(language);

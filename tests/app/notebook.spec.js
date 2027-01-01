@@ -19,6 +19,7 @@ const split = (n, day) => {
 };
 const go = hash => p => p.evaluate(h => { location.hash = h; }, hash);
 const tap = sel => p => p.locator(sel).first().click();
+const end = p => p.evaluate(() => { const h = document.querySelector('main > header'); if (h) document.body.prepend(h); document.querySelector('main').scrollTop = 1e6; });
 const write = v => async p => { await p.locator('#ans').fill(v); await p.locator('#ok').click(); };
 /** name, steps, day */
 const SCREENS = [
@@ -36,7 +37,7 @@ const SCREENS = [
   ['kana table', [go('esercizi'), tap('[data-ek=kanji]'), tap('[data-ek=word]'), tap('[data-do=ex]'), tap('[data-do=tab]')]],
   ['hiragana table', [go('esercizi'), tap('[data-ek=kanji]'), tap('[data-ek=word]'), tap('[data-do=ex]'), tap('[data-do=tab]'), tap('[data-tk=hira]')]],
   ['percorsi', [go('percorsi')]], ['board', [go('percorsi-particelle')]], ['board not started', [go('percorsi-forme')]],
-  ['unit', [go('unita-u01')]], ['unit without romaji', [go('unita-u02'), tap('[data-do=ro]')]], ['sentence game', [go('unita-u01'), tap('#game .tiles:not(.slot) button'), tap('#game .tiles:not(.slot) button')]],
+  ['unit', [go('unita-u01')]], ['unit without romaji', [go('unita-u02'), tap('[data-do=ro]')]], ['sentence game', [p => p.evaluate(still), go('unita-u01'), tap('#game .tiles:not(.slot) button'), tap('#game .tiles:not(.slot) button'), end]],
   ['raccolta, kanji', [go('raccolta')]], ['raccolta, words', [go('raccolta'), tap('[data-kf=word]')]], ['raccolta, katakana', [go('raccolta'), tap('[data-kf=katakana]')]],
   ['raccolta, search', [go('raccolta'), p => p.locator('#cerca').fill('hito')]], ['raccolta, filter', [go('raccolta'), tap('[data-sf="2"]')]],
   ['card, kanji', [go('raccolta'), tap('#grid .it')]], ['card, gold', [go('raccolta'), p => p.locator('#cerca').fill('persona'), tap('#grid [data-c=k-hito]')]], ['card, personal', [go('raccolta'), p => p.locator('#cerca').fill('neko'), tap('#grid [data-c=w-prova-mia]')]],
@@ -44,7 +45,15 @@ const SCREENS = [
   ['diario', [go('diario')]],
 ];
 /** Differences that the specification asks for: what to hide on both sides before comparing. */
-const HIDE = {};
+const HIDE = {
+  // Complete or not, and what is missing, is decided by the app.
+  unit: ['.cover > span'], 'unit without romaji': ['.cover > span', '#game'], 'sentence game': ['.cover > span'],
+  // Uses in the lessons are shown only when there are some.
+  'card, kanji': ['#det .tre + p', '#det .tre'], 'card, personal': ['#det .tre + p', '#det .tre'],
+  // No more lessons in the chat.
+  board: ['#percorsi > .msg'], 'board not started': ['#percorsi > .msg'],
+};
+const RENAMED = { 'Lezioni in chat': 'Lezioni', 'Da iniziare': 'In preparazione' };
 
 const still = () => { let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; };
 async function shot(browser, info, url, seed, day, steps, hide) {
@@ -61,6 +70,11 @@ async function shot(browser, info, url, seed, day, steps, hide) {
   await p.evaluate(still);
   for (const s of steps) { await s(p); await p.waitForTimeout(60); }
   await p.evaluate(h => { /** @type {any} */ (document.activeElement)?.blur(); for (const s of h) document.querySelectorAll(s).forEach(e => e.remove()); }, hide);
+  // The header of the app scrolls away with the page: put it where the notebook has it.
+  await p.evaluate(names => {
+    const h = document.querySelector('main > header'); if (h) document.body.prepend(h);
+    for (const e of document.querySelectorAll('h2, .vol .small')) if (names[e.textContent]) e.textContent = names[e.textContent];
+  }, RENAMED);
   // The steam in the recipe drawings moves on its own: stop it on both sides.
   await p.evaluate(() => { for (const i of document.images) if (i.src.startsWith('data:image/svg')) i.src = i.src.replace(/%3C%2Fsvg%3E\s*$/, encodeURIComponent('<style>*{animation:none!important}</style></svg>')); });
   await p.evaluate(() => Promise.all([...document.images].map(i => i.decode().catch(() => 0))).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));

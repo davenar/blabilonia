@@ -19,12 +19,10 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header id="head"><div class="wrap"><h1><span class="hanko" lang="ja" aria-hidden="true" id="sign">語</span><span class="t">Blabilonia</span></h1>
-<button class="sw" id="swfont" type="button" role="switch" aria-label="Carattere da stampa"><span lang="ja" style="font-family:var(--pen)">あ</span><span lang="ja" style="font-family:var(--print)">あ</span></button>
-<button class="sw" id="swmode" type="button" role="switch" aria-label="Modalità scura"><span><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg></span><span><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M16.500 12.500A7.500 7.500 0 0 1 7.500 3a7.500 7.500 0 1 0 9 9.500z"/></svg></span></button>
-<button id="more" type="button" aria-label="Altro" aria-expanded="false" aria-controls="menu">⋯</button></div>
-<div id="menu" hidden><button type="button" data-go="diario"><b>Diario</b><span class="soft small">Lezioni ed errori</span></button><button type="button" data-go="dati"><b>Dati salvati</b><span class="soft small">Il database</span></button><button type="button" data-do="save"><b>Scarica i miei dati</b><span class="soft small">File .json</span></button><button type="button" data-go="impostazioni"><b>Impostazioni</b><span class="soft small">Lingua, livello, versione</span></button></div></header>
 <main id="main">
+<header id="head"><div class="wrap"><h1><span class="hanko" lang="ja" aria-hidden="true" id="sign">語</span><span class="t">Blabilonia</span></h1>
+<button id="more" type="button" aria-label="Altro" aria-expanded="false" aria-controls="menu">⋯</button></div>
+<div id="menu" hidden><div class="set"><b>Tema scuro</b><button class="sw" id="swmode" type="button" role="switch" aria-label="Modalità scura"><span><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg></span><span><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M16.500 12.500A7.500 7.500 0 0 1 7.500 3a7.500 7.500 0 1 0 9 9.500z"/></svg></span></button></div><div class="set"><b>Carattere da stampa</b><button class="sw" id="swfont" type="button" role="switch" aria-label="Carattere da stampa"><span lang="ja" style="font-family:var(--pen)">あ</span><span lang="ja" style="font-family:var(--print)">あ</span></button></div><button type="button" id="mdiario" data-go="diario"><b>Diario</b><span class="soft small">Lezioni ed errori</span></button><button type="button" data-go="dati"><b>Dati salvati</b><span class="soft small">Il database</span></button><button type="button" data-do="save"><b>Scarica i miei dati</b><span class="soft small">File .json</span></button><button type="button" data-go="impostazioni"><b>Impostazioni</b><span class="soft small">Lingua, livello, versione</span></button><button type="button" data-go="fonti"><b>Fonti</b><span class="soft small">Da dove vengono i contenuti</span></button></div></header>
 <div class="wrap" id="status" style="padding-top:18px"><p class="msg" id="statustxt" role="status">Apro l’app…</p></div>
 <section id="welcome" class="wrap stack" hidden></section>
 <section id="home" class="wrap stack" hidden></section>
@@ -57,6 +55,7 @@
   <div id="dump"></div>
   <p class="soft small">Le chat e la memoria di Claude non sono salvate qui.</p>
 </section>
+<section id="fonti" class="wrap stack" hidden></section>
 <section id="impostazioni" class="wrap stack" hidden></section>
 </main>
 <nav id="tabs" aria-label="Sezioni"><div class="wrap" id="navs"></div></nav>

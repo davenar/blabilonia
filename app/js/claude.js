@@ -42,6 +42,14 @@ export const watch = (path, next, fail) => caps.db.collection(path).onSnapshot(s
   next(o, !s.metadata.fromCache);
 }, e => fail(e?.code || 'sconosciuto'));
 
+/** Read a collection once. @param {string} path @returns {Promise<Record<string, any>>} */
+export const readOnce = path => new Promise((done, fail) => {
+  let stop = () => {}, over = false;
+  const end = f => { over = true; stop(); f(); };
+  const off = watch(path, (docs, confirmed) => { if (confirmed && !over) end(() => done(docs)); }, code => { if (!over) end(() => fail(new Error(code))); });
+  if (over) off(); else stop = off;
+});
+
 const write = (path, data) => data ? caps.db.doc(path).set(data) : caps.db.doc(path).delete();
 /** Write a whole document, or delete it when data is null. One retry if the store is briefly away. */
 export const save = (path, data) => write(path, data).catch(e => e?.code === 'unavailable'

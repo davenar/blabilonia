@@ -18,4 +18,4 @@ export function data() {
     }).join('') +
     `<details data-k="local" ${open.has('local') ? 'open' : ''}><summary><b>Su questo dispositivo</b> <span class="soft">preferenze, non nel database</span></summary><pre>${esc(JSON.stringify({ tema: mem.get('mode') || 'come il telefono', carattere: mem.get('font') || 'pen', romaji: mem.get('ro') || '1', direzione: S.dir, modo: S.m }, null, 2))}</pre></details>`;
 }
-export const copyData = () => navigator.clipboard.writeText(JSON.stringify(backup(version), null, 2)).then(() => toast('Copiato.'), () => toast('Copia non riuscita.'));
+export const copyData = () => backup(version).then(b => navigator.clipboard.writeText(JSON.stringify(b, null, 2))).then(() => toast('Copiato.'), () => toast('Copia non riuscita.'));
