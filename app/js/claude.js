@@ -1,0 +1,75 @@
+/**
+ * The only file that talks to Claude: database, publishing, downloads, account.
+ * Every function copes with a capability that is missing (null).
+ */
+
+/** Artifact whose title carries the number of the latest version. */
+export const SIGN = '875238c1-dcdc-4c4b-b7a4-c52db6f96056';
+
+/** @type {{db?: any, artifact?: any, downloads?: any, user?: any}} */
+const caps = {};
+const use = name => Promise.resolve(/** @type {any} */ (window).claude?.use(name)).catch(() => null);
+
+/** Ask for the capabilities the app needs at start. The others light up later. */
+export async function connect() {
+  for (const n of ['artifact', 'downloads', 'user']) caps[n] = use(n);
+  caps.db = await use('db');
+  return !!caps.db;
+}
+
+/** False only when Claude says this copy belongs to someone else. */
+export async function isMine() {
+  const u = await caps.user;
+  return (await u?.isOwner?.().catch(() => null)) !== false;
+}
+
+/** The name on the Claude account, '' when it is not known. */
+export async function accountName() {
+  try {
+    const u = await caps.user, id = await u?.id();
+    return id ? (await u.profiles([id]))[id]?.name || '' : '';
+  } catch { return ''; }
+}
+
+/* ---- database ---- */
+/**
+ * Follow a collection. `next` gets the documents by id and whether the store confirmed them.
+ * @param {string} path @param {(docs: Record<string, any>, confirmed: boolean) => void} next @param {(code: string) => void} fail
+ */
+export const watch = (path, next, fail) => caps.db.collection(path).onSnapshot(s => {
+  const o = {};
+  s.docs.forEach(d => o[d.id] = { ...d.data() });
+  next(o, !s.metadata.fromCache);
+}, e => fail(e?.code || 'sconosciuto'));
+
+const write = (path, data) => data ? caps.db.doc(path).set(data) : caps.db.doc(path).delete();
+/** Write a whole document, or delete it when data is null. One retry if the store is briefly away. */
+export const save = (path, data) => write(path, data).catch(e => e?.code === 'unavailable'
+  ? new Promise(r => setTimeout(r, 700 + Math.random() * 600)).then(() => write(path, data)) : Promise.reject(e));
+
+/* ---- files ---- */
+/** @returns {Promise<'ok'|'declined'|'failed'|'missing'>} */
+export async function download(filename, text) {
+  const d = await caps.downloads;
+  if (!d) return 'missing';
+  try { await d.save({ filename, data: text }); return 'ok'; } catch (e) { return e?.code === 'declined' ? 'declined' : 'failed'; }
+}
+
+/* ---- versions ---- */
+/**
+ * Publish new files over this copy of the app. Files that are not named stay as they are.
+ * @param {Record<string, string>} files @returns {Promise<{ok: boolean, code?: string}>}
+ */
+export async function publishSelf(files) {
+  const a = await caps.artifact;
+  if (!a) return { ok: false, code: 'missing' };
+  try { await a.publish(files); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || 'unknown' }; }
+}
+
+/** Title of the sign, '' when it cannot be read. */
+export async function signTitle() {
+  try {
+    const a = await caps.artifact;
+    return a && 'metadata' in a ? (await a.metadata([SIGN]))[SIGN]?.title || '' : '';
+  } catch { return ''; }
+}

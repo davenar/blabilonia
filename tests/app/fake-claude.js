@@ -1,0 +1,38 @@
+/**
+ * A stand-in for window.claude, put in the page before the app starts.
+ * The database lives in localStorage; publishing goes to the local server.
+ * options: seed (documents by path), name, mine, title (of the sign), publish (error code to answer), today
+ */
+export function fakeClaude(options) {
+  const KEY = 'fake-db' + location.pathname, listeners = [], w = /** @type {any} */ (window);
+  if (options.seed && !localStorage.getItem(KEY)) localStorage.setItem(KEY, JSON.stringify(options.seed));
+  const all = () => JSON.parse(localStorage.getItem(KEY) || '{}');
+  const inside = path => Object.entries(all()).filter(([p]) => p.startsWith(path + '/') && !p.slice(path.length + 1).includes('/'));
+  const snap = path => ({ docs: inside(path).map(([p, d]) => ({ id: p.slice(path.length + 1), data: () => Object.freeze(structuredClone(d)) })), metadata: { fromCache: false, hasPendingWrites: false } });
+  const tell = path => listeners.filter(l => path.slice(0, path.lastIndexOf('/')) === l.path).forEach(l => setTimeout(() => l.next(snap(l.path))));
+  const check = (path, even) => { if (path.split('/').length % 2 !== (even ? 0 : 1) || !/^[\w\-.~:@+/]+$/.test(path)) throw new TypeError('bad path ' + path); };
+  const db = {
+    collection(path) { check(path, false); return { onSnapshot(next) { const l = { path, next }; listeners.push(l); setTimeout(() => next(snap(path)), 5); return () => listeners.splice(listeners.indexOf(l), 1); } }; },
+    doc(path) {
+      check(path, true);
+      const change = f => { const d = all(); f(d); localStorage.setItem(KEY, JSON.stringify(d)); tell(path); return Promise.resolve(); };
+      return { set: data => change(d => { d[path] = JSON.parse(JSON.stringify(data)); }), delete: () => change(d => { delete d[path]; }) };
+    },
+  };
+  const log = w.fake = { downloads: [], published: 0, db: all };
+  const caps = {
+    db,
+    downloads: { save: async f => { log.downloads.push(f); } },
+    user: { isOwner: async () => options.mine ?? true, id: async () => 'u1', profiles: async () => ({ u1: { name: options.name ?? 'Prova Finta' } }) },
+    artifact: {
+      publish: async files => {
+        if (options.publish) throw { code: options.publish, message: 'finto' };
+        await fetch(location.pathname, { method: 'POST', body: JSON.stringify(files) });
+        log.published++;
+        return { version: '2' };
+      },
+      metadata: async ids => Object.fromEntries(ids.map(id => [id, { id, title: options.title ?? '', type: null }])),
+    },
+  };
+  w.claude = { use: async n => options.without?.includes(n) ? null : caps[n] ?? null };
+}

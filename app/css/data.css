@@ -1,0 +1,4 @@
+#dati details{border-top:1.500px dashed var(--line)}#dati summary{min-height:44px;padding:9px 0;cursor:pointer}#dati details details{margin-left:12px}
+pre{margin:0 0 12px;padding:12px;background:var(--sheet);border:1.500px solid var(--line);border-radius:8px;font:14px/1.5 ui-monospace,Menlo,Consolas,"Noto Sans CJK JP",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center;z-index:9;animation:up .25s}
+#oro .cells em{animation:ink .9s ease-out both;animation-delay:calc(.2s + var(--i)*.2s)}#oro .hanko{font-size:36px!important;animation:st .35s 1.300s cubic-bezier(.2,1.600,.5,1) both}

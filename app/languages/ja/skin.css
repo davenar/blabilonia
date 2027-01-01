@@ -1,0 +1,7 @@
+/* Japanese skin: sepia school stationery, traditional colours (ai, shu, matcha, kin). Dark = pure black. */
+:root{color-scheme:light dark;--bg:light-dark(#e9d9b6,#000);--hair:light-dark(#dfcca2,#120e08);--sheet:light-dark(#f5e9cf,#000);--ink:light-dark(#33261a,#e6d8bb);--soft:light-dark(#614b34,#b0a083);--line:light-dark(#ccb486,#3b3122);--grid:light-dark(#dcb39b,#4a3225);
+--ai:light-dark(#264a70,#8db4dc);--shu:light-dark(#ad321a,#f58a6b);--ma:light-dark(#54631f,#b3c367);--kin:light-dark(#855a00,#f0c052);
+--aiF:light-dark(#2b4f76,#1d3a5a);--shuF:light-dark(#b5361d,#a13319);--maF:light-dark(#66752c,#4c5a21);--kinF:light-dark(#c58a1a,#94650f);--muF:light-dark(#70486f,#573757);--on:#f7ecd4;
+--s0:light-dark(#f5e9cf,#000);--s1:light-dark(#df8f7b,#a8523d);--s2:light-dark(#8a9a3f,#7c8c39);--s3:light-dark(#dba11f,#f0c052);
+--pen:"Klee One","Klee","YuKyokasho","UD Digi Kyokasho N-R","Noto Sans CJK JP",sans-serif;--print:"Noto Sans JP","Hiragino Sans","Noto Sans CJK JP",sans-serif;--ja:var(--pen);--txt:"Alegreya Sans","Gill Sans",Optima,Candara,sans-serif}
+:root{--g1:light-dark(#a97c4a,#b98d5b);--g2:light-dark(#8fa536,#a9bd5a);--g3:light-dark(#e3949e,#e8a3ab);--g4:light-dark(#c93f58,#e2637a);--g5:light-dark(#dba11f,#f0c052)}

@@ -1,0 +1,16 @@
+{
+  "name": "blabilonia",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "check": "node scripts/check.mjs && tsc -p . && node --test \"tests/unit/*.test.js\"",
+    "test": "npm run -s check && playwright test",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

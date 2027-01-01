@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Blabilonia, aggiornamenti</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9d9b6,#000);--sheet:light-dark(#f5e9cf,#0c0a06);--ink:light-dark(#33261a,#e6d8bb);--line:light-dark(#ccb486,#3b3122);--blue:light-dark(#264a70,#8db4dc)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Alegreya Sans","Gill Sans",Candara,sans-serif}
+main{max-width:620px;margin:0 auto;padding:40px 16px;display:grid;gap:16px}
+h1{margin:0;font-size:40px;line-height:1.05}h2{margin:0 0 6px;font-size:22px}p,ul,ol{margin:0}
+section{background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
+a{color:var(--blue)}.get{justify-self:start;background:#2b4f76;color:#f7ecd4;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Blabilonia</h1>
+<section aria-live="polite"><h2 id="state">Cerco l'ultima versione…</h2><ul id="notes"></ul><a class="get" id="get" hidden>Scarica l'aggiornamento</a></section>
+<section id="how"><h2>Come si installa</h2><ol><li>Scarica il file.</li><li>Nell'app apri ⋯, poi Impostazioni.</li><li>In "Installa da un file" scegli il file e premi Installa.</li></ol><p>I tuoi dati restano dove sono.</p></section>
+<p><a href="https://github.com/davenar/blabilonia">Codice e contenuti su GitHub</a></p>
+</main>
+<script type="module">
+// Only the installed version is read from the address (?v=0.1.0).
+const $ = i => document.getElementById(i), num = s => /^v?(\d+)\.(\d+)\.(\d+)$/.exec(s || '')?.slice(1).map(Number);
+const newer = (a, b) => (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0;
+const mine = num(new URLSearchParams(location.search).get('v'));
+try {
+  const r = await fetch('https://api.github.com/repos/davenar/blabilonia/releases?per_page=30');
+  if (!r.ok) throw new Error(String(r.status));
+  // Until the first final release the newest trial counts.
+  const all = (await r.json()).filter(x => !x.draft && num(x.tag_name) && x.assets.some(a => a.name === 'blabilonia-aggiornamento.json')), final = all.filter(x => !x.prerelease);
+  const last = (final.length ? final : all).sort((a, b) => newer(num(a.tag_name), num(b.tag_name)) ? -1 : 1)[0];
+  if (!last) $('state').textContent = 'Non c\'è ancora una versione da scaricare.';
+  else {
+    const n = num(last.tag_name), name = n.join('.') + (last.prerelease ? ' (di prova)' : '');
+    const up = !mine || newer(n, mine);
+    $('state').textContent = !mine ? `Ultima versione: ${name}` : up ? `Hai la ${mine.join('.')}. C'è la ${name}.` : `Hai già l'ultima versione, la ${mine.join('.')}.`;
+    for (const t of up ? last.body.split('\n').filter(l => l.startsWith('- ')) : []) { const li = document.createElement('li'); li.textContent = t.slice(2); $('notes').append(li); }
+    $('get').href = last.assets.find(a => a.name === 'blabilonia-aggiornamento.json').browser_download_url;
+    $('get').hidden = $('how').hidden = !up;
+  }
+} catch {
+  $('state').textContent = 'Non riesco a leggere l\'ultima versione.';
+  $('get').textContent = 'Guarda su GitHub'; $('get').href = 'https://github.com/davenar/blabilonia/releases'; $('get').hidden = false;
+}
+</script>
+</body>
+</html>

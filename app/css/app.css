@@ -1,0 +1,14 @@
+/* Blabilonia's own screens: first start, settings, notices. */
+.covers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:420px}
+.covers .vol{width:100%;border-width:0 0 0 11px;border-radius:6px 14px 14px 6px;align-content:space-between;justify-items:start;text-align:left;padding:14px 12px 12px;font-size:19px}
+.covers .vol .lab{justify-self:stretch;text-align:center}.covers .vol .lab b{font-size:54px;line-height:1.25}
+.covers .vol[aria-pressed=true]{outline:3px solid var(--kin);outline-offset:3px}.covers .vol:disabled{cursor:default;opacity:.8;transform:none}
+.covers.small{max-width:300px}.covers.small .vol{min-height:132px;font-size:17px}.covers.small .vol .lab{padding:2px}.covers.small .vol .lab b{font-size:34px}
+.lang-ja{--c:light-dark(#b5361d,#a13319)}
+.lang-ru{--c:light-dark(#1f47b8,#1a3c9c)}.lang-ru .lab.lab{background:#fff;color:#1f47b8}.lang-ru .lab b{font-family:var(--txt)}
+.field{display:grid;gap:6px;max-width:420px}.field>span{font-weight:700}
+.field input,.pan input[type=text]{min-height:48px;font-size:18px;padding:8px 14px;background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;width:100%;max-width:420px}
+#welcome .pri{max-width:420px;min-height:54px;font-size:19px}button:disabled{opacity:.5;cursor:default}
+.file{display:grid;gap:6px}.file input{max-width:100%}.pan ul,.note ul{margin:0;padding-left:22px}
+.pan .pri{justify-self:start}.note{padding:10px 14px}.note .link{padding:4px 6px}
+.lang-ru.vol{background-image:none}

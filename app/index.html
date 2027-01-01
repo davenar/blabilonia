@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Blabilonia</title>
+<meta name="claude:search" content="Blabilonia, app per studiare lingue per chi parla italiano. Si sceglie la lingua, si studiano schede nuove e si ripassano a intervalli crescenti scrivendo la risposta o girando la scheda. Ha percorsi di grammatica, una raccolta di parole, ricette e cultura. Il giapponese ha l'aspetto di una cartoleria scolastica su carta seppia, nero pieno in modalità scura. Altri nomi: flashcard, app di ripasso, corso di lingua.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500&display=swap">
+<link rel="stylesheet" id="skin" href="languages/ja/skin.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/frame.css">
+<link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/paths.css">
+<link rel="stylesheet" href="css/collection.css">
+<link rel="stylesheet" href="css/diary.css">
+<link rel="stylesheet" href="css/culture.css">
+<link rel="stylesheet" href="css/data.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="head"><div class="wrap"><h1><span class="hanko" lang="ja" aria-hidden="true" id="sign">語</span><span class="t">Blabilonia</span></h1>
+<button class="sw" id="swfont" type="button" role="switch" aria-label="Carattere da stampa"><span lang="ja" style="font-family:var(--pen)">あ</span><span lang="ja" style="font-family:var(--print)">あ</span></button>
+<button class="sw" id="swmode" type="button" role="switch" aria-label="Modalità scura"><span><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.5v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600 16 16M16 4l-1.400 1.400M5.400 14.600 4 16"/></svg></span><span><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path d="M16.500 12.500A7.500 7.500 0 0 1 7.500 3a7.500 7.500 0 1 0 9 9.500z"/></svg></span></button>
+<button id="more" type="button" aria-label="Altro" aria-expanded="false" aria-controls="menu">⋯</button></div>
+<div id="menu" hidden></div></header>
+<main id="main">
+<div class="wrap" id="status" style="padding-top:18px"><p class="msg" id="statustxt" role="status">Apro l’app…</p></div>
+<section id="welcome" class="wrap stack" hidden></section>
+<section id="home" class="wrap stack" hidden></section>
+<section id="impostazioni" class="wrap stack" hidden></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

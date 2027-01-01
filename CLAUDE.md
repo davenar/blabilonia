@@ -1,0 +1,36 @@
+# Blabilonia
+
+App per studiare lingue, per madrelingua italiani. È un artefatto Claude: HTML, CSS e moduli JavaScript pubblicati così come sono. Il progetto è in `Blabilonia-specifica.md`, lo stato dei lavori in `PIANO.md`: leggili prima di cominciare.
+
+## Dove sta che cosa
+
+- `app/js/claude.js`: unico file che parla con Claude (database, pubblicazione, file, account).
+- `app/js/store.js`: dati dell'utente in memoria (`D`) e scrittura (`put`).
+- `app/js/engine/`: regole comuni senza pagina: date, versioni, formati dei dati, aggiornamento, ripassi.
+- `app/js/sections/`: un file per schermata. Ogni schermata si ridisegna da capo a partire dai dati.
+- `app/js/app.js`: avvio, navigazione, clic.
+- `app/languages/<lingua>/`: tutto ciò che è di una lingua: regole, aspetto, contenuti.
+- `scripts/`: controlli, server locale, file di aggiornamento. `tests/`: prove.
+- `work/`: bozze ed esportazioni, mai nel repository.
+
+## Comandi
+
+- `npm run check`: controlli veloci, tipi e test delle regole. Parte da solo prima di ogni commit (`git config core.hooksPath .githooks`).
+- `npx playwright test`: l'app nel browser, con Claude simulato. Prima di pubblicare.
+- `npm run serve`: app su http://localhost:4173.
+
+## Regole
+
+- Italiano con l'autore; codice, commenti e commit in inglese.
+- Decisioni tecniche: prendile e scrivile in una riga in `PIANO.md`. Gusto, grafica e testi: chiedi.
+- Testi dell'app: italiano naturale e corto. Se basta un'etichetta, solo quella. Niente slogan o incoraggiamenti.
+- Testi che arrivano da database, file dell'utente o insegnante: sempre con `esc()` o `textContent`, mai come HTML.
+- Niente framework, librerie o compilazione. Tipi nei commenti (JSDoc).
+- File in UTF-8 senza BOM, a capo LF, mai scritti con le redirezioni di PowerShell.
+- Id di schede, unità e percorsi: mai rinominati né riusati. Una scheda tolta resta con `ritirata: true`.
+- Un cambio nel formato dei dati richiede un numero nuovo in `versione.json` e la sua conversione in `app/js/engine/formats.js`, con un test.
+- Non cambiare mai un risultato atteso per far passare un test.
+- Il numero di versione si scrive solo in `versione.json`.
+- Il repository è pubblico: niente progressi, conversazioni, email o segreti. Il quaderno originale e il suo database non si toccano.
+- Commit piccoli su `main`, test prima di ogni commit. Mai push forzato.
+- Prima di rendere pubblico un artefatto o creare una release definitiva serve il sì dell'autore.
