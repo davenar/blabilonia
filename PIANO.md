@@ -79,6 +79,9 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Dove Claude ha il suo pulsante del suono, l'avviso compare una volta a inizio lezione. Se l'utente lo ignora, l'insegnante resta muto senza altri avvisi.
 - Una lettura può partire da sola, 10 secondi dopo l'ultimo tocco: provato dall'autore nell'app Claude per Windows. Nel browser e su Android, dove il suono va acceso con il pulsante di Claude, resta da provare con le reazioni vere.
 
+**Rifiuti**
+- Claude può rifiutare un messaggio (`refused`), anche a metà risposta: un avviso breve, e la conversazione non si perde.
+
 **Insegnanti**
 - 2 o 3 per lingua, ognuno con carattere, gusti, reazioni, registro e voce. Ora solo quelli giapponesi. Quali, si decide con l'autore.
 - In comune: programma, correzioni, errori salvati, diario, oro. Si cambia insegnante solo tra una lezione e l'altra.
@@ -117,6 +120,7 @@ Deciso con l'autore: solo la voce di Claude (`tts`), solo quando si preme un pul
 - README e pagina su GitHub Pages: come si installa la prima volta (aprire il link, duplicare, scegliere lingua e livello). Oggi spiegano solo gli aggiornamenti.
 - Cartello con link pubblico, altrimenti le copie degli altri non ricevono l'avviso.
 - Duplicazione da un secondo account: mai provata.
+- Una riga nell'app su dove restano le conversazioni (nella copia di ognuno) e sul fatto che le legge Claude. Deciso con l'autore; il testo va mostrato prima.
 
 ## Limiti noti
 
