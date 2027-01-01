@@ -15,9 +15,10 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 
 **Terza sessione, in corso:** sezione Lezione per il giapponese (0.6.0).
 - [x] 1. Conversazione con un insegnante neutro: schermata, salvataggio, ripresa, Home, Diario, oro, reazioni lette da sole. Provata con Claude simulato.
-- [ ] L'autore prova la conversazione e la voce nell'app di prova: app per Windows, browser, Android.
+- [ ] L'autore prova la conversazione e la voce nell'app di prova: app per Windows, browser, Android. Le reazioni partono da sole: confermato da lui, dispositivo non detto.
 - [ ] 2. Insegnanti: scelta con l'autore, poi bozza di avatar, animazioni e schermata di scelta, poi il suo sì.
-  - Proposti il 1 gennaio 2027, in attesa della scelta: Haruka, bibliotecaria di Kyoto (`rounded`, standard); Kenji, cuoco di Osaka (`buttery`, anche dialetto di Osaka con la forma standard accanto); Rei, bassista di Tokyo, la "bad girl" (`glassy`, forma piana, slang e parolacce comuni, dicendo con chi si usano); Daichi, guida di montagna (`buttery`, situazioni di viaggio); signora Tanaka, ex locandiera (`airy`, formule molto cortesi). Consigliati i primi tre.
+  - Deciso dall'autore: 4 insegnanti, uno per voce, 1 uomo e 3 donne; l'uomo è un salaryman con il giapponese cortese del lavoro; una è la "bad girl"; almeno alcuni ricordano i personaggi degli anime. Non si disegna né si sviluppa niente prima del suo ok.
+  - Ancora da decidere: le altre due. Proposta: Haruka, sensei neutra nella lingua ma non nel carattere, e Natsumi, amica di Osaka con la forma piana e qualche parola del dialetto; il keigo a piccole dosi al salaryman.
 - [x] 3a. Prova dell'insegnante neutro: 20 messaggi con Sonnet e il testo esatto che manda l'app. Errori visti 10 su 10, correzioni sbagliate 0 su 10, formato sempre giusto. Gli errori erano quasi tutti dei tipi nominati nelle regole, uno per messaggio: con errori più rari può andare peggio.
 - [x] Genere dell'utente, al primo avvio e in Impostazioni → Profilo. Provato con Sonnet in 8 messaggi (uomo, donna, non detto): genere giusto in italiano e nelle parole per dire "io", nessuna correzione sbagliata. Negli esempi delle unità c'è ancora ぼく per tutti.
 - [ ] 3b. Una prova più breve per ogni personaggio.
@@ -105,7 +106,7 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Un messaggio rifiutato torna nella casella e non resta nella conversazione, altrimenti verrebbe rifiutato anche il successivo.
 
 **Insegnanti**
-- 2 o 3 per lingua, ognuno con carattere, gusti, reazioni, registro e voce. Ora solo quelli giapponesi. Quali, si decide con l'autore.
+- 4 per il giapponese, uno per voce, ognuno con carattere, gusti, reazioni, registro e voce. Ora solo quelli giapponesi. Quali, si decide con l'autore.
 - In comune: programma, correzioni, errori salvati, diario, oro. Si cambia insegnante solo tra una lezione e l'altra.
 - Se un insegnante ha una particolarità che cambia ciò che insegna, è scritta in modo esplicito dove lo si sceglie.
 - Avatar animati al posto del sigillo 先 della bozza, con piccole animazioni legate alle reazioni. La bozza si mostra all'autore prima di realizzarli.
