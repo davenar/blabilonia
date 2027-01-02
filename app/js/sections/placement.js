@@ -47,20 +47,23 @@ reset();
 export function startTest() { reset(); drawn = ''; location.hash = 'test'; }
 
 /* ---- the steps ---- */
+/** How many reading parts are passed. */
+const level = () => T.read.filter(r => passed(r.answers, r.n)).length;
 function read(part) { Object.assign(T, { step: 'read', part, q: questions(P().parts[part]), i: 0 }); T.read[part] = { answers: [], n: T.q.length, bad: [] }; }
 function choose() {
-  T.offered = P().cards.kinds.flatMap(k => all('cards').filter(c => c.kind === k && !known(c)).sort((a, b) => (a.n || 0) - (b.n || 0)).map(c => c.id));
+  T.offered = P().cards.kinds(level()).flatMap(k => all('cards').filter(c => c.kind === k && !known(c)).sort((a, b) => (a.n || 0) - (b.n || 0)).map(c => c.id));
   if (!T.offered.length) return converse();
   T.step = 'pick'; T.kind = D.cards[T.offered[0]].kind;
 }
+/** Who reads nothing yet and knows no card has nothing to talk with. */
 function converse() {
-  if (alone) return end();
+  if (alone || !level() && !T.ids.length) return end();
   T.step = 'talk'; T.said = [{ da: 'ins', testo: P().opening }];
 }
 function end() {
   hush();
   now?.stop.abort(); now = null;
-  T.level = P().level(T.read.filter(r => passed(r.answers, r.n)).length);
+  T.level = P().level(level());
   T.step = 'end';
   play('done');
 }
@@ -74,8 +77,9 @@ function answer(ok, text) {
     const r = T.read[T.part];
     r.answers.push(ok);
     if (!ok) r.bad.push(...(text ? P().wrongSigns(q.jp, q.kana, text) : [q.jp]));
-    if (tooHard(r.answers) || (r.answers.length === r.n && !passed(r.answers, r.n))) return end();
-    if (++T.i === T.q.length) T.part + 1 < P().parts.length ? read(T.part + 1) : choose();
+    // Too hard: the next reading part would be harder, but some kanji may be known anyway.
+    if (tooHard(r.answers)) return choose();
+    if (++T.i === T.q.length) passed(r.answers, r.n) && T.part + 1 < P().parts.length ? read(T.part + 1) : choose();
   } else {
     T.asked[q.id] = ok;
     if (++T.i === T.q.length) { T.ids = trusted([...T.picked], T.asked); converse(); }
@@ -97,7 +101,7 @@ const mine = () => T.said.filter(m => m.da === 'tu').length;
 async function ask() {
   const me = now = { text: '', stop: new AbortController() }, words = T.ids.map(id => D.cards[id]).filter(c => c && !L.isSign(c)).map(c => `${c.jp} ${c.it.split(/[,;(]/)[0].trim()}`);
   placement();
-  const r = await claude.ask(testTurns(T.said, teacher(), P().able, words), { signal: me.stop.signal, onText: text => {
+  const r = await claude.ask(testTurns(T.said, teacher(), P().able(level()), words), { signal: me.stop.signal, onText: text => {
     if (now !== me) return;
     me.text = text;
     if ($('test').hidden) return;
@@ -131,14 +135,14 @@ const down = () => { $('main').scrollTop = $('main').scrollHeight; };
 const row = ({ sign, color, name }, text, count = '', no = false) => `<li class="${no ? 'no' : ''}"><span class="ic" lang="${L.id}" style="background:var(${color})">${sign}</span><span><b>${name}</b><small>${text}</small></span><em>${count}</em></li>`;
 const again = signs => { const l = [...new Set(signs)].slice(0, 5).map(s => `<span lang="${L.id}">${esc(s)}</span>`); return 'Da rivedere: ' + (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' : '') + l.at(-1); };
 function intro() {
-  return `<h1>Fammi un test</h1><p>Dura circa 5 minuti. Se diventa troppo difficile si ferma prima.</p>
+  return `<h1>Fammi un test</h1><p>Dura circa 5 minuti. Se una parte è troppo difficile, passa oltre.</p>
   <ul class="sheet found">${P().parts.map(p => row(p, 'Leggi alcune parole')).join('')}${row(P().cards, 'Scegli quelli che sai')}${alone ? '' : row({ ...P().talk, name: 'Conversazione' }, `Due domande di ${esc(teacher().name)}`)}</ul>
   <p class="soft">Gli errori del test non contano nei ripassi.</p>${alone || chosen() ? '' : `<p class="soft small">${NOTICE}</p>`}<button type="button" class="pri" data-do="tgo">Inizia il test</button>`;
 }
 const question = (kind, tape, jp, max, ask) => `<div class="sheet card fresh k-${kind}"><span class="tape">${tape}</span>${cells(jp, max)}<p><b>${ask}</b></p></div>`;
 const go = () => T.picked.size ? 'Avanti con ' + T.picked.size : 'Non ne so nessuno';
 function pick() {
-  const count = k => T.offered.filter(id => D.cards[id].kind === k).length, kinds = P().cards.kinds.filter(count);
+  const count = k => T.offered.filter(id => D.cards[id].kind === k).length, kinds = P().cards.kinds(level()).filter(count);
   return `<h2>Quali sai già?</h2><p class="soft">Tocca quelli di cui conosci il significato.</p><div class="chips" role="group" aria-label="Che cosa scegliere">${kinds.map(k => `<button type="button" class="k-${k}" data-tk="${k}" aria-pressed="${k === T.kind}">${L.KIND[k]} ${count(k)}</button>`).join('')}</div>
   <div class="tiles2">${T.offered.filter(id => D.cards[id].kind === T.kind).map(id => { const c = D.cards[id]; return `<button type="button" class="pick k-${c.kind} ${[...c.jp].length > 2 ? 'long' : ''}" data-tp="${esc(id)}" aria-pressed="${T.picked.has(id)}"><span lang="${L.id}" class="fit">${esc(c.jp)}</span></button>`; }).join('')}</div><div class="act" id="tact"><button type="button" class="full pri" data-do="tpicked">${go()}</button></div>`;
 }
@@ -146,11 +150,10 @@ function result() {
   const info = LANGUAGES.find(l => l.id === L.id), n = T.ids.length, missed = Object.keys(T.asked).filter(id => !T.asked[id]).map(id => D.cards[id]?.jp).filter(Boolean);
   const reading = P().parts.map((p, i) => {
     const r = T.read[i], ok = r?.answers.filter(Boolean).length;
-    return !r ? row(p, 'Non provato', '', true) : row(p, [passed(r.answers, r.n) ? '' : 'Il test si è fermato qui.', r.bad.length ? again(r.bad) : 'Letto bene'].filter(Boolean).join(' '), `${ok} su ${r.answers.length}`);
+    return !r ? row(p, 'Non provato', '', true) : row(p, r.bad.length ? again(r.bad) : 'Letto bene', `${ok} su ${r.answers.length}`);
   }).join('');
-  const got = T.read.length === P().parts.length && passed(T.read.at(-1).answers, T.read.at(-1).n);
-  const cards = !got ? row(P().cards, 'Non provati', '', true) : !T.offered.length ? row(P().cards, 'Già studiati tutti') : row(P().cards, [n ? 'Vanno negli Esercizi.' : 'Da studiare.', missed.length ? again(missed) : ''].filter(Boolean).join(' '), n ? String(n) : '');
-  const talked = alone ? '' : row({ ...P().talk, name: 'Conversazione' }, T.found ? L.jaIn(T.found.can || 'Finita') : T.why || (got ? 'Saltata' : 'Non provata'), '', !T.found);
+  const cards = !T.offered.length ? row(P().cards, 'Già studiati tutti') : row(P().cards, [n ? 'Vanno negli Esercizi.' : 'Da studiare.', missed.length ? again(missed) : ''].filter(Boolean).join(' '), n ? String(n) : '');
+  const talked = alone ? '' : row({ ...P().talk, name: 'Conversazione' }, T.found ? L.jaIn(T.found.can || 'Finita') : T.why || (T.said.length ? 'Saltata' : 'Non provata'), '', !T.found);
   return `<h1>Parti da qui</h1><div class="chips" role="group" aria-label="Livello">${levelChips(info, T.level, 'tlevel')}</div><p class="soft">È il livello che ti consiglio. Puoi sceglierne un altro.</p>
   <ul class="sheet found">${reading}${cards}${talked}</ul>
   <button type="button" class="pri" data-do="tsave" ${saving ? 'disabled' : ''}>${saving ? 'Salvo…' : app.trial ? 'Inizia' : 'Salva'}</button><div class="two2">${n ? `<button type="button" data-do="tlist" aria-expanded="false">${n === 1 ? 'La scheda' : `Le ${n} schede`}</button>` : ''}<button type="button" data-do="tagain">Rifai il test</button></div>
@@ -184,7 +187,7 @@ export function placement() {
   if (drawn === key) return;
   drawn = key;
   const at = s === 'intro' ? -1 : s === 'read' ? T.part : P().parts.length, n = P().parts.length + (alone ? 1 : 2);
-  $('tsteps').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < at ? 'was' : i === at ? 'now' : ''}"></i>`).join('');
+  $('tsteps').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < at && (T.read[i] || i >= P().parts.length) ? 'was' : i === at ? 'now' : ''}"></i>`).join('');
   $('tsteps').setAttribute('aria-label', at < 0 ? `${n} parti` : `Parte ${at + 1} di ${n}`);
   if (asks) {
     const q = T.q[T.i], c = s === 'check' ? D.cards[q.id] : null, p = P().parts[T.part];

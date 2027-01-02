@@ -74,21 +74,59 @@ test('first start: the whole test, then the level and the known cards are saved'
   await expect(page.locator('#lezione')).toContainText('Con chi fai lezione?');
   await expect(page.locator('#lezione [data-go=diario]')).toHaveCount(0);
 });
-test('two mistakes in a row stop the test, and the user decides the level', async ({ page, open }) => {
+test('two mistakes in a row end the reading: a beginner goes on to the kanji, and the user decides the level', async ({ page, open }) => {
   await open({ today });
   await first(page);
   await page.locator('[data-do=tgo]').click();
   await readAll(page, 1);
   await say(page, 'ma');
   await page.locator('#tno').click();
+  // Words in hiragana would be unfair.
+  await expect(page.locator('[data-tk]')).toHaveText(['Kanji 35']);
+  await page.locator('[data-do=tpicked]').click();
   await expect(page.locator('#test')).toContainText('1 su 3');
-  await expect(page.locator('#test')).toContainText('Il test si è fermato qui.');
+  await expect(page.locator('#test li').nth(1)).toContainText('Non provato');
   await expect(page.locator('[data-tlevel=zero]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#test')).not.toContainText('Conversazione');
   await page.locator('[data-tlevel=hira]').click();
   await page.locator('[data-do=tsave]').click();
   await expect(page.locator('#home')).toBeVisible();
   expect((await db(page))['app/impostazioni'].livelli).toEqual({ ja: 'hira' });
+});
+test('kanji known without all the kana are kept, and practised also from zero', async ({ page, open }) => {
+  await open({ today, teacher: ANSWERS });
+  await first(page);
+  await page.locator('[data-do=tgo]').click();
+  await page.locator('#tno').click();
+  await page.locator('#tno').click();
+  await page.locator('[data-tp=k-yama]').click();
+  await page.locator('[data-do=tpicked]').click();
+  await say(page, 'montagna');
+  await page.locator('#tlans').fill('yama');
+  await page.locator('#tlsend').click();
+  await expect(page.locator('#ttalk')).toContainText('dare to tabemasu ka');
+  expect((await asked(page))[0][0].content).toContain('Non legge ancora tutti gli hiragana');
+  await page.locator('#tskip').click();
+  await expect(page.locator('[data-tlevel=zero]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-do=tsave]').click();
+  await expect(page.locator('#home')).toBeVisible();
+  expect((await db(page))['lingue/ja/stats/k-yama']).toMatchObject({ box: 2 });
+  await page.evaluate(() => { location.hash = 'esercizi'; });
+  await expect(page.locator('#esercizi [data-ek]')).toHaveCount(2);
+  await expect(page.locator('#esercizi [data-ek=kanji]')).toBeVisible();
+});
+test('without the katakana there are still kanji, words and the talk', async ({ page, open }) => {
+  await open({ today, hash: 'test', seed: started(), teacher: ANSWERS });
+  await page.locator('[data-do=tgo]').click();
+  await readAll(page, 5);
+  await page.locator('#tno').click();
+  await page.locator('#tno').click();
+  await expect(page.locator('[data-tk]')).toHaveText(['Kanji 35', 'Parole 52']);
+  await page.locator('[data-do=tpicked]').click();
+  await expect(page.locator('#ttalk .tea')).toHaveCount(1);
+  await page.locator('#tskip').click();
+  await expect(page.locator('#test')).toContainText('Saltata');
+  await expect(page.locator('[data-tlevel=hira]')).toHaveAttribute('aria-pressed', 'true');
 });
 test('left halfway, or closed, the first start asks again and keeps nothing', async ({ page, open }) => {
   await open({ today });

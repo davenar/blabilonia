@@ -7,8 +7,8 @@ import { shuf } from '../util.js';
  */
 /**
  * What a language gives for its test: the reading parts in order, the kinds of card to choose from, who talks at the end and how the talk begins.
- * level: the level of who passed the first n parts. wrongSigns: the signs not read right. able: what the teacher is told of who got to the talk.
- * @typedef {{parts: ReadPart[], cards: {name: string, sign: string, color: string, kinds: string[]}, talk: {color: string, sign: string}, teacher: string, opening: string, able: string, level: (passed: number) => string, wrongSigns: (jp: string, kana: string, text: string) => string[]}} Placement
+ * level: the level of who passed the first n parts. wrongSigns: the signs not read right. kinds: what can be known by who passed n parts. able: what the teacher is told about them.
+ * @typedef {{parts: ReadPart[], cards: {name: string, sign: string, color: string, kinds: (passed: number) => string[]}, talk: {color: string, sign: string}, teacher: string, opening: string, able: (passed: number) => string, level: (passed: number) => string, wrongSigns: (jp: string, kana: string, text: string) => string[]}} Placement
  */
 
 /** Cards asked among those the student says to know. */

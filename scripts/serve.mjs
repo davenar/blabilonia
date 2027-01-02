@@ -14,6 +14,8 @@ const port = Number(process.env.PORT || 4173);
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), m = /^\/c\/([\w-]+)\/(.*)$/.exec(url.pathname), copy = m?.[1], path = (m ? m[2] : url.pathname.slice(1)) || 'index.html';
   if (req.method === 'POST' && copy) {
+    // Without this a character split between two pieces would be spoilt.
+    req.setEncoding('utf8');
     let body = '';
     for await (const c of req) body += c;
     copies[copy] = { ...copies[copy], ...JSON.parse(body) };

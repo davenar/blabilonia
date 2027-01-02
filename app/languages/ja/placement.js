@@ -14,11 +14,11 @@ export const PLACEMENT = {
     { name: 'Hiragana', sign: 'あ', color: '--muF', kind: 'hiragana', words: read('いぬ ねこ うみ', 'くすり ほたる ちから', 'めがね かばん でんわ', 'きっぷ ざっし がっき', 'しゃしん じゅぎょう りょこう') },
     { name: 'Katakana', sign: 'ア', color: '--maF', kind: 'katakana', words: read('カメラ トイレ テニス', 'シャツ ツナ シーツ', 'パソコン ソース ピンポン', 'コーヒー ケーキ ヌードル', 'チョコレート ジュース シャワー') },
   ],
-  cards: { name: 'Kanji e parole', sign: '字', color: '--shuF', kinds: ['kanji', 'word'] },
+  cards: { name: 'Kanji e parole', sign: '字', color: '--shuF', kinds: n => n ? ['kanji', 'word'] : ['kanji'] },
   talk: { sign: '話', color: '--aiF' },
   teacher: 'shiori',
   opening: 'Due domande e abbiamo finito. Rispondi come riesci, anche in romaji.\n> きょう は なに を たべます か。 | kyou wa nani o tabemasu ka | Che cosa mangi oggi?',
-  able: 'Ha appena letto bene alcune parole in hiragana e in katakana.',
+  able: n => ['Non legge ancora tutti gli hiragana: accanto alla frase guarda il romaji.', 'Legge l’hiragana, non ancora tutto il katakana.', 'Ha appena letto bene alcune parole in hiragana e in katakana.'][n],
   level: n => ['zero', 'hira', 'kana'][n],
   wrongSigns,
 };

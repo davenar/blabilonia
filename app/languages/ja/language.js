@@ -1,4 +1,5 @@
 /** Japanese: everything the app asks a language. */
+import { all, known } from '../../js/engine/cards.js';
 import { D, app, put } from '../../js/store.js';
 import { check, readRes } from './answers.js';
 import { greet } from './greet.js';
@@ -45,7 +46,9 @@ export const language = {
   isSign: c => c.kind === 'kanji' || c.kind === 'hiragana',
   get signs() {
     const own = /** @type {[string, string]} */ (['hiragana', 'あ']);
-    return hiraDone() ? (level() === 'zero' ? [own, ...SIGNS] : SIGNS) : [own];
+    if (hiraDone()) return level() === 'zero' ? [own, ...SIGNS] : SIGNS;
+    // Before the hiragana, only what the starting test found already known.
+    return [own, ...SIGNS.filter(([k]) => k !== 'katakana' && all('cards').some(c => c.kind === k && known(c)))];
   },
   files: l => [...(l === 'zero' ? ['n5/hiragana'] : []), 'n5/kanji', 'n5/words', 'n5/katakana', 'n5/units', 'paths', 'culture', 'seasons', 'recipes', 'drawings'],
   reading: c => c.kind === 'katakana',
