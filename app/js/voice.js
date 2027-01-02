@@ -15,12 +15,11 @@ function mark(text, id = '') {
   document.querySelectorAll('.ear').forEach((/** @type {any} */ e) => e.setAttribute('aria-pressed', String(!!text && e.dataset.say === text && e.dataset.in === id)));
 }
 
-const slowly = () => mem.get('voce') === 'lenta';
+export const slowly = () => mem.get('voce') === 'lenta';
 /** The reactions of the teacher are read by themselves, unless the user says no. */
-const aloud = () => mem.get('reazioni') !== 'no';
-const drawSwitch = () => { $('swvoce').setAttribute('aria-checked', slowly()); $('swreaz').setAttribute('aria-checked', aloud()); };
-export const toggleVoice = () => { mem.set('voce', slowly() ? 'normale' : 'lenta'); drawSwitch(); };
-export const toggleAloud = () => { mem.set('reazioni', aloud() ? 'no' : 'si'); drawSwitch(); };
+export const aloud = () => mem.get('reazioni') !== 'no';
+export const toggleVoice = () => { mem.set('voce', slowly() ? 'normale' : 'lenta'); };
+export const toggleAloud = () => { mem.set('reazioni', aloud() ? 'no' : 'si'); };
 
 /** The strip that shows where to tap to turn the sound on. A popover, so an open card does not cover it. */
 const asking = () => $('suono').matches(':popover-open');
@@ -74,7 +73,6 @@ export function voiceClick(d) {
 }
 
 export async function startVoice() {
-  drawSwitch();
   // A tap on a button must not close the keyboard.
   document.addEventListener('mousedown', e => { if (/** @type {Element} */ (e.target).closest('.ear')) e.preventDefault(); });
   if (!await voice.ready()) return;

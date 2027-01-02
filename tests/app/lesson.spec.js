@@ -70,7 +70,7 @@ test('a whole lesson: start, mistake, gold, end, diary, read again, delete', asy
   await page.getByRole('button', { name: 'Annulla' }).click();
   await page.getByRole('button', { name: 'Cancella la lezione' }).click();
   await page.getByRole('button', { name: 'Cancella', exact: true }).click();
-  await expect(page.locator('#diario h1')).toHaveText('Diario');
+  await expect(page.locator('#title')).toHaveText('Diario');
   d = await db(page);
   expect(d['lingue/ja/sessions/' + id]).toBeUndefined();
   expect(d['lingue/ja/conversazioni/' + id]).toBeUndefined();
@@ -157,8 +157,7 @@ test('reactions are read by themselves, unless the user says no', async ({ page,
   expect(await voice(page)).toHaveLength(1);
   await page.locator('#ltalk .ear').last().click();
   expect(await voice(page)).toHaveLength(2);
-  await page.evaluate(() => { /** @type {any} */ (window).fake.voice.finish(); location.hash = 'home'; });
-  await page.getByRole('button', { name: 'Altro' }).click();
+  await page.evaluate(() => { /** @type {any} */ (window).fake.voice.finish(); location.hash = 'impostazioni-voce'; });
   await page.getByRole('switch', { name: 'Reazioni ad alta voce' }).click();
   await page.locator('nav a[href="#lezione"]').click();
   await page.getByRole('button', { name: 'Riprendi la lezione' }).click();
@@ -182,8 +181,9 @@ test('where the sound must be turned on, the lesson asks once and then stays sil
   await expect.poll(() => voice(page)).toHaveLength(1);
 });
 test('fast answers are a choice, and a backup holds the conversations', async ({ page, open }) => {
-  await open({ ...day, hash: 'impostazioni', teacher: [FIX], seed: started({ 'lingue/ja/sessions/s-1': { date: '2027-03-01', done: 'x', result: '', messaggi: 1 }, 'lingue/ja/conversazioni/s-1': { titolo: 'x', messaggi: [{ da: 'tu', testo: 'ciao' }] } }) });
+  await open({ ...day, hash: 'impostazioni-insegnante', teacher: [FIX], seed: started({ 'lingue/ja/sessions/s-1': { date: '2027-03-01', done: 'x', result: '', messaggi: 1 }, 'lingue/ja/conversazioni/s-1': { titolo: 'x', messaggi: [{ da: 'tu', testo: 'ciao' }] } }) });
   await page.getByRole('button', { name: 'Veloce' }).click();
+  await page.evaluate(() => { location.hash = 'impostazioni-dati'; });
   await page.getByRole('button', { name: 'Salva una copia' }).click();
   await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).fake.downloads.length)).toBe(1);
   const copy = JSON.parse(await page.evaluate(() => /** @type {any} */ (window).fake.downloads[0].data));
@@ -199,7 +199,7 @@ test('the teacher knows whether a man or a woman is speaking, and guesses nothin
   await expect.poll(() => teacher(page)).toHaveLength(1);
   expect(await rules()).toContain('Non sai se chi studia è un uomo o una donna');
   for (const [name, text, word] of [['Donna', 'Chi studia è una donna', 'quella che direbbe una donna'], ['Uomo', 'Chi studia è un uomo', 'quella che direbbe un uomo']]) {
-    await page.evaluate(() => { location.hash = 'impostazioni'; });
+    await page.evaluate(() => { location.hash = 'impostazioni-profilo'; });
     await page.getByRole('button', { name, exact: true }).click();
     await page.evaluate(() => { location.hash = 'lezione'; });
     await write(page, 'ciao');

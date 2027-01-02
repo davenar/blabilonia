@@ -224,8 +224,12 @@ test.describe('Esercizi', () => {
     await expect(page.locator('#home')).toBeVisible();
     await go(page, 'esercizi');
     await expect(page.locator('#quiz')).toBeVisible();
+    // The whole screen is for the exercise.
+    await expect(page.locator('#head')).toBeHidden();
+    await expect(page.locator('#tabs')).toBeHidden();
     await page.locator('[data-do=exit]').first().click();
     await expect(page.locator('#esercizi')).toBeVisible();
+    await expect(page.locator('#tabs')).toBeVisible();
   });
 });
 
@@ -241,13 +245,22 @@ test.describe('the other sections', () => {
     await page.locator('[data-u]').click();
     await expect(page.locator('#card')).toContainText('Nuova parola');
   });
+  test('the cards to study say what they mean', async ({ page, open }) => {
+    await open({ today: TODAY, hash: 'studia', seed: started() });
+    await page.locator('[data-sk=word]').click();
+    const soba = page.locator('#studia [data-p=w-soba]');
+    await expect(soba.locator('small')).toHaveText('soba');
+    await expect(soba.locator('.bdg')).toHaveText('nuova');
+  });
   test('the collection: search in romaji, filters, arrows', async ({ page, open }) => {
     await open({ today: TODAY, hash: 'raccolta', seed: cards(['k-hito']) });
+    await page.locator('#bcerca').click();
     await page.locator('#cerca').fill('zzz');
     await expect(page.locator('#grid')).toContainText('Nessun risultato.');
     await page.locator('#cerca').fill('hito');
     await expect(page.locator('#grid [data-c=k-hito]')).toBeVisible();
     await page.locator('#cerca').fill('');
+    await page.locator('#bleg').click();
     await page.locator('[data-sf="2"]').click();
     await expect(page.locator('#grid .it')).toHaveCount(1);
     await page.locator('[data-sf="2"]').click();

@@ -14,13 +14,14 @@ export function paths() {
     return { ...p, n: i + 1, steps, open: o.length, dn, done: steps.length > 0 && dn === steps.length, now, at: now ? steps.indexOf(now) + 1 : 1 };
   });
 }
+const LOCK = '<svg class="lk" viewBox="0 0 16 18" aria-hidden="true"><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="8" width="12" height="9" rx="2" fill="currentColor"/></svg>';
 export function shelf(id) {
   const el = $('percorsi'),
     ps = paths(),
     p = ps.find(x => x.id === id);
   if (p) return board(p);
   const l = [...ps].sort((a, b) => +a.done - +b.done || +(b.open > 0) - +(a.open > 0));
-  el.innerHTML = `<h1>Percorsi</h1><div class="shelf">${l.map(p => `<a class="vol" href="#percorsi-${esc(p.id)}" style="--c:${cov(p.n)}"><div class="lab"><b>${esc(p.title)}</b><span lang="ja" class="fit">${esc(p.jp)}</span></div><div><div class="pips" role="img" aria-label="${p.dn} tappe finite su ${p.steps.length}">${p.steps.map(s => `<i class="${s.u ? (s.u.state === 'completata' ? 'y' : 'h') : ''}"></i>`).join('')}</div><span class="small">${p.done ? 'Finito' : p.open ? 'In corso' : 'In preparazione'}</span></div>${p.done ? '<span class="hanko" lang="ja" style="position:absolute;right:8px;bottom:10px;font-size:22px!important">済</span>' : ''}</a>`).join('') || '<p class="msg">Ancora nessun percorso.</p>'}</div>`;
+  el.innerHTML = `<div class="shelf">${l.map(p => `<a class="vol ${p.open || p.done ? '' : 'off'}" href="#percorsi-${esc(p.id)}" style="--c:${cov(p.n)}"><div class="lab"><b>${esc(p.title)}</b><span lang="ja" class="fit">${esc(p.jp)}</span></div><div><div class="pips" role="img" aria-label="${p.dn} tappe finite su ${p.steps.length}">${p.steps.map(s => `<i class="${s.u ? (s.u.state === 'completata' ? 'y' : 'h') : ''}"></i>`).join('')}</div><span class="small">${p.done ? 'Finito' : p.open ? 'In corso' : LOCK + 'In preparazione'}</span></div>${p.done ? '<span class="hanko" lang="ja" style="position:absolute;right:8px;bottom:10px;font-size:22px!important">済</span>' : ''}</a>`).join('') || '<p class="msg">Ancora nessun percorso.</p>'}</div>`;
   fit(el);
 }
 const mast = c => [0, 0.15, 0.4, 0.7, 0.95, 1][stage(c)],

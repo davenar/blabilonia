@@ -12,7 +12,7 @@ const asFile = u => ({ name: 'blabilonia-aggiornamento.json', mimeType: 'applica
 const progress = { 'lingue/ja/stats/k-iku': { ok: 3, ko: 1, box: 2, due: '2027-01-05' } };
 
 test('the app updates itself and keeps the data', async ({ page, open }) => {
-  await open({ seed: started(progress), hash: 'impostazioni' });
+  await open({ seed: started(progress), hash: 'impostazioni-versione' });
   await page.getByLabel('Installa da un file').setInputFiles(asFile(next()));
   await expect(page.locator('#update')).toContainText('Versione ' + NEXT);
   await expect(page.locator('#update li')).toHaveText('Una <b>novità</b> di prova.');
@@ -32,7 +32,7 @@ test('the app updates itself and keeps the data', async ({ page, open }) => {
 });
 
 test('wrong files are refused', async ({ page, open }) => {
-  await open({ seed: started(), hash: 'impostazioni' });
+  await open({ seed: started(), hash: 'impostazioni-versione' });
   const broken = next();
   broken.file['js/app.js'].testo += ' ';
   const cases = [
@@ -48,7 +48,7 @@ test('wrong files are refused', async ({ page, open }) => {
 });
 
 test('a failed update changes nothing and says so', async ({ page, open }) => {
-  await open({ seed: started(), hash: 'impostazioni', publish: 'upstream_error' });
+  await open({ seed: started(), hash: 'impostazioni-versione', publish: 'upstream_error' });
   await page.getByLabel('Installa da un file').setInputFiles(asFile(next()));
   await page.getByRole('button', { name: 'Installa' }).click();
   await expect(page.locator('#update [role=alert]')).toContainText('Non è cambiato nulla');

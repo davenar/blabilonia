@@ -27,13 +27,14 @@ test('first start: language, name from the account, man or woman, level', async 
 });
 
 test('name, man or woman and level change from the settings', async ({ page, open }) => {
-  await open({ seed: started(), hash: 'impostazioni' });
+  await open({ seed: started(), hash: 'impostazioni-profilo' });
   await page.getByLabel('Nome').fill('Nuovo');
   await page.getByLabel('Nome').blur();
   const genders = page.getByRole('group', { name: 'Genere' });
   await expect(genders.locator('[aria-pressed=true]')).toHaveCount(0);
   await genders.getByRole('button', { name: 'Preferisco non dirlo' }).click();
   await expect(genders.locator('[aria-pressed=true]')).toHaveText('Preferisco non dirlo');
+  await page.evaluate(() => { location.hash = 'impostazioni-lingua'; });
   await page.getByRole('button', { name: 'Parto da zero' }).click();
   await expect(page.getByRole('button', { name: 'Parto da zero' })).toHaveAttribute('aria-pressed', 'true');
   expect(await page.evaluate(() => /** @type {any} */ (window).fake.db()['app/impostazioni'])).toMatchObject({ nome: 'Nuovo', genere: 'no', livelli: { ja: 'zero' } });

@@ -9,7 +9,7 @@ const choose = (page, data) => page.getByLabel('Importa da un file').setInputFil
 const now = JSON.parse(readFileSync(ROOT + 'versione.json', 'utf8'));
 
 test('the notebook’s file takes the place of the data, then comes back from a backup', async ({ page, open }) => {
-  await open({ today: '2027-01-12T10:00:00', hash: 'impostazioni', seed: started({ 'lingue/ja/stats/w-vecchia': { ok: 1, box: 1 } }) });
+  await open({ today: '2027-01-12T10:00:00', hash: 'impostazioni-dati', seed: started({ 'lingue/ja/stats/w-vecchia': { ok: 1, box: 1 } }) });
   const book = fakeNotebook('2027-01-12');
   await choose(page, book);
   await expect(page.locator('#dataio')).toContainText(`${Object.keys(book.stats).length} schede ripassate, 1 scheda personale, 3 lezioni.`);
@@ -22,28 +22,31 @@ test('the notebook’s file takes the place of the data, then comes back from a 
   expect(saved['lingue/ja/schede/k-hito'].state).toBe('solido');
   expect(saved['app/impostazioni']).toMatchObject({ nome: 'Prova', livelli: { ja: 'hira' } });
   await page.evaluate(() => { location.hash = 'raccolta'; });
+  await page.locator('#bcerca').click();
   await page.locator('#cerca').fill('neko');
   await expect(page.locator('#grid')).toContainText('gatto <finto>');
   await page.locator('#cerca').fill('persona');
   await expect(page.locator('#grid [data-c=k-hito]')).toHaveClass(/au/);
   // Out with "Salva una copia", in again after a change.
-  await page.evaluate(() => { location.hash = 'impostazioni'; });
+  await page.evaluate(() => { location.hash = 'impostazioni-dati'; });
   await page.getByRole('button', { name: 'Salva una copia' }).click();
   await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).fake.downloads.length)).toBe(1);
   const copy = await page.evaluate(() => /** @type {any} */ (window).fake.downloads[0]);
   expect(copy.filename).toBe('blabilonia-dati-2027-01-12.json');
   expect(JSON.parse(copy.data)).toMatchObject({ tipo: 'blabilonia-dati', app: now.app, formato: now.dati });
+  await page.evaluate(() => { location.hash = 'impostazioni-profilo'; });
   await page.getByLabel('Nome').fill('Cambiato');
   await page.getByLabel('Nome').blur();
+  await page.evaluate(() => { location.hash = 'impostazioni-dati'; });
   await choose(page, copy.data);
   await expect(page.locator('#dataio')).toContainText('Copia del 12 gennaio 2027');
   await page.getByRole('button', { name: 'Importa', exact: true }).click();
-  await expect(page.getByLabel('Nome')).toHaveValue('Prova');
+  await expect.poll(async () => (await db(page))['app/impostazioni'].nome).toBe('Prova');
   expect(await db(page)).toEqual(saved);
 });
 
 test('wrong, broken and newer files change nothing', async ({ page, open }) => {
-  await open({ hash: 'impostazioni', seed: started() });
+  await open({ hash: 'impostazioni-dati', seed: started() });
   const before = await db(page);
   for (const [data, text] of [['ciao', 'non contiene dati'], ['{"tipo":"blabilonia-dati","for', 'rovinato'], [{ tipo: 'blabilonia-dati', formato: now.dati + 1, lingue: { ja: {} } }, 'versione più recente']]) {
     await choose(page, data);

@@ -11,7 +11,7 @@ dialog{width:min(560px,100vw);max-width:none;max-height:92dvh;overflow:auto;back
 #tab .dh{flex-wrap:wrap;border-bottom:1.5px solid var(--line)}#tab .tw{flex:1 0 100%;text-align:center;font-size:32px;line-height:1.2;letter-spacing:.06em}
 .gt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 4px}.gt.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.gt>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap;padding:2px 0 2px 4px;border-top:1.5px dashed var(--line)}.gt [lang=ja]{font-size:clamp(23px,7vw,28px);line-height:1.4}.gt .ro{font-size:clamp(15px,4.2vw,17px)}
 .gg{display:grid;gap:16px 32px}.gg>div{display:grid;gap:14px;align-content:start}.gg h3{margin-bottom:4px}@media(min-width:860px){#tab{width:860px}.gg{grid-template-columns:1fr 1fr}}
-.two{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;align-items:center;grid-column:1/-1}.two button:first-child:not(.link){border-radius:22px;padding:6px 18px}
+.two{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;align-items:center;grid-column:1/-1}.two button{border-radius:22px;padding:6px 18px}
 dialog::backdrop{background:rgb(0 0 0/.62)}dialog .stack{justify-items:center;text-align:center;gap:14px}
 .dh{position:sticky;top:0;z-index:2;background:var(--sheet);display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -16px 8px;padding:10px 12px;width:calc(100% + 32px)}.dh button{min-width:48px;font-size:20px}
 .box{width:100%;max-width:460px;text-align:left;border-radius:10px;padding:12px 14px;border:1.500px solid var(--line)}.box h3{margin-bottom:3px}.sim{display:flex;flex-wrap:wrap;gap:6px 22px}.sim>span{display:inline-flex;align-items:center;gap:9px;line-height:1.2}.sim [lang=ja]{font-size:36px;line-height:1.1}

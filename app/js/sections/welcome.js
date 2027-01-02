@@ -9,8 +9,9 @@ import { setSettings } from '../store.js';
 const choice = { lang: '', name: '', gender: '', level: '' };
 let asked = false;
 
-export const cover = (l, on) =>
-  `<button type="button" class="vol lang-${l.id}" data-lang="${l.id}" aria-pressed="${on}" ${l.ready ? '' : 'disabled'}><span class="lab"><b lang="${l.id}">${l.sign}</b></span><span><b>${l.name}</b>${l.ready ? '' : '<br><span class="small">in preparazione</span>'}</span></button>`;
+/** @param {string} [note] what to say under the name */
+export const cover = (l, on, note = '') =>
+  `<button type="button" class="vol lang-${l.id}" data-lang="${l.id}" aria-pressed="${on}" ${l.ready ? '' : 'disabled'}><span class="lab"><b lang="${l.id}">${l.sign}</b></span><span><b>${l.flag}${l.name}</b>${l.ready ? note && `<br><span class="small">${note}</span>` : '<br><span class="small">in preparazione</span>'}</span></button>`;
 export const levelChips = (l, now, attr = 'level') =>
   l.levels.map(([k, t]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === now}">${t}</button>`).join('');
 

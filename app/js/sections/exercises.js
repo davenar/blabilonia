@@ -11,7 +11,7 @@ export function exer() {
     write = k => L.canWrite({ kind: k }),
     any = all('cards').some(c => ks.includes(c.kind) && inEs(c)),
     ka = kd && !all('cards').some(c => L.reading(c) && inEs(c));
-  $('esercizi').innerHTML = `<h1>Esercizi</h1><div class="tog" role="group" aria-label="Che cosa esercitare">${L.signs
+  $('esercizi').innerHTML = `<div class="tog" role="group" aria-label="Che cosa esercitare">${L.signs
     .filter(([k]) => k !== 'katakana' || !ka)
     .map(([k, j]) => {
       const c = cnt(k);

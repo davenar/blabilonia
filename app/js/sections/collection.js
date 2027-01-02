@@ -14,13 +14,22 @@ export const item = c => {
   return `<button type="button" class="it k-${esc(c.kind)} ${long(c)} ${g === 5 ? 'au' : ''} ${lk ? 'lock' : ''}" data-c="${esc(c.id)}">${g === 5 ? '<span class="hanko" lang="ja">覚</span>' : ''}<span lang="ja">${esc(c.jp)}</span><span class="ro small">${esc(c.ro)}</span><span>${esc(c.it)}</span><u style="--b:${g ? `var(--g${g})` : 'transparent'}"></u></button>`;
 };
 const opened = new Set();
+/** Search and filter open from their buttons; closing one also clears it. */
+function panel(k) {
+  const e = $(k), open = e.hidden;
+  e.hidden = !open;
+  if (k === 'cerca') e.value = ''; else sf = '';
+  coll();
+  if (open && k === 'cerca') e.focus();
+}
 let groups = {};
 export function coll() {
   if (!L.KIND[kf]) kf = 'kanji';
+  for (const k of ['cerca', 'leg']) $('b' + k).setAttribute('aria-expanded', String(!$(k).hidden));
   const a = all('cards').sort((x, y) => (x.n || 0) - (y.n || 0)),
     q = $('cerca').value.trim().toLowerCase();
   $('cfil').innerHTML = Object.entries(L.KIND)
-    .map(([k, t]) => `<button type="button" class="k-${k}" data-kf="${k}" aria-pressed="${kf === k && !q}">${t} ${a.filter(c => c.kind === k).length}</button>`)
+    .map(([k, t]) => `<button type="button" class="k-${k}" data-kf="${k}" aria-pressed="${kf === k && !q}">${t}${kf === k && !q ? ' ' + a.filter(c => c.kind === k).length : ''}</button>`)
     .join('');
   const inK = a.filter(c => q || c.kind === kf);
   $('leg').innerHTML = SGP.map(
@@ -92,7 +101,8 @@ export function detail(id, dir = 0) {
 }
 /** @returns {boolean} true when the click was for the collection or for a card */
 export function collClick(d, b) {
-  if (d.gr) {
+  if (d.panel) panel(d.panel);
+  else if (d.gr) {
     const k = kf + d.gr;
     opened.has(k) ? opened.delete(k) : opened.add(k);
     coll();

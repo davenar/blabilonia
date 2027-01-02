@@ -48,7 +48,7 @@ const dm = d => dt('2027-' + d, { day: 'numeric', month: 'short' }),
     return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
   };
 const SC = m => (m < 3 || m > 11 ? '--aiF' : m < 6 ? '--muF' : m < 9 ? '--maF' : '--shuF');
-const hl = (t, h, l) => `<div class="hl"><h2>${t}</h2>${h ? `<a class="link" href="#${h}">${l}</a>` : ''}</div>`;
+const hl = (t, h, l) => `<div class="hl"><h2>${t}</h2>${h ? `<a class="mini" href="#${h}">${l}</a>` : ''}</div>`;
 const piece = (c, h) => {
   const a = c.artista,
     nm = `<div><div class="big1" lang="ja">${L.jp(c.jp)}</div>${c.kana && c.kana !== c.jp ? `<div class="kn" lang="ja">${esc(c.kana)}</div>` : ''}${c.ro ? `<span class="ro">${esc(c.ro)}</span><br>` : ''}<b>${esc(c.it)}</b></div>`;
@@ -60,7 +60,7 @@ export function culHome() {
     l = kous(),
     i = kouI(),
     k = l[i];
-  return `${q ? `<div class="sheet wid w"><a class="ricc" href="#ricette-${esc(q.id)}">${art(q, 360, 200)}<span><h2>Ricetta</h2><span class="big1" lang="ja" style="display:block">${esc(q.jp)}</span><span class="ro">${esc(q.ro)}</span><br><b>${esc(q.it)}</b><br><span class="soft small">${esc(q.tempo)}, per ${esc(q.porzioni)}</span></span></a>${lks([ext(q.foto?.url, 'Foto'), '<a class="link" href="#ricette">Ricettario</a>'])}</div>` : ''}
+  return `${q ? `<div class="sheet wid w"><a class="ricc" href="#ricette-${esc(q.id)}">${art(q, 360, 200)}<span><h2>Ricetta</h2><span class="big1" lang="ja" style="display:block">${esc(q.jp)}</span><span class="ro">${esc(q.ro)}</span><br><b>${esc(q.it)}</b><br><span class="soft small">${esc(q.tempo)}, per ${esc(q.porzioni)}</span></span></a>${lks([ext(q.foto?.url, 'Foto'), '<a class="mini" href="#ricette">Ricettario</a>'])}</div>` : ''}
   <div class="w mas">${k ? `<div class="sheet wid" data-i="0">${hl('Stagione', 'cultura-stagioni', 'Tutto l’anno')}<div class="kou"><span class="col" lang="ja" style="--sc:var(${SC(+k.d.slice(0, 2))})">${esc(k.jp)}</span><div><b style="font-size:20px;line-height:1.3">${esc(k.it)}</b><br><span class="ro">${esc(k.ro)}</span><br><span class="soft small">Fino al ${kouTo(i)}</span></div></div></div>` : ''}${[
     'detto',
     'suono',
@@ -114,7 +114,7 @@ export function culture(t) {
     cT = a;
     cN = 12;
   }
-  el.innerHTML = `<div><a class="link" style="margin-left:-8px" href="#home">← Home</a><h1>Cultura</h1></div><div class="chips" role="group" aria-label="Filtra">${ch('', 'Tutto')}${Object.keys(
+  el.innerHTML = `<div class="chips" role="group" aria-label="Filtra">${ch('', 'Tutto')}${Object.keys(
     TIPO,
   )
     .filter(k => k === a || P.some(c => c.tipo === k))

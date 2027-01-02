@@ -12,6 +12,8 @@ import { wake } from './portrait.js';
 import { talk } from './talk.js';
 /** Something to show. */
 export const hasDiary = () => ['sessions', 'topics', 'diario'].some(c => Object.keys(D[c] || {}).length > 0);
+/** A part of the diary, only when there is something in it. */
+const box = (title, body) => (body ? `<div class="sheet pan"><h2>${title}</h2>${body}</div>` : '');
 export function diary(id) {
   if (D.sessions?.[id]?.messaggi) return again(id);
   const m = D.meta?.diario || {},
@@ -20,24 +22,22 @@ export function diary(id) {
     slots = Math.max(10, Math.ceil((s.length + 1) / 10) * 10),
     show = Math.max(0, slots - 20);
   $('diario').innerHTML =
-    `<div><h1>Diario</h1><p class="soft">${esc(m.goal)}</p></div><div><h2 style="margin-bottom:8px">Lezioni fatte</h2><div class="sheet stamps">${Array.from(
+    `${m.goal ? `<p class="soft">${esc(m.goal)}</p>` : ''}<div><h2 style="margin-bottom:8px">Lezioni fatte</h2><div class="sheet stamps">${Array.from(
       { length: slots - show },
       (_, i) => {
         const x = s[i + show];
         return x ? `<div class="y">${flower(x.date, i)}</div>` : '<div></div>';
       },
     ).join('')}</div></div>
-  <div class="sheet pan"><h2>Prossima volta</h2><ol>${arr(m.next)
-    .map(x => `<li>${esc(x)}</li>`)
-    .join('')}</ol></div>
+  ${box('Prossima volta', arr(m.next).length && `<ol>${arr(m.next).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`)}
   <div class="sheet pan"><h2>Argomenti ed errori tipici</h2><div>${t.map(x => `<div class="row"><div class="hd"><h3>${esc(x.name)}</h3><span class="tag s${si(x)}">${esc(x.state)}</span></div><span>${esc(x.error)}</span><span class="soft small">Ultimo ripasso: ${itDate(x.last)}</span></div>`).join('') || '<p class="soft">Ancora niente.</p>'}</div></div>
-  <div class="sheet pan"><h2>Sessioni</h2><div>${[...s]
+  ${box('Sessioni', s.length && `<div>${[...s]
     .reverse()
     .map(x => `<div class="row">${x.messaggi ? `<div class="hd"><h3>${itDate(x.date)}</h3><button type="button" data-go="diario-${esc(x.id)}">Rileggi</button></div><b>${L.jaIn(x.title)}</b>` : `<h3>${itDate(x.date)}</h3>`}<span>${esc(x.done)}</span><span class="soft">${esc(x.result)}</span></div>`)
-    .join('')}</div></div>
-  <div class="sheet pan"><h2>Livello iniziale</h2><div>${arr(m.levels)
+    .join('')}</div>`)}
+  ${box('Livello iniziale', arr(m.levels).length && `<div>${arr(m.levels)
     .map(x => `<div class="row"><div class="hd"><h3>${esc(x.area)}</h3><b class="small">${esc(x.level)}</b></div>${x.note ? `<span>${esc(x.note)}</span>` : ''}</div>`)
-    .join('')}</div></div>`;
+    .join('')}</div>`)}`;
 }
 /** The lesson that is about to be deleted. */
 let sure = '';
@@ -46,7 +46,7 @@ async function again(id) {
   const s = D.sessions[id], e = $('diario');
   const draw = body => {
     e.innerHTML = `<div class="chips"><button type="button" data-go="diario">Torna al diario</button><button type="button" data-do="ro">${mem.get('ro') === '0' ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div><h1>${L.jaIn(s.title)}</h1><p class="soft">${itDate(s.date)}</p></div><div class="past ${mem.get('ro') === '0' ? 'noro' : ''}">${body}</div>
-  ${sure === id ? `<div class="warn"><p>Cancellare questa lezione? Errori e parole restano.</p><div class="chips"><button type="button" data-do="dno">Annulla</button><button type="button" class="pri" data-drop="${esc(id)}">Cancella</button></div></div>` : `<button type="button" class="link" data-ask="${esc(id)}">Cancella la lezione</button>`}`;
+  ${sure === id ? `<div class="warn"><p>Cancellare questa lezione? Errori e parole restano.</p><div class="chips"><button type="button" data-do="dno">Annulla</button><button type="button" class="pri" data-drop="${esc(id)}">Cancella</button></div></div>` : `<button type="button" class="mini" data-ask="${esc(id)}">Cancella la lezione</button>`}`;
     wake(e);
   };
   if (!e.querySelector('.past')) draw('<p class="msg" role="status">Apro la lezione…</p>');

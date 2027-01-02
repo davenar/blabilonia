@@ -124,11 +124,20 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 
 - Tema: chiaro (all'inizio), scuro o automatico, che segue il dispositivo. Si applica prima del primo disegno, con uno script nella testa di `index.html`.
 - Barre di Claude e di Android color seppia: a volte succedeva, poi no. Causa probabile: la pagina nasceva nera sui telefoni in scuro e non dichiarava il suo colore. Ora `theme-color` e lo sfondo di `html` ci sono dal primo istante. Da confermare sul telefono dell'autore.
-- Riga di Claude sopra la pagina: tolta con `ui: {claims: 'all'}`; il pulsante Condividi sta nelle Impostazioni. Sull'app Android è da provare: lì la barra può restare.
+- Riga di Claude sopra la pagina: tolta con `ui: {claims: 'all'}`; il pulsante Condividi sta in fondo alle Impostazioni. Sull'app Android è da provare: lì la barra può restare.
 - Grana della carta: solo nel giapponese, solo nel tema chiaro (`--grain` in `languages/ja/skin.css`).
-- [ ] La prova `update.spec.js:50` cade ogni tanto in Firefox quando girano tutte insieme (2 volte su una decina): il clic su "Installa" non arriva. Da sola passa sempre. Ipotesi: le Impostazioni si ridisegnano durante il clic. Da guardare quando si rifanno le Impostazioni.
+- [ ] La prova `update.spec.js:50` cade ogni tanto in Firefox quando girano tutte insieme (2 volte su una decina): il clic su "Installa" non arriva. Da sola passa sempre. Ipotesi: le Impostazioni si ridisegnano durante il clic. Da capire.
 - "Termina" porta sempre alla lista degli insegnanti, anche se la lezione è vuota.
-- [ ] Proposte in attesa dell'autore, nella pagina privata "Blabilonia, proposte" (sorgenti in `work/bozze/aspetto/`): font dei titoli, icona, intestazione con bandiera e cursori al posto dei tre puntini, Impostazioni a sezioni, scelta della lingua, analisi della UX. Niente di questo è nell'app. Il russo avrà un aspetto suo, da decidere: l'autore pensa a un vecchio computer o all'URSS degli anni 80.
+- Intestazione: icona (tre fumetti impilati, `#logo` in `index.html`), nome della sezione, bandiera, Impostazioni. I tre puntini non ci sono più. Il titolo sta solo lì; con la freccia torna alla pagina sopra (`titleOf` in `nav.js`).
+- Impostazioni: elenco di 8 righe, ognuna una pagina (`PAGES` in `sections/settings.js`, indirizzo `#impostazioni-<pagina>`). "Ultima copia" è un ricordo del dispositivo, non un dato.
+- Lingue: foglio dal basso dalla bandiera (`sections/languages.js`). Le copertine hanno tutte l'aspetto della lingua in uso: con il giapponese sono quaderni.
+- Studia: ogni casella dice il primo significato, con un'etichetta piccola (nuova, sbloccata, da rivedere). Diario: pulsante nella schermata degli insegnanti; i riquadri vuoti non si vedono.
+- Esercizi a schermo pieno, senza intestazione né menu. Sottolineato solo ciò che apre un sito; il resto è un pulsante (`.mini`). Percorsi da scrivere: copertina spenta con lucchetto. Raccolta: ricerca e filtri dietro due pulsanti, chiudendoli si azzerano. Dati salvati: nomi comuni, quelli del database solo nel file.
+- Rifiutato dall'autore: accorciare la Home e cambiare i nomi Studia ed Esercizi. Restano come sono.
+- Da fare con il russo: menu a sinistra e due colonne sul computer.
+- [ ] Font dei titoli: lo sceglie l'autore nella pagina privata "Blabilonia, proposte" (sorgenti in `work/bozze/aspetto/titoli.mjs`), tra Special Elite e cinque giapponesi a pennello o pennino. Pensa a Special Elite per il russo, ma non ha il cirillico: PT Mono sì.
+- [ ] Aspetto del russo, da decidere: l'autore pensa a un vecchio computer o all'URSS degli anni 80; la specifica dice finestrino del treno.
+- Menu in basso che si nasconde scorrendo: proposto, non chiesto dall'autore. Non c'è.
 - Dopo la lezione la conversazione si rilegge dal Diario e si può cancellare. Una lezione pesa circa 15 KB su 100 MB di database, e si carica solo quando si apre.
 - Oro: vale anche la parola scritta in romaji, e fa contare pure i suoi kanji. L'oro arriva solo su schede già studiate.
 - Genere dell'utente (`genere` nelle impostazioni: `uomo`, `donna`, `no`): chiesto al primo avvio e in Impostazioni → Profilo, insieme al nome. Il motivo scritto sotto la scelta è della lingua (`gender` in `languages/list.js`). Lo usa l'insegnante, per l'italiano e per le parole che cambiano con chi parla. Se manca vale come `no`. Campo facoltativo: il formato dei dati resta 2.

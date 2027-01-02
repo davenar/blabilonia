@@ -1,4 +1,4 @@
-/** Settings: profile, language, level, version and updates. */
+/** Settings: a list of pages, each with one subject. */
 import { LANGUAGES } from '../../languages/list.js';
 import { download, publishSelf } from '../claude.js';
 import { day } from '../engine/dates.js';
@@ -10,10 +10,12 @@ import { L } from '../language.js';
 import { known } from '../content.js';
 import { readBackup } from '../engine/imports.js';
 import { itDate } from '../engine/dates.js';
-import { $, esc, toast } from '../util.js';
+import { mode, print, setFont, setMode } from '../look.js';
+import { aloud, slowly, toggleAloud, toggleVoice } from '../voice.js';
+import { $, esc, mem, toast } from '../util.js';
 import { wake } from './portrait.js';
 import { NOTICE, choose, pick, teacherList } from './teachers.js';
-import { GENDERS, cover, genderChips, levelChips } from './welcome.js';
+import { GENDERS, genderChips, levelChips } from './welcome.js';
 
 /** @type {{phase: ''|'ready'|'busy'|'done', update?: import('../engine/update.js').Update, error?: string, saved?: boolean}} */
 let up = { phase: '' };
@@ -24,7 +26,7 @@ function updateBox() {
     return `<p class="t-ok"><b>Installata la versione ${esc(up.update.app)}.</b></p><p>Chiudi e riapri l’app.</p><button type="button" class="pri" data-do="reload">Riapri</button>`;
   if (up.phase)
     return `<h3>Versione ${esc(up.update.app)}</h3>${list(up.update.novita)}<button type="button" data-do="upsave">${up.saved ? 'Copia dei dati salvata' : 'Salva prima una copia dei dati'}</button><button type="button" class="pri" data-do="install" ${up.phase === 'busy' ? 'disabled' : ''}>${up.phase === 'busy' ? 'Installo…' : 'Installa'}</button>`;
-  return `<p><a class="link" href="${checkUrl()}" target="_blank" rel="noopener">Controlla aggiornamenti ↗</a></p><label class="file"><span>Installa da un file</span><input id="upfile" type="file" accept=".json,application/json"></label>${up.error ? `<p class="t-ko" role="alert">${esc(up.error)}</p>` : ''}`;
+  return `<p><a class="link" href="${checkUrl()}" target="_blank" rel="noopener">Controlla aggiornamenti ↗</a></p><label class="file">Installa da un file<input id="upfile" type="file" accept=".json,application/json"></label>${up.error ? `<p class="t-ko" role="alert">${esc(up.error)}</p>` : ''}`;
 }
 
 /** @type {{backup?: import('../engine/formats.js').Backup, error?: string, step?: string, saved?: boolean}} */
@@ -32,7 +34,7 @@ let im = {};
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function importBox() {
   const b = im.backup;
-  if (!b) return `<button type="button" data-do="save">Salva una copia</button><label class="file"><span>Importa da un file</span><input id="imfile" type="file" accept=".json,application/json"></label>${im.error ? `<p class="t-ko" role="alert">${esc(im.error)}</p>` : ''}`;
+  if (!b) return `<button type="button" data-do="save">Salva una copia</button><label class="file">Importa da un file<input id="imfile" type="file" accept=".json,application/json"></label>${im.error ? `<p class="t-ko" role="alert">${esc(im.error)}</p>` : ''}`;
   const l = Object.values(b.lingue), count = c => l.reduce((s, x) => s + Object.keys(x[c]).length, 0), when = itDate(b.esportato);
   return `<h3>Copia del ${when || 'file scelto'}</h3><p>${plural(count('stats'), 'scheda ripassata', 'schede ripassate')}, ${plural(count('personali'), 'scheda personale', 'schede personali')}, ${plural(count('sessions'), 'lezione', 'lezioni')}.</p><p><b>Prende il posto dei dati che hai ora.</b></p><button type="button" data-do="imsave">${im.saved ? 'Copia dei dati salvata' : 'Salva prima una copia dei dati'}</button><div class="chips"><button type="button" data-do="imno" ${im.step ? 'disabled' : ''}>Annulla</button><button type="button" class="pri" data-do="import" ${im.step ? 'disabled' : ''}>${im.step || 'Importa'}</button></div>`;
 }
@@ -65,18 +67,43 @@ function openNote() {
   const o = D.lezione?.aperta;
   return o && teacherOf(o.insegnante) !== teacherOf(chosen()?.id) ? `<p class="soft small">La lezione in corso resta con ${esc(teacherOf(o.insegnante).name)}.</p>` : '';
 }
-export function settings() {
-  const s = app.s,
-    l = LANGUAGES.find(x => x.id === s.lingua);
-  $('impostazioni').innerHTML = `<div class="row1"><h1>Impostazioni</h1><claude-share></claude-share></div>
-  <div class="sheet pan"><h2>Profilo</h2><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(l, s.genere, 'setgender')}</div>${tasteBox()}</div>
-  <div class="sheet pan"><h2>Lingua</h2><div class="covers small">${LANGUAGES.map(x => cover(x, x.id === s.lingua)).join('')}</div></div>
-  <div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(l, s.livelli[l.id], 'setlevel')}</div></div>
-  <div class="sheet pan"><h2>Insegnante</h2>${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${[['veloce', 'Veloce'], ['', 'Normale'], ['preciso', 'Preciso']].map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore. Preciso ci pensa di più: risponde dopo e consuma di più.</p><p class="soft small">${NOTICE}</p></div>
-  <div class="sheet pan" id="dataio"><h2>Dati</h2>${importBox()}</div>
-  <div class="sheet pan" id="update"><h2>Versione ${esc(version.app)}</h2>${updateBox()}</div>`;
+const THINK = [['veloce', 'Veloce'], ['', 'Normale'], ['preciso', 'Preciso']];
+const MODES = [['light', 'Chiaro'], ['dark', 'Scuro'], ['auto', 'Auto']];
+const nameOf = (l, k) => l.find(x => x[0] === (k || ''))?.[1] || '';
+const info = () => LANGUAGES.find(x => x.id === app.s.lingua);
+const sw = (what, label, on, no, yes) => `<div class="set"><b>${label}</b><button class="sw" type="button" role="switch" data-do="${what}" aria-checked="${on}" aria-label="${label}"><span>${no}</span><span>${yes}</span></button></div>`;
+const tiles = (label, attr, now, l) => `<div class="looks" role="group" aria-label="${label}">${l.map(([k, t, pic]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === now}">${pic}${t}</button>`).join('')}</div>`;
+const pen = (v, t) => `<span lang="ja" style="font-family:var(--${v})">${t}</span>`;
+/** The pages: sign, colour, title, what the row says, contents. @type {Record<string, [string, string, () => string, () => string, () => string]>} */
+const PAGES = {
+  profilo: ['名', '--kinF', () => 'Profilo', () => [esc(app.s.nome), app.s.genere && app.s.genere !== 'no' ? nameOf(GENDERS, app.s.genere).toLowerCase() : ''].filter(Boolean).join(', '),
+    () => `<div class="sheet pan"><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(app.s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(info(), app.s.genere, 'setgender')}</div>${tasteBox()}</div>`],
+  lingua: ['語', '--shuF', () => info().name, () => nameOf(info().levels, app.s.livelli[info().id]),
+    () => `<div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(info(), app.s.livelli[info().id], 'setlevel')}</div></div><button type="button" class="mini" data-do="langs">Cambia lingua</button>`],
+  insegnante: ['師', '--aiF', () => 'Insegnante', () => chosen() ? `${esc(teacherOf(chosen().id).name)}, ragionamento ${nameOf(THINK, app.s.ragionamento).toLowerCase()}` : 'Da scegliere',
+    () => `<div class="sheet pan">${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><p class="soft small">${NOTICE}</p></div><div class="sheet pan"><h2>Ragionamento</h2><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${THINK.map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(app.s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore. Preciso ci pensa di più: risponde dopo e consuma di più.</p></div>`],
+  aspetto: ['色', '--maF', () => 'Aspetto', () => `Tema ${nameOf(MODES, mode()).toLowerCase()}, carattere ${print() ? 'da stampa' : 'a penna'}`,
+    () => `<div class="sheet pan"><h2>Tema</h2>${tiles('Tema', 'mode', mode(), MODES.map(([k, t]) => [k, t, `<i class="m-${k}"></i>`]))}<p class="soft small">Auto segue il dispositivo.</p></div><div class="sheet pan"><h2>Scrittura giapponese</h2>${tiles('Scrittura giapponese', 'font', print() ? 'print' : 'pen', [['pen', 'A penna', pen('pen', 'あ字')], ['print', 'Da stampa', pen('print', 'あ字')]])}</div>`],
+  voce: ['声', '--muF', () => 'Voce', () => `${slowly() ? 'Lenta' : 'Normale'}, reazioni ${aloud() ? 'lette' : 'mute'}`,
+    () => `<div class="sheet pan">${sw('slow', 'Voce lenta', slowly(), '1×', '¾×')}${sw('aloud', 'Reazioni ad alta voce', aloud(), 'No', 'Sì')}<p class="soft small">Le reazioni sono i versi che l’insegnante fa quando risponde.</p></div>`],
+  dati: ['箱', '--soft', () => 'I miei dati', () => `Ultima copia: ${mem.get('copia') ? itDate(mem.get('copia')) : 'mai'}`,
+    () => `<div class="sheet pan" id="dataio">${importBox()}</div><button type="button" class="mini" data-go="dati">Guarda i dati salvati</button>`],
+  versione: ['新', '--soft', () => 'Versione', () => esc(version.app),
+    () => `<div class="sheet pan" id="update"><h2>Versione ${esc(version.app)}</h2>${updateBox()}</div>`],
+};
+const CHEVRON = '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 6 6-6 6"/></svg>';
+/** @param {string} href @param {string} id @param {any[]} look sign and colour @param {string} title @param {string} note */
+const entry = (href, id, [sign, color], title, note) => `<a href="#${href}" id="r-${id}"><span class="ic" lang="ja" aria-hidden="true" style="background:var(${color})">${sign}</span><span><b>${title}</b><small>${note}</small></span>${CHEVRON}</a>`;
+const rows = ids => ids.map(k => entry('impostazioni-' + k, k, PAGES[k], PAGES[k][2](), PAGES[k][3]())).join('');
+/** The title of a page, '' for the list. */
+export const settingsTitle = k => PAGES[k]?.[2]() || '';
+let page = '';
+/** @param {string} [k] the page, when the address names it; otherwise the same is drawn again */
+export function settings(k) {
+  if (k !== undefined) page = PAGES[k] ? k : '';
+  $('impostazioni').innerHTML = page ? PAGES[page][4]() : `<div class="sheet rows">${rows(['profilo', 'lingua', 'insegnante', 'aspetto', 'voce'])}</div><div class="sheet rows">${rows(['dati', 'versione'])}${entry('fonti', 'fonti', ['本', '--soft'], 'Fonti e licenze', 'Da dove vengono i contenuti')}</div><claude-share></claude-share>`;
   wake($('impostazioni'));
-  $('sname').addEventListener('change', e => {
+  $('sname')?.addEventListener('change', e => {
     const n = e.target.value.trim();
     if (n) setSettings({ nome: n });
     else e.target.value = app.s.nome;
@@ -113,7 +140,7 @@ async function install() {
 /** Save a backup file. @returns {Promise<boolean>} */
 export async function saveBackup() {
   const r = await download(`blabilonia-dati-${day()}.json`, JSON.stringify(await backup(version), null, 2));
-  if (r === 'ok') toast('File salvato.');
+  if (r === 'ok') { mem.set('copia', day()); toast('File salvato.'); }
   else if (r === 'missing') toast('Qui non posso scaricare file: usa “Copia tutto” in Dati salvati.');
   else if (r === 'failed') toast('Non sono riuscito a salvare il file: usa “Copia tutto” in Dati salvati.');
   return r === 'ok';
@@ -121,11 +148,14 @@ export async function saveBackup() {
 
 /** @returns {boolean} true when the click was for this screen */
 export function settingsClick(d, changed) {
-  if (d.lang) {
-    if (d.lang !== app.s.lingua) {
-      setSettings({ lingua: d.lang });
-      changed();
-    }
+  if (d.mode || d.font) {
+    d.mode ? setMode(d.mode) : setFont(d.font);
+    settings();
+    return true;
+  }
+  if (d.do === 'slow' || d.do === 'aloud') {
+    d.do === 'slow' ? toggleVoice() : toggleAloud();
+    settings();
     return true;
   }
   if (d.setlevel) {
@@ -197,8 +227,8 @@ export function settingsClick(d, changed) {
 export const noticeBox = () =>
   ({
     '': '',
-    new: `<div class="warn note"><p><b>C’è la versione ${esc(notice.n)}.</b></p><p><a class="link" href="${checkUrl()}" target="_blank" rel="noopener">Scaricala ↗</a> <button type="button" class="link" data-go="impostazioni">Installa</button></p></div>`,
+    new: `<div class="warn note"><p><b>C’è la versione ${esc(notice.n)}.</b></p><p><a class="link" href="${checkUrl()}" target="_blank" rel="noopener">Scaricala ↗</a> <button type="button" class="mini" data-go="impostazioni-versione">Installa</button></p></div>`,
     old: `<div class="warn note"><p><a class="link" href="${checkUrl()}" target="_blank" rel="noopener">Controlla aggiornamenti ↗</a></p></div>`,
-    done: `<div class="warn note"><p><b>Versione ${esc(version.app)}</b></p>${list(notes)}<button type="button" class="link" data-do="noted">Chiudi</button></div>`,
+    done: `<div class="warn note"><p><b>Versione ${esc(version.app)}</b></p>${list(notes)}<button type="button" class="mini" data-do="noted">Chiudi</button></div>`,
   })[notice.kind];
 export const noted = () => closeNotice();

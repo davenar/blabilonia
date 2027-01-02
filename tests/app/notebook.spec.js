@@ -21,6 +21,9 @@ const go = hash => p => p.evaluate(h => { location.hash = h; }, hash);
 const tap = sel => p => p.locator(sel).first().click();
 const end = p => p.evaluate(() => { const h = document.querySelector('main > header'); if (h) document.body.prepend(h); document.querySelector('main').scrollTop = 1e6; });
 const write = v => async p => { await p.locator('#ans').fill(v); await p.locator('#ok').click(); };
+/** Search and filters are behind a button, in the app. */
+const panel = id => async p => { const b = p.locator(id); if (await b.count()) await b.click(); };
+const find = v => async p => { await panel('#bcerca')(p); await p.locator('#cerca').fill(v); };
 /** name, steps, day */
 const SCREENS = [
   ['home', [], '2027-01-12'], ['home on New Year’s Eve', [], '2026-12-31'], ['home in summer', [], '2027-07-20'], ['home in autumn', [], '2027-10-20'], ['home in spring', [], '2027-04-02'],
@@ -39,8 +42,8 @@ const SCREENS = [
   ['percorsi', [go('percorsi')]], ['board', [go('percorsi-particelle')]], ['board not started', [go('percorsi-forme')]],
   ['unit', [go('unita-u01')]], ['unit without romaji', [go('unita-u02'), tap('[data-do=ro]')]], ['sentence game', [p => p.evaluate(still), go('unita-u01'), tap('#game .tiles:not(.slot) button'), tap('#game .tiles:not(.slot) button'), end]],
   ['raccolta, kanji', [go('raccolta')]], ['raccolta, words', [go('raccolta'), tap('[data-kf=word]')]], ['raccolta, katakana', [go('raccolta'), tap('[data-kf=katakana]')]],
-  ['raccolta, search', [go('raccolta'), p => p.locator('#cerca').fill('hito')]], ['raccolta, filter', [go('raccolta'), tap('[data-sf="2"]')]],
-  ['card, kanji', [go('raccolta'), tap('#grid .it')]], ['card, gold', [go('raccolta'), p => p.locator('#cerca').fill('persona'), tap('#grid [data-c=k-hito]')]], ['card, personal', [go('raccolta'), p => p.locator('#cerca').fill('neko'), tap('#grid [data-c=w-prova-mia]')]],
+  ['raccolta, search', [go('raccolta'), find('hito')]], ['raccolta, filter', [go('raccolta'), panel('#bleg'), tap('[data-sf="2"]')]],
+  ['card, kanji', [go('raccolta'), tap('#grid .it')]], ['card, gold', [go('raccolta'), find('persona'), tap('#grid [data-c=k-hito]')]], ['card, personal', [go('raccolta'), find('neko'), tap('#grid [data-c=w-prova-mia]')]],
   ['recipe book', [go('ricette')]], ['recipe', [go('ricette-ozouni')]], ['culture', [go('cultura')]], ['culture, music', [go('cultura-musica')]], ['seasons', [go('cultura-stagioni')]],
   ['diario', [go('diario')]],
 ];
@@ -52,7 +55,13 @@ const HIDE = {
   'card, kanji': ['#det .tre + p', '#det .tre'], 'card, personal': ['#det .tre + p', '#det .tre'],
   // No more lessons in the chat.
   board: ['#percorsi > .msg'], 'board not started': ['#percorsi > .msg'],
+  // The cards to choose say what they mean.
+  studia: ['.tiles2', '[data-do=anyway]'], lesson: ['.tiles2'],
+  // A path still to be written is faded, with a padlock.
+  percorsi: ['.vol:not(:has(.y, .h))'],
 };
+/** The same, in every screen: the titles are in the header; what stays inside the app is a button, not a link; search and filters are closed. */
+const EVERYWHERE = ['#studia > div:has(> h1)', '#esercizi > h1', '#percorsi > h1', '#raccolta > div:has(> h1)', '#diario > div:has(> h1)', '#diario > p', '#cultura > div:has(> h1)', '#ricette a.link[href="#home"]', '#ricette a.link[href="#ricette"]', '#ricette > div > h1:not([lang])', '#ricette > div:empty', '.hl a', '.lks a[href="#ricette"]', '.two', '#undo', '#rbar'];
 const RENAMED = { 'Lezioni in chat': 'Lezioni', 'Da iniziare': 'In preparazione' };
 
 const still = () => { let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; };
@@ -72,10 +81,13 @@ async function shot(browser, info, url, seed, day, steps, hide) {
   await p.evaluate(still);
   await p.evaluate(() => document.documentElement.style.setProperty('--grain', 'none'));
   for (const s of steps) { await s(p); await p.waitForTimeout(60); }
-  await p.evaluate(h => { /** @type {any} */ (document.activeElement)?.blur(); for (const s of h) document.querySelectorAll(s).forEach(e => e.remove()); }, hide);
+  await p.evaluate(h => { /** @type {any} */ (document.activeElement)?.blur(); for (const s of h) document.querySelectorAll(s).forEach(e => e.remove()); }, [...EVERYWHERE, ...hide]);
   // The header of the app scrolls away with the page: put it where the notebook has it.
   await p.evaluate(names => {
     const h = document.querySelector('main > header'); if (h) document.body.prepend(h);
+    // The app gives the place of header and menu to the exercises, and its header is lower.
+    for (const e of document.querySelectorAll('header, nav')) /** @type {any} */ (e).hidden = false;
+    /** @type {any} */ (document.querySelector('header .wrap')).style.minHeight = '62px';
     for (const e of document.querySelectorAll('h2, .vol .small')) if (names[e.textContent]) e.textContent = names[e.textContent];
   }, RENAMED);
   // Same scroll after the removals, and no tile under the pointer.

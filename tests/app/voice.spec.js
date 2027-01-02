@@ -11,9 +11,9 @@ test('without the voice there is no button and no switch', async ({ page, open }
   await page.locator('#grid .it').first().click();
   await expect(page.locator('#det .ear').first()).toBeHidden();
   await page.locator('#det [data-do=close]').click();
-  await page.getByRole('button', { name: 'Altro' }).click();
-  await expect(page.locator('#swmode')).toBeVisible();
-  await expect(page.locator('#swvoce')).toBeHidden();
+  await page.evaluate(() => { location.hash = 'impostazioni'; });
+  await expect(page.locator('#r-aspetto')).toBeVisible();
+  await expect(page.locator('#r-voce')).toBeHidden();
 });
 test('in the exercises it comes after the answer, in kana, and a second press stops it', async ({ page, open }) => {
   await open({ ...open1, voice: 'own' });
@@ -36,10 +36,11 @@ test('in the exercises it comes after the answer, in kana, and a second press st
   await expect(page.locator('#toast')).toBeHidden();
 });
 test('a kanji has a button for each reading and one for the example; the slow voice is remembered', async ({ page, open }) => {
-  await open({ seed: started(), hash: 'raccolta', voice: 'own' });
-  await page.getByRole('button', { name: 'Altro' }).click();
+  await open({ seed: started(), hash: 'impostazioni-voce', voice: 'own' });
   await page.getByRole('switch', { name: 'Voce lenta' }).click();
+  await page.evaluate(() => { location.hash = 'raccolta'; });
   await page.reload();
+  await page.locator('#bcerca').click();
   await page.locator('#cerca').fill('scrivere');
   await page.locator('#grid [data-c=k-kaku]').click();
   await expect(page.locator('#det .ear')).toHaveCount(3);

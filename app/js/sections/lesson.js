@@ -9,6 +9,7 @@ import { L } from '../language.js';
 import { D, app, put } from '../store.js';
 import { $, arr, esc, mem } from '../util.js';
 import { askForSound, react } from '../voice.js';
+import { hasDiary } from './diary.js';
 import { gold } from './gold.js';
 import { fill, place, side, speaking } from './portrait.js';
 import { fromTeacher, sentence, talk } from './talk.js';
@@ -184,7 +185,7 @@ function offer(t) {
   return `<button type="button" class="pri" data-do="lchose">${same ? 'Riprendi la lezione' : `${t.id === chosen()?.id ? 'Continua' : 'Fai lezione'} con ${esc(t.name)}`}</button>${l && !same && mine(l) ? `<p class="soft small">La lezione con ${esc(teacherOf(l.insegnante).name)} si chiude e resta nel diario.</p>` : ''}`;
 }
 /** Where Lezione begins and ends: the teachers, under the lesson just finished if there is one. */
-const pickPage = s => [...(s ? endPage(s) : ['<div><h1>Con chi fai lezione?</h1></div>']), teacherList(picking, offer), chosen() ? '<div class="end"></div>' : `<p class="soft small end">${NOTICE}</p>`];
+const pickPage = s => [...(s ? endPage(s) : [`<div class="row1"><h1>Con chi fai lezione?</h1>${hasDiary() ? '<button type="button" class="mini" data-go="diario">Diario</button>' : ''}</div>`]), teacherList(picking, offer), chosen() ? '<div class="end"></div>' : `<p class="soft small end">${NOTICE}</p>`];
 /** With the picked teacher: the lesson in progress goes on, or a new one begins. */
 function chose() {
   const l = openLesson(), id = picking;

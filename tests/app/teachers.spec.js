@@ -32,7 +32,7 @@ test('the teacher is chosen before the first lesson, and can change between two 
   expect(rules).not.toContain('Yukio');
   expect(rules).not.toContain('- gusti:');
   // In the settings: the lesson in progress keeps its teacher.
-  await page.evaluate(() => { location.hash = 'impostazioni'; });
+  await page.evaluate(() => { location.hash = 'impostazioni-insegnante'; });
   await page.locator('#impostazioni [data-teacher=kei]').click();
   await expect(page.locator('#tnote')).toContainText('resta con Sasaki-san');
   await page.evaluate(() => { location.hash = 'lezione'; });
@@ -77,7 +77,7 @@ test('Maki remembers tastes, which can be read and deleted in the profile', asyn
   await write(page, 'まき は？');
   await expect.poll(async () => (await asked(page)).length).toBe(2);
   expect((await asked(page))[1][0].content).toContain('che ricordi: ama il ramen; <b>x</b>.');
-  await page.evaluate(() => { location.hash = 'impostazioni'; });
+  await page.evaluate(() => { location.hash = 'impostazioni-profilo'; });
   await expect(page.locator('.tastes li')).toHaveText(['ama il ramen✕', '<b>x</b>✕']);
   await page.getByRole('button', { name: 'Cancella: ama il ramen' }).click();
   await expect(page.locator('.tastes li')).toHaveCount(1);
@@ -115,8 +115,7 @@ test('every teacher speaks in their own voice, one thing at a time, and only if 
   await page.locator('#ltalk .ear').last().click();
   await expect.poll(async () => (await read()).length).toBe(2);
   expect((await read())[1].voice).toBe('buttery');
-  await page.evaluate(() => { /** @type {any} */ (window).fake.voice.finish(); location.hash = 'home'; });
-  await page.getByRole('button', { name: 'Altro', exact: true }).click();
+  await page.evaluate(() => { /** @type {any} */ (window).fake.voice.finish(); location.hash = 'impostazioni-voce'; });
   await page.getByRole('switch', { name: 'Reazioni ad alta voce' }).click();
   await page.locator('nav a[href="#lezione"]').click();
   await page.getByRole('button', { name: 'Riprendi la lezione' }).click();
@@ -128,7 +127,7 @@ test('a teacher chosen in the settings is not asked again in the lesson', async 
   const { insegnanti, ...first } = SETTINGS;
   await open({ ...day, teacher: [HI], seed: { 'app/impostazioni': first } });
   await expect(page.locator('#ltalk .cast')).toBeVisible();
-  await page.evaluate(() => { location.hash = 'impostazioni'; });
+  await page.evaluate(() => { location.hash = 'impostazioni-insegnante'; });
   await page.locator('#impostazioni [data-teacher=kei]').click();
   await page.evaluate(() => { location.hash = 'lezione'; });
   await expect(page.locator('#ltalk .side small')).toHaveText('Kei');
@@ -177,7 +176,7 @@ test('a lesson ends on the teachers, with its summary above', async ({ page, ope
   await expect(page.locator('#ltalk')).toContainText('Di che cosa parliamo?');
 });
 test('a precise teacher thinks longer', async ({ page, open }) => {
-  await open({ ...day, hash: 'impostazioni', teacher: [HI], seed: as('kei') });
+  await open({ ...day, hash: 'impostazioni-insegnante', teacher: [HI], seed: as('kei') });
   await expect(page.locator('[data-think][aria-pressed=true]')).toHaveText('Normale');
   await page.getByRole('button', { name: 'Preciso' }).click();
   await page.evaluate(() => { location.hash = 'lezione'; });

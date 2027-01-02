@@ -50,7 +50,7 @@ test('with the 46 basic ones as sprouts everything opens', async ({ page, open }
 test('who knows the hiragana starts as in the notebook; who knows both studies the katakana words', async ({ page, open }) => {
   await open({ seed: at('hira'), hash: 'studia' });
   await expect(page.locator('#studia [data-sk]')).toHaveText([/^Kanji/, /^Parole/]);
-  await page.evaluate(() => { location.hash = 'impostazioni'; });
+  await page.evaluate(() => { location.hash = 'impostazioni-lingua'; });
   await page.getByRole('button', { name: 'So hiragana e katakana' }).click();
   await expect.poll(async () => (await db(page))['app/impostazioni'].livelli.ja).toBe('kana');
   await page.evaluate(() => { location.hash = 'studia'; });
