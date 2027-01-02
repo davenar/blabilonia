@@ -117,7 +117,7 @@ test('the answer can be stopped, and closing an empty lesson leaves nothing', as
   await write(page, 'ciao');
   await expect(page.locator('#ltalk .dots')).toBeVisible();
   await page.locator('#lend').click();
-  await expect(page.locator('#ltalk')).toContainText('Di che cosa parliamo?');
+  await expect(page.locator('#ltalk')).toContainText('Con chi fai lezione?');
   await expect.poll(async () => Object.keys(await db(page)).filter(k => /sessions|conversazioni|lezione/.test(k))).toEqual([]);
 });
 test('without Claude the lesson says so', async ({ page, open }) => {

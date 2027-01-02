@@ -2,7 +2,7 @@
 import { all } from './engine/cards.js';
 import { checkUnits } from './engine/units.js';
 import { L } from './language.js';
-import { look, toggleFont, toggleMode, watchLook } from './look.js';
+import { look, setMode, toggleFont, watchLook } from './look.js';
 import { coll, collClick } from './sections/collection.js';
 import { culture, level, moreCulture } from './sections/culture.js';
 import { copyData, data, openData } from './sections/data.js';
@@ -90,7 +90,7 @@ export function startNav(onRestart) {
   let rw = innerWidth;
   addEventListener('resize', () => { if (rw !== innerWidth) { rw = innerWidth; fit($('main')); level(); } });
   $('swfont').onclick = () => { toggleFont(); fit($('main')); level(); };
-  $('swmode').onclick = toggleMode;
+  $('swmode').onclick = e => { const m = e.target.closest('button')?.dataset.mode; if (m) setMode(m); };
   $('swvoce').onclick = toggleVoice;
   $('swreaz').onclick = toggleAloud;
   look(); watchLook();

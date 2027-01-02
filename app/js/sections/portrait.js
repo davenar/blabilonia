@@ -92,7 +92,11 @@ export function place(box, i, html) {
   if (a && b && a.dataset.who === b.dataset.who) {
     change(a, b.dataset);
     a.nextElementSibling.replaceWith(b.nextElementSibling);
-    old.lastElementChild.replaceWith(now.lastElementChild);
+    // The rest is replaced, and the portrait never leaves the page: its movement would start again.
+    const side = old.querySelector(':scope>.side');
+    while (side.nextSibling) side.nextSibling.remove();
+    now.querySelector(':scope>.side').remove();
+    old.append(...now.childNodes);
     made.set(old, html);
     return;
   }

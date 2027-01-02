@@ -12,6 +12,7 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 - Una scheda usata bene in Lezione in 3 giorni diversi diventa d’oro.
 - All’inizio, e poi in Impostazioni → Profilo, puoi dire se sei un uomo o una donna: in giapponese alcune parole e frasi cambiano.
 - Nelle Impostazioni scegli come ragiona l’insegnante: veloce, normale o preciso.
+- Il tema può essere chiaro, scuro o automatico. All’inizio è chiaro, e la carta ha la sua grana.
 
 ## 0.5.2
 

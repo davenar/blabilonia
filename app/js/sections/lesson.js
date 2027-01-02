@@ -172,9 +172,11 @@ function endPage(s) {
   ${part('Parole usate bene', some.map(c => { const n = Math.min(GOLD_DAYS, arr(c.uses).length); return `<div class="wd"><span lang="${L.id}">${esc(c.jp)}</span><span>${esc(c.it.split(',')[0])}<br><small>${n} ${n === 1 ? 'giorno' : 'giorni'} su ${GOLD_DAYS} ${pips(n)}</small></span></div>`; }).join('') + (words.length > some.length ? `<p class="soft small">E altre ${words.length - some.length}.</p>` : ''))}<button type="button" data-go="diario">Apri il diario</button></details></div>`,
   '<h2>Con chi fai la prossima?</h2>'];
 }
+/** Two people and the arrows between them. */
+const SWAP = '<svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3.6"/><path d="M1.5 19.5c.4-4.3 3-6.5 6.5-6.5s6.1 2.2 6.5 6.5M17 4.5h7.5M22 2l2.5 2.5L22 7M24.5 12H17M19.5 9.5 17 12l2.5 2.5"/></svg>';
 function startPage() {
   offered = proposals();
-  return ['<div><h1>Lezione</h1></div>', `<div class="tea">${side(teacherOf(chosen()?.id), 'hello', true)}<div class="bub"><p>Di che cosa parliamo?</p></div></div>`, `<div class="ways">${offered.map((o, i) => `<button type="button" data-way="${i}"><b>${L.jaIn(o.title)}</b>${o.sub ? `<small>${L.jaIn(o.sub)}</small>` : ''}</button>`).join('')}</div>`, '<button type="button" class="link" data-do="lwho">Cambia insegnante</button>'];
+  return ['<div><h1>Lezione</h1></div>', `<div class="tea">${side(teacherOf(chosen()?.id), 'hello', true)}<div class="bub"><p>Di che cosa parliamo?</p></div><button type="button" class="swap" data-do="lwho">${SWAP}Cambia insegnante</button></div>`, `<div class="ways">${offered.map((o, i) => `<button type="button" data-way="${i}"><b>${L.jaIn(o.title)}</b>${o.sub ? `<small>${L.jaIn(o.sub)}</small>` : ''}</button>`).join('')}</div>`];
 }
 /** What the card of a teacher offers: the lesson in progress, another with the same teacher, or a change. */
 function offer(t) {
@@ -246,7 +248,7 @@ $('lsend').addEventListener('mousedown', e => e.preventDefault());
 /** @returns {boolean} true when the click was for Lezione */
 export function lessonClick(d) {
   if (d.way) { const o = offered[+d.way]; if (o && !absent) begin(o.title, o.topic); }
-  else if (d.do === 'lend') { if (finish()) choosing(); lesson(); $('main').scrollTop = 0; }
+  else if (d.do === 'lend') { finish(); choosing(); lesson(); $('main').scrollTop = 0; }
   else if (d.do === 'lgo') { const l = openLesson(); save({ ...l, continua: mine(l) }); lesson(); $('lans').focus(); }
   else if (d.do === 'lagain') ask();
   else if (d.teacher) { picking = d.teacher; pick($('ltalk'), picking); }

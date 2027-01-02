@@ -119,6 +119,13 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Ragionamento dell'insegnante: lo sceglie l'utente nelle Impostazioni, Veloce (`effort: 'low'`), Normale (all'inizio, senza `effort`) o Preciso (`effort: 'high'`).
 - Schermate: dal menu si entra sempre dalla lista degli insegnanti, e "Termina" ci riporta, con il riepilogo in alto. È evidenziato l'insegnante della lezione aperta, se no l'ultimo usato; il pulsante è nella sua scheda. Scegliere un altro insegnante chiude e salva la lezione aperta. "Riprendi" nella Home e la riapertura dell'app vanno dritti alla conversazione. L'avviso su Claude sta solo prima della prima lezione e nelle Impostazioni.
 - Nel menu 話 sta dentro un fumetto, che diventa rosso al posto del cerchio.
+
+## Aspetto: deciso con l'autore
+
+- Tema: chiaro (all'inizio), scuro o automatico, che segue il dispositivo. Si applica prima del primo disegno, con uno script nella testa di `index.html`.
+- Barre di Claude e di Android color seppia: a volte succedeva, poi no. Causa probabile: la pagina nasceva nera sui telefoni in scuro e non dichiarava il suo colore. Ora `theme-color` e lo sfondo di `html` ci sono dal primo istante. Da confermare sul telefono dell'autore.
+- Riga di Claude sopra la pagina: tolta con `ui: {claims: 'all'}`; il pulsante Condividi sta nelle Impostazioni. Sull'app Android è da provare: lì la barra può restare.
+- Grana della carta: solo nel giapponese, solo nel tema chiaro (`--grain` in `languages/ja/skin.css`).
 - Dopo la lezione la conversazione si rilegge dal Diario e si può cancellare. Una lezione pesa circa 15 KB su 100 MB di database, e si carica solo quando si apre.
 - Oro: vale anche la parola scritta in romaji, e fa contare pure i suoi kanji. L'oro arriva solo su schede già studiate.
 - Genere dell'utente (`genere` nelle impostazioni: `uomo`, `donna`, `no`): chiesto al primo avvio e in Impostazioni → Profilo, insieme al nome. Il motivo scritto sotto la scelta è della lingua (`gender` in `languages/list.js`). Lo usa l'insegnante, per l'italiano e per le parole che cambiano con chi parla. Se manca vale come `no`. Campo facoltativo: il formato dei dati resta 2.

@@ -12,6 +12,8 @@ header h1{font-size:21px;flex:1;white-space:nowrap;display:flex;align-items:cent
 #menu button{text-align:left;border:0;background:none;display:grid;padding:9px 12px}#menu button:hover{background:var(--hair)}#menu b{font-size:18px}
 @keyframes pop{from{opacity:0;transform:scale(.9)}}
 main{flex:1;overflow:hidden auto;overscroll-behavior:contain}main>section.wrap{padding-block:16px 32px}
+/* The address names a section, and the browser would jump to it, past the header. */
+main>section{scroll-margin-top:200px}
 .stack{display:grid;gap:16px}.msg{border:1.5px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--sheet)}
 nav{background:var(--sheet);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px}

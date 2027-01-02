@@ -65,9 +65,12 @@ async function shot(browser, info, url, seed, day, steps, hide) {
   await p.clock.setFixedTime(new Date(day + 'T10:30:00'));
   await p.addInitScript(fakeClaude, { seed });
   await p.addInitScript(still);
+  // The notebook follows the device and has no grain.
+  await p.addInitScript(() => { try { localStorage.setItem('bla-mode', 'auto'); } catch { /* no storage */ } });
   await p.goto(url);
   await p.locator('#home').waitFor();
   await p.evaluate(still);
+  await p.evaluate(() => document.documentElement.style.setProperty('--grain', 'none'));
   for (const s of steps) { await s(p); await p.waitForTimeout(60); }
   await p.evaluate(h => { /** @type {any} */ (document.activeElement)?.blur(); for (const s of h) document.querySelectorAll(s).forEach(e => e.remove()); }, hide);
   // The header of the app scrolls away with the page: put it where the notebook has it.

@@ -68,7 +68,7 @@ function openNote() {
 export function settings() {
   const s = app.s,
     l = LANGUAGES.find(x => x.id === s.lingua);
-  $('impostazioni').innerHTML = `<h1>Impostazioni</h1>
+  $('impostazioni').innerHTML = `<div class="row1"><h1>Impostazioni</h1><claude-share></claude-share></div>
   <div class="sheet pan"><h2>Profilo</h2><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(l, s.genere, 'setgender')}</div>${tasteBox()}</div>
   <div class="sheet pan"><h2>Lingua</h2><div class="covers small">${LANGUAGES.map(x => cover(x, x.id === s.lingua)).join('')}</div></div>
   <div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(l, s.livelli[l.id], 'setlevel')}</div></div>

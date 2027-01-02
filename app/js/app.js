@@ -22,7 +22,8 @@ const arrived = () => { clearTimeout(slow); clearStop(); };
 async function open() {
   if (await migrate(version.dati) === 'newer') return stopWith('I tuoi dati sono di una versione più recente dell’app. Installa l’ultima versione.');
   const info = LANGUAGES.find(l => l.id === app.s.lingua), { language } = await import(`../languages/${info.id}/language.js`);
-  $('skin').href = info.skin;
+  // Loading the same style again would leave the page without colours for a moment.
+  if ($('skin').getAttribute('href') !== info.skin) $('skin').href = info.skin;
   setLanguage(language);
   await loadContent(info.id, language.files(app.s.livelli[info.id]));
   waitData();
