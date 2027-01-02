@@ -19,6 +19,19 @@ const loud = page => page.evaluate(() => /** @type {any} */ (window).loud.at(-1)
 const noMusic = page => page.addInitScript(() => localStorage.setItem('bla-musica', ''));
 const shown = (page, id) => expect(page.locator('#' + id)).toBeVisible();
 
+test('the music goes on in the starting test, until the teacher talks', async ({ page, open }) => {
+  await open({ today, hash: 'test', seed: started(), teacher: [] });
+  await shown(page, 'test');
+  await listen(page);
+  await page.locator('[data-do=tgo]').click();
+  await expect.poll(() => heard(page)).toContain('caffe');
+  expect(await loud(page)).toBeGreaterThan(0);
+  for (let i = 0; i < 10; i++) { await page.locator('#tans').fill(await page.locator('#tbody .cells').getAttribute('aria-label')); await page.locator('#tok').click(); }
+  expect(await heard(page)).toContain('turn');
+  await page.locator('[data-do=tpicked]').click();
+  await expect(page.locator('#tbar')).toBeVisible();
+  await expect.poll(() => loud(page)).toBe(0);
+});
 test('an exercise: right, wrong, turned, finished', async ({ page, open }) => {
   await noMusic(page);
   await open({ today, hash: 'esercizi', seed: started({ 'lingue/ja/stats/w-densha': due }) });

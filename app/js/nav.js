@@ -14,6 +14,7 @@ import { language, languagesClick } from './sections/languages.js';
 import { shelf } from './sections/paths.js';
 import { S, quiz, quizClick, stop } from './sections/quiz.js';
 import { enterLesson, lesson, lessonClick } from './sections/lesson.js';
+import { placement, placementClick, startTest } from './sections/placement.js';
 import { portraitClick } from './sections/portrait.js';
 import { recipes } from './sections/recipes.js';
 import { noted, saveBackup, settings, settingsClick, settingsTitle } from './sections/settings.js';
@@ -27,7 +28,7 @@ import { D, app, ready } from './store.js';
 import { $, fit, toast } from './util.js';
 import { voiceClick } from './voice.js';
 
-const SCREENS = { home, lezione: lesson, studia: study, esercizi: exer, percorsi: shelf, unita: units, raccolta: coll, diario: diary, dati: openData, ricette: recipes, cultura: culture, fonti: sources, impostazioni: settings };
+const SCREENS = { home, lezione: lesson, studia: study, esercizi: exer, percorsi: shelf, unita: units, raccolta: coll, diario: diary, dati: openData, ricette: recipes, cultura: culture, fonti: sources, impostazioni: settings, test: placement };
 const VIEWS = Object.keys(SCREENS);
 /** Screens reached from another one: the tab that stays lit. */
 const UNDER = { unita: 'percorsi', ricette: 'home', cultura: 'home', diario: 'lezione' };
@@ -40,6 +41,7 @@ const BUBBLE = '<path pathLength="1" d="M30 3.5C41 3 47 6 46.5 18S42 33 29 33.5C
 const titleOf = (v, sub) => ({
   unita: ['Percorsi', 'percorsi'], diario: ['Diario', sub ? 'diario' : 'lezione'], dati: ['Dati salvati', 'impostazioni-dati'], fonti: ['Fonti e licenze', 'impostazioni'],
   ricette: ['Ricettario', sub ? 'ricette' : 'home'], cultura: ['Cultura', 'home'], percorsi: ['Percorsi', sub && 'percorsi'],
+  test: ['Test', app.trial ? undefined : 'impostazioni-lingua'],
   impostazioni: settingsTitle(sub) ? [settingsTitle(sub), 'impostazioni'] : ['Impostazioni', 'home'],
 }[v] || [TABS.find(t => t[0] === v)[2]]);
 
@@ -86,7 +88,7 @@ function scrolled() {
 function header(ok, v, sub) {
   const [t, above] = ok ? titleOf(v, sub) : ['Blabilonia'], back = above && (trail.at(-1)?.[0] || above);
   $('title').innerHTML = back ? `<a href="#${back}"><svg width="11" height="18" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg>${t}</a>` : t;
-  $('lang').hidden = $('sett').hidden = !ok;
+  $('lang').hidden = $('sett').hidden = !ok || app.trial;
   $('sett').toggleAttribute('aria-current', v === 'impostazioni');
   const l = language();
   if (ok && $('lang').dataset.now !== l.id) { $('lang').dataset.now = l.id; $('lang').innerHTML = l.flag; $('lang').setAttribute('aria-label', `Lingua: ${l.name.toLowerCase()}`); }
@@ -101,15 +103,17 @@ export const clearStop = () => { dead = ''; };
 export function show() {
   const h = location.hash.slice(1), v = VIEWS.find(x => h === x || h.startsWith(x + '-')) || 'home', sub = h.slice(v.length + 1);
   const fresh = !!D.app && !app.s, ok = fresh || !!app.s && !!L && !!D.cards && ready(), qz = ok && !fresh && S.on === v && (S.les || S.q.length > 0);
+  // The test of a first start that was closed: nothing was saved.
+  if (fresh && v === 'test') return location.replace('#home');
   const y = walk(h && h.startsWith(v) ? h : 'home');
   $('status').hidden = ok && !dead;
   if (dead) $('statustxt').textContent = dead;
   for (const x of [...VIEWS, 'quiz']) $(x).hidden = !ok || fresh || !!dead || x !== (qz ? 'quiz' : v);
   // The lesson has a header of its own; the exercises take the place of the menu.
-  $('head').hidden = ok && !dead && !fresh && v === 'lezione';
+  $('head').hidden = ok && !dead && !fresh && v === 'lezione' || v === 'test' && !$('tbar').hidden && ok && !dead && !fresh;
   header(ok && !dead && !fresh, v, sub);
   $('welcome').hidden = !fresh || !!dead;
-  $('tabs').hidden = fresh || qz && !dead;
+  $('tabs').hidden = fresh || (qz || v === 'test') && !dead;
   const tab = UNDER[v] || v;
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (ok && !dead) { if (fresh) welcome(); else if (qz) quiz(); else SCREENS[v](sub); }
@@ -127,11 +131,13 @@ function click(e) {
   if (!b) return;
   const d = b.dataset;
   if (!$('welcome').hidden) { welcomeClick(d, restart); return; }
+  if (!$('test').hidden && placementClick(d, b, restart)) return;
   if (languagesClick(d, restart)) return;
   if (!$('impostazioni').hidden && settingsClick(d, restart)) return;
   for (const f of [voiceClick, talkClick, portraitClick, lessonClick, diaryClick, homeClick, studyClick, exerClick, quizClick, collClick, unitClick, goldClick, L?.click]) if (f?.(d, b)) return;
   if (d.k) { const w = all('cards').filter(c => L.reading(c) && c.jp.includes(d.k)).slice(0, 3).map(c => c.jp).join(', '); toast(L.signHelp(d.k) + (w ? ' Es. ' + w : '')); }
   else if (d.soon) toast(`${d.soon}: in preparazione.`);
+  else if (d.do === 'test') startTest();
   else if (d.go) go(d.go);
   else if (d.do === 'cmore') moreCulture();
   else if (d.do === 'noted') { noted(); show(); }

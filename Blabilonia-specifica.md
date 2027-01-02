@@ -7,7 +7,7 @@ Cartella: `S:\code\blabilonia`. Resta un progetto piccolo: se una cosa si può f
 
 ## App
 
-**Primo avvio:** lingua, nome (preso dall'account Claude, modificabile), genere (uomo, donna, preferisco non dirlo; sotto è scritto perché lo si chiede), livello. Poi si riapre l'ultima lingua usata; lingua, nome e genere si cambiano dalle impostazioni.
+**Primo avvio:** lingua, nome (preso dall'account Claude, modificabile), genere (uomo, donna, preferisco non dirlo; sotto è scritto perché lo si chiede), livello, scelto o trovato con "Fammi un test". Scelta la lingua, la pagina ne prende l'aspetto. Ogni lingua ha il suo test, con il suo insegnante. Poi si riapre l'ultima lingua usata; lingua, nome e genere si cambiano dalle impostazioni.
 
 **Sezioni:** Home, Lezione, Studia, Esercizi, Percorsi, Raccolta. Stessa disposizione in tutte le lingue. L'intestazione ha icona, nome della sezione, bandiera della lingua e Impostazioni; sparisce scendendo e torna salendo, con una freccia per tornare indietro; in Lezione al suo posto c'è quella con il titolo della lezione.
 

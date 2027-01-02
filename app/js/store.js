@@ -15,8 +15,8 @@ export const SAVED = [...USER, 'conversazioni'];
 export const D = {};
 /** Collections the store has confirmed. @type {Record<string, boolean>} */
 export const live = {};
-/** @type {{s: Settings|null}} */
-export const app = { s: null };
+/** `trial`: the settings are not saved yet, the first start is at the starting test. @type {{s: Settings|null, trial: boolean}} */
+export const app = { s: null, trial: false };
 let lang = '';
 
 const dir = c => c === 'app' ? 'app' : `lingue/${lang}/${c}`;
@@ -37,6 +37,7 @@ export function put(p, data) {
 /** @param {Partial<Settings>} change */
 export function setSettings(change) {
   app.s = /** @type {Settings} */ ({ ...app.s, ...change });
+  if (app.trial) return Promise.resolve(true);
   return put('app/impostazioni', app.s);
 }
 

@@ -74,6 +74,17 @@
 </section>
 <section id="fonti" class="wrap stack" hidden></section>
 <section id="impostazioni" class="wrap stack" hidden></section>
+<section id="test" class="wrap stack" hidden>
+  <div class="lbar" id="tbar" hidden><div id="tplace" aria-hidden="true"></div><h1>Test</h1><button type="button" id="tro" data-do="tro">Romaji</button><button type="button" id="tskip" data-do="tskip">Salta</button></div>
+  <div class="qh" id="thead"><button type="button" data-do="texit" aria-label="Esci dal test">✕</button><div id="tsteps" role="img"></div></div>
+  <div id="tbody" class="stack"></div>
+  <form id="tform" autocomplete="off"><div id="tsay" role="status"></div>
+    <input id="tans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="La tua risposta"><button id="tok" class="pri">Avanti</button>
+    <div class="two"><button id="tno" type="button" data-do="tno">Non la so</button></div></form>
+  <div id="ttalk" hidden></div>
+  <form id="tlform" autocomplete="off" hidden><textarea id="tlans" rows="1" maxlength="600" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Il tuo messaggio" placeholder="Scrivi in giapponese o in italiano"></textarea><button id="tlsend" class="pri" aria-label="Invia">↑</button></form>
+  <div class="land" id="tland" aria-hidden="true"></div>
+</section>
 </main>
 <nav id="tabs" aria-label="Sezioni"><div class="wrap" id="navs"></div></nav>
 <dialog id="det" aria-label="Scheda"></dialog><dialog id="oro" aria-label="Imparata"></dialog><dialog id="tab" aria-label="Tabella dei kana"></dialog><dialog id="foto" aria-label="Insegnante"></dialog><dialog id="lingue" class="low" aria-labelledby="lingueh"></dialog>

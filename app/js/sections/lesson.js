@@ -13,7 +13,7 @@ import { askForSound, hush, react } from '../voice.js';
 import { hasDiary } from './diary.js';
 import { gold } from './gold.js';
 import { fill, place, side, speaking } from './portrait.js';
-import { fromTeacher, sentence, talk } from './talk.js';
+import { SEND, fromTeacher, sentence, talk, writing } from './talk.js';
 import { NOTICE, choose, pick, teacherList } from './teachers.js';
 
 /** Where the lesson in progress is kept. */
@@ -231,7 +231,6 @@ function stream() {
   if (stay) down();
 }
 let shown = '';
-const SEND = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.3 23C12.7 16 13.4 9 13 3.5M4.5 12C8 9.5 11 6.5 13 3C15.5 7 18 9.5 21.8 11.5"/></svg>';
 const STOP = '<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="14" height="14" rx="2.5"/></svg>';
 /** Draw the screen from the data. The box for the message stays, with what is written in it. @param {boolean|string} [sent] */
 export function lesson(sent) {
@@ -258,13 +257,7 @@ export function lesson(sent) {
 /** A lesson in progress is on the screen: nothing may cover it. */
 export const talking = () => !$('lezione').hidden && !picking && !!openLesson();
 
-const grow = () => { const e = $('lans'); e.style.height = 'auto'; e.style.height = Math.min(160, e.scrollHeight + 4) + 'px'; };
-$('lans').addEventListener('input', grow);
-// Enter sends, but not while the Japanese keyboard is choosing a word.
-$('lans').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!now) send(); } });
-$('lform').addEventListener('submit', e => { e.preventDefault(); send(); });
-// The button must not close the keyboard of the phone.
-$('lsend').addEventListener('mousedown', e => e.preventDefault());
+const grow = writing($('lform'), send, () => !now);
 
 /** @returns {boolean} true when the click was for Lezione */
 export function lessonClick(d) {

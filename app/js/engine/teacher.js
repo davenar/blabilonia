@@ -103,10 +103,16 @@ function grammar() {
 /** A unit in a few lines. */
 const unitText = u => [u.intro, ...arr(u.blocks).map(b => `- ${b.title}: ${b.text || ''} ${arr(b.ex).map(e => `${e.jp} (${e.it})`).join(' ')}${b.wrong ? ` Sbagliato: ${b.wrong} Giusto: ${b.right}` : ''}`)].filter(Boolean).join('\n');
 
+/** What the starting test said, until there are enough lessons to know better. */
+function fromTest() {
+  const p = D.diario?.test;
+  return p && (p.sa || p.nota) && all('sessions').length < 5 ? `Nel test iniziale del ${p.il}: ${[p.sa, p.nota].filter(Boolean).join('. ')}.` : '';
+}
 function student() {
   const g = grammar(), t = all('topics').filter(x => x.name).sort((a, b) => (b.last || '').localeCompare(a.last || '')).slice(0, 25);
   return ['LO STUDENTE', L.teacherLevel(),
     `Parole che conosce: ${words() || 'ancora nessuna.'}`,
+    fromTest(),
     g.done.length ? `Grammatica completata: ${g.done.map(u => `${u.title} (${u.jp})`).join('; ')}.` : '',
     g.now ? `Grammatica in corso: ${g.now.title} (${g.now.jp}).` : '',
     t.length ? `Argomenti ed errori salvati (id: nome, stato, ultimo errore):\n${t.map(x => `- ${x.id}: ${x.name}, ${x.state}, ${x.error || ''}`).join('\n')}` : 'Argomenti ed errori salvati: nessuno.'].filter(Boolean).join('\n');
@@ -136,4 +142,28 @@ export function turns({ tema, dal, messaggi, continua = 0 }, teacher) {
     content: m.testo + (m.da === 'tu' && i === a.length - 1 && late >= ENOUGH ? `\n\n[App: è la risposta numero ${count}. Se l’argomento è a un buon punto, proponi di fermarvi per oggi, senza altre domande, e metti "chiudi": true.]` : ''),
   }));
   return [{ role: 'user', content: first }, ...list];
+}
+
+/** The questions of the teacher in the starting test. */
+export const ASKED = 2;
+const TEST = language => `TEST INIZIALE
+Chi studia sta facendo un test per trovare da dove partire. Gli fai solo ${ASKED} domande, e la prima è già fatta. Qui le regole sulle correzioni non valgono: non correggere, non spiegare, non dire com’è andata.
+
+FORMATO
+L’app legge la tua risposta riga per riga.
+- Una riga normale è il tuo testo in italiano.
+- “> frase | trascrizione | traduzione italiana” è una frase in ${language}: le frasi intere vanno sempre su una riga così.`;
+/**
+ * The turns of the short talk at the end of the starting test. @param {Message[]} messaggi the first is the opening @param {Teacher} teacher
+ * @param {string} able what the student has just shown @param {string[]} known the words they know
+ */
+export function testTurns(messaggi, teacher, able, known) {
+  const n = messaggi.filter(m => m.da === 'tu').length;
+  const next = n < ASKED ? '[App: in poche parole di’ qualcosa su ciò che ha scritto, poi fai la seconda e ultima domanda in una frase sola: un po’ più difficile se se l’è cavata, più facile se ha faticato.]'
+    : `[App: era l’ultima risposta. Saluta in una riga, senza domande. Poi una riga “---” e un oggetto JSON su una sola riga, che lo studente non vede: {"sa":"…","nota":"…"}. sa: da due a sei parole su che cosa sa fare in ${L.name}, senza giudizi, come “Frasi brevi al presente” o “Parole singole, non ancora frasi”. nota: una frase per l’insegnante su come cominciare la prima lezione.]`;
+  const first = [RULES(app.s?.nome, L.name), 'IL TUO CARATTERE\n' + teacher.rules, L.teacherRules(teacher), ['LO STUDENTE', able, `Parole che conosce: ${known.join('; ') || 'nessuna di quelle dell’app.'}`].join('\n'), TEST(L.name), '[App: il test comincia.]'].join('\n\n');
+  return [{ role: /** @type {const} */ ('user'), content: first }, ...messaggi.map((m, i) => ({
+    role: m.da === 'tu' ? /** @type {const} */ ('user') : /** @type {const} */ ('assistant'),
+    content: m.testo + (i === messaggi.length - 1 ? '\n\n' + next : ''),
+  }))];
 }

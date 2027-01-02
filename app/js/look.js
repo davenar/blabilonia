@@ -1,5 +1,5 @@
 /** Theme, font and paper patterns. */
-import { mem, root } from './util.js';
+import { $, mem, root } from './util.js';
 
 const uri = (w, h, b) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${b}</svg>`)}")`;
 /** Light unless the user says otherwise; `auto` follows the device. */
@@ -19,6 +19,13 @@ export function look() {
   const asa = c => uri(48, 28, `<path d='M0 0L24 14L48 0M0 28L24 14L48 28M24 0V28M0 0V28M48 0V28M0 0L16 14L0 28M48 0L32 14L48 28M16 14L24 0L32 14L24 28Z' fill='none' stroke='${c}' stroke-width='1.1'/>`);
   root.style.setProperty('--asa', asa('rgba(255,245,220,.22)'));
   root.style.setProperty('--asa2', asa(d ? 'rgba(230,216,187,.10)' : 'rgba(120,85,40,.14)'));
+}
+/** Put on the look of a language. Loading the same style again would leave the page without colours for a moment. @param {string} skin */
+export function wear(skin) {
+  const e = $('skin');
+  if (!skin || e.getAttribute('href') === skin) return;
+  e.onload = look;
+  e.href = skin;
 }
 /** @param {string} m */
 export function setMode(m) { mem.set('mode', m); look(); }

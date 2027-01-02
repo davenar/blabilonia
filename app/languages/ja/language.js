@@ -5,6 +5,7 @@ import { greet } from './greet.js';
 import { KB, KD, hira } from './kana.js';
 import { chars, kn, mark } from './kana-progress.js';
 import { hana, scene } from './scene.js';
+import { PLACEMENT } from './placement.js';
 import { MUSIC, SOUNDS } from './sounds.js';
 import { ktab, openTab, tableClick, tq } from './table.js';
 import { moodTime, place, portrait } from './portraits.js';
@@ -92,4 +93,5 @@ export const language = {
   cardsOf,
   sounds: SOUNDS,
   music: MUSIC,
+  placement: PLACEMENT,
 };

@@ -413,11 +413,12 @@ const flip = () => {
     next();
   };
 /* tastiera aperta: la scheda si compatta */
+const boxes = [$('ans'), $('lans'), $('tans'), $('tlans')];
 let low = 0,
   shut = false;
 const vh = () => (visualViewport ? visualViewport.height : innerHeight),
   kb = () => {
-    const f = document.activeElement === $('ans') || document.activeElement === $('lans'),
+    const f = boxes.includes(document.activeElement),
       h = vh();
     if (!f) {
       low = 0;
@@ -429,7 +430,7 @@ const vh = () => (visualViewport ? visualViewport.height : innerHeight),
     }
     document.body.classList.toggle('kb', f && !shut && (h < 560 || innerWidth < 760));
   };
-for (const e of [$('ans'), $('lans')]) {
+for (const e of boxes) {
   e.addEventListener('focus', () => setTimeout(kb, 60));
   e.addEventListener('click', () => {
     if (shut) {

@@ -12,7 +12,7 @@ import { teacherOf } from '../engine/teacher.js';
 import { wake } from './portrait.js';
 import { talk } from './talk.js';
 /** Something to show. */
-export const hasDiary = () => ['sessions', 'topics', 'diario'].some(c => Object.keys(D[c] || {}).length > 0);
+export const hasDiary = () => ['sessions', 'topics', 'diario'].some(c => Object.keys(D[c] || {}).some(id => id !== 'test'));
 /** A part of the diary, only when there is something in it. */
 const box = (title, body) => (body ? `<div class="sheet pan"><h2>${title}</h2>${body}</div>` : '');
 export function diary(id) {

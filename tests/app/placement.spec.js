@@ -1,0 +1,154 @@
+import { readFileSync } from 'node:fs';
+import { ROOT } from '../../scripts/published.mjs';
+import { NOW, SETTINGS, expect, started, test } from './helpers.js';
+
+const db = page => page.evaluate(() => /** @type {any} */ (window).fake.db());
+const asked = page => page.evaluate(() => /** @type {any} */ (window).fake.teacher.asked);
+const cards = Object.assign({}, ...['kanji', 'words'].map(f => JSON.parse(readFileSync(ROOT + `app/languages/ja/content/n5/${f}.json`, 'utf8'))));
+const today = '2027-03-10T10:00:00';
+const ANSWERS = ['Con calma.\n> だれ と たべます か。 | dare to tabemasu ka | Con chi mangi?', 'Ci vediamo in sala professori.\n---\n{"sa":"Frasi brevi con <b>で</b>","nota":"Parti da に."}'];
+const word = async page => (await page.locator('#tbody .cells').getAttribute('aria-label')) || '';
+const say = async (page, text) => { await page.locator('#tans').fill(text); await page.locator('#tok').click(); };
+/** Read a word as it is written, which is always right. */
+const readAll = async (page, n) => { for (let i = 0; i < n; i++) { const w = await word(page); await say(page, w); await expect(page.locator('#tans')).toHaveValue(''); } };
+const meaning = jp => Object.values(cards).find(c => c.jp === jp).it.split(/[,;(]/)[0];
+const first = async page => {
+  await page.getByRole('button', { name: 'Giapponese' }).click();
+  await expect(page.locator('[data-do=test]')).toBeDisabled();
+  await page.getByRole('button', { name: 'Donna' }).click();
+  await page.locator('[data-do=test]').click();
+  await expect(page.locator('#test h1').last()).toHaveText('Fammi un test');
+};
+
+test('first start: the whole test, then the level and the known cards are saved', async ({ page, open }) => {
+  await open({ today, name: 'Ada Prova', teacher: ANSWERS });
+  await first(page);
+  await expect(page.locator('#sett')).toBeHidden();
+  await expect(page.locator('#test')).toContainText('L’insegnante è Claude');
+  await page.locator('[data-do=tgo]').click();
+  await expect(page.locator('#tbody .tape')).toHaveText('Hiragana');
+  await readAll(page, 5);
+  await expect(page.locator('#tbody .tape')).toHaveText('Katakana');
+  await readAll(page, 5);
+  for (const id of ['k-hi', 'k-yama', 'k-mizu']) await page.locator(`[data-tp=${id}]`).click();
+  await page.locator('[data-tk=word]').click();
+  await page.locator('[data-tp=w-ie]').click();
+  await expect(page.locator('[data-do=tpicked]')).toHaveText('Avanti con 4');
+  await page.locator('[data-do=tpicked]').click();
+  // One wrong: that one is left out, the others are believed.
+  const wrong = await word(page);
+  await page.locator('#tno').click();
+  for (let i = 0; i < 3; i++) await say(page, meaning(await word(page)));
+  await expect(page.locator('#tbar')).toBeVisible();
+  await expect(page.locator('#head')).toBeHidden();
+  await expect(page.locator('#ttalk .tea')).toHaveCount(1);
+  await expect(page.locator('#ttalk')).toContainText('Arakawa');
+  await page.locator('#tlans').fill('そば を たべます');
+  await page.locator('#tlsend').click();
+  await expect(page.locator('#ttalk')).toContainText('dare to tabemasu ka');
+  await page.locator('#tlans').fill('ともだち と');
+  await page.locator('#tlans').press('Enter');
+  await page.locator('[data-do=tend]').click();
+  // Nothing has been saved so far.
+  expect(await db(page)).toEqual({});
+  const turns = await asked(page);
+  expect(turns).toHaveLength(2);
+  expect(turns[0][0].content).toContain('TEST INIZIALE');
+  expect(turns[1].at(-1).content).toContain('era l’ultima risposta');
+  await expect(page.locator('#head')).toBeVisible();
+  await expect(page.locator('#test')).toContainText('5 su 5');
+  await expect(page.locator('#test')).toContainText('Da rivedere: ' + wrong);
+  await expect(page.locator('#test')).toContainText('Frasi brevi con <b>で</b>');
+  await expect(page.locator('[data-tlevel=kana]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-do=tlist]').click();
+  await expect(page.locator('#tlist .wd')).toHaveCount(3);
+  await page.locator('[data-do=tsave]').click();
+  await expect(page.locator('#home')).toBeVisible();
+  const saved = await db(page), stats = Object.entries(saved).filter(([k]) => k.includes('/stats/'));
+  expect(saved['app/impostazioni']).toMatchObject({ formato: NOW.dati, nome: 'Ada', genere: 'donna', lingua: 'ja', livelli: { ja: 'kana' } });
+  expect(stats).toHaveLength(3);
+  for (const [, s] of stats) expect(s).toMatchObject({ ok: 0, ko: 0, box: 2, due: '2027-03-11' });
+  expect(saved['lingue/ja/diario/test']).toMatchObject({ il: '2027-03-10', livello: 'kana', nota: 'Parti da に.' });
+  // It is no lesson: there is no diary yet, but the teacher will know.
+  await page.evaluate(() => { location.hash = 'lezione'; });
+  await expect(page.locator('#lezione')).toContainText('Con chi fai lezione?');
+  await expect(page.locator('#lezione [data-go=diario]')).toHaveCount(0);
+});
+test('two mistakes in a row stop the test, and the user decides the level', async ({ page, open }) => {
+  await open({ today });
+  await first(page);
+  await page.locator('[data-do=tgo]').click();
+  await readAll(page, 1);
+  await say(page, 'ma');
+  await page.locator('#tno').click();
+  await expect(page.locator('#test')).toContainText('1 su 3');
+  await expect(page.locator('#test')).toContainText('Il test si è fermato qui.');
+  await expect(page.locator('[data-tlevel=zero]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#test')).not.toContainText('Conversazione');
+  await page.locator('[data-tlevel=hira]').click();
+  await page.locator('[data-do=tsave]').click();
+  await expect(page.locator('#home')).toBeVisible();
+  expect((await db(page))['app/impostazioni'].livelli).toEqual({ ja: 'hira' });
+});
+test('left halfway, or closed, the first start asks again and keeps nothing', async ({ page, open }) => {
+  await open({ today });
+  await first(page);
+  await page.locator('[data-do=tgo]').click();
+  await page.locator('[data-do=texit]').click();
+  await expect(page.getByRole('group', { name: 'Livello' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Donna' })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-do=test]').click();
+  await expect(page.locator('[data-do=tgo]')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#welcome')).toBeVisible();
+  expect(await db(page)).toEqual({});
+  await page.getByRole('button', { name: 'Giapponese' }).click();
+  await page.getByRole('button', { name: 'Uomo' }).click();
+  await page.getByRole('button', { name: 'So l’hiragana' }).click();
+  await page.getByRole('button', { name: 'Inizia' }).click();
+  await expect(page.locator('#home')).toBeVisible();
+});
+test('from the settings: studied cards are not asked and never go down; without the teacher it ends anyway', async ({ page, open }) => {
+  const was = { ok: 5, ko: 0, box: 4, due: '2027-04-01', last: '2027-03-01T09:00:00.000Z', log: [] };
+  await open({ today, hash: 'impostazioni-lingua', seed: started({ 'lingue/ja/stats/k-hi': was }), teacher: [{ code: 'rate_limited' }] });
+  await page.locator('[data-do=test]').click();
+  await page.locator('[data-do=tgo]').click();
+  await readAll(page, 10);
+  await expect(page.locator('[data-tp=k-hi]')).toHaveCount(0);
+  await expect(page.locator('[data-tp=k-yama]')).toBeVisible();
+  await page.locator('[data-do=tpicked]').click();
+  await page.locator('#tlans').fill('boh');
+  await page.locator('#tlsend').click();
+  await expect(page.locator('#test')).toContainText('Claude non ha risposto');
+  await page.locator('[data-do=tsave]').click();
+  await expect(page.locator('#home')).toBeVisible();
+  const saved = await db(page);
+  expect(saved['lingue/ja/stats/k-hi']).toEqual(was);
+  expect(saved['app/impostazioni']).toMatchObject({ insegnanti: SETTINGS.insegnanti, livelli: { ja: 'kana' } });
+});
+test('a long vowel written short gets a second chance, and the arrow leaves the level as it was', async ({ page, open }) => {
+  await page.addInitScript(() => { Math.random = () => 0; });
+  await open({ today, hash: 'test', seed: started() });
+  await page.locator('[data-do=tgo]').click();
+  await readAll(page, 4);
+  expect(await word(page)).toBe('じゅぎょう');
+  await say(page, 'jugyo');
+  await expect(page.locator('#tsay')).toContainText('Quasi');
+  expect(await word(page)).toBe('じゅぎょう');
+  await page.locator('#title a').click();
+  await expect(page.getByRole('group', { name: 'Livello' })).toBeVisible();
+  expect((await db(page))['app/impostazioni'].livelli).toEqual({ ja: 'hira' });
+});
+test('the page takes the look of the language chosen at the first start', async ({ page, open }) => {
+  await page.route('**/languages/list.js', async r => {
+    const text = await (await r.fetch()).text();
+    await r.fulfill({ contentType: 'text/javascript', body: text.replace("ready: false, skin: ''", "ready: true, skin: 'languages/ja/portraits.css'") });
+  });
+  await open({ today });
+  const skin = page.locator('#skin');
+  await expect(skin).toHaveAttribute('href', 'languages/ja/skin.css');
+  await page.getByRole('button', { name: 'Russo' }).click();
+  await expect(skin).toHaveAttribute('href', 'languages/ja/portraits.css');
+  await page.getByRole('button', { name: 'Giapponese' }).click();
+  await expect(skin).toHaveAttribute('href', 'languages/ja/skin.css');
+});

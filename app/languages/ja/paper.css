@@ -21,14 +21,14 @@
 --tag-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M13 1.5H47A11.5 11.5 0 0 0 58.5 13V47A11.5 11.5 0 0 0 47 58.5H13A11.5 11.5 0 0 0 1.5 47V13A11.5 11.5 0 0 0 13 1.5Z' fill='%230d0a06' stroke='%23d9a441' stroke-width='1.6'/%3E%3Cpath d='M16 6H44A15 15 0 0 0 54 16V44A15 15 0 0 0 44 54H16A15 15 0 0 0 6 44V16A15 15 0 0 0 16 6Z' fill='none' stroke='%236b5322'/%3E%3C/svg%3E")}
 
 /* The two seals. The ink is a layer of its own, so that the letters stay sharp. */
-.pri,.act .full,.mini,.swap,.file,.two button,button:not([class],[id],[aria-pressed],[aria-expanded],[aria-label],[data-c],[data-k],[data-t],[data-way]){
+.pri,.act .full,.mini,.swap,.file,.two button,.two2 button,button:not([class],[id],[aria-pressed],[aria-expanded],[aria-label],[data-c],[data-k],[data-t],[data-way]){
   position:relative;isolation:isolate;border:0;border-radius:7px;background:none;box-shadow:none;font:400 20px/1.2 var(--pen);letter-spacing:-.02em;color:light-dark(#b5361d,#ea7355);padding:6px 18px;min-height:48px;
   &::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;filter:url(#rough);background:light-dark(#f5e9cf,transparent);border:2.4px solid currentColor;outline:1px solid color-mix(in srgb,currentColor 53%,transparent);outline-offset:-5.9px}
 }
 .pri.pri{color:#fff6e0;font-size:21px}.pri.pri::before{background:#b5361d;border:0;outline:0;box-shadow:inset 0 0 0 4px #b5361d,inset 0 0 0 5.5px rgb(251 240 216/.8)}
 .pri:active{box-shadow:none;transform:scale(.96)}.mini,.hl .mini{min-height:44px;font-size:18px;padding:4px 16px}.swap svg{color:inherit}.go small{font-family:var(--txt);letter-spacing:0}
 /* With a sign instead of words the seal is plain. */
-#lsend{min-width:56px;min-height:54px;padding:0;display:grid;place-items:center}#lsend.pri::before{filter:none;box-shadow:none;border-radius:12px}
+:is(#lsend,#tlsend){min-width:56px;min-height:54px;padding:0;display:grid;place-items:center}:is(#lsend,#tlsend).pri::before{filter:none;box-shadow:none;border-radius:12px}
 .dh button,.qh button,.rtop>button{border:0;background:none}
 /* Chosen. */
 .chips button,.seg button,.sx button{background:none;border-color:transparent;border-radius:0}.seg{border:0;background:none;overflow:visible;gap:4px}.chips{gap:4px 2px}.chips button,.sx button{padding-inline:clamp(9px,2.9vw,14px)}.sx{gap:2px}

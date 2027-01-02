@@ -13,6 +13,7 @@ App per studiare lingue, per madrelingua italiani. È un artefatto Claude: HTML,
 - `app/js/engine/`: regole comuni: date, versioni, formati dei dati, importazione, aggiornamento, crescita delle schede, ripassi, unità.
 - `app/js/sections/`: un file per schermata. Ogni schermata si ridisegna da capo a partire dai dati.
 - Lezione: `app/js/sections/lesson.js` (schermata), `app/js/engine/lesson.js` (formato delle risposte), `app/js/engine/teacher.js` e `app/languages/<lingua>/teacher.js` (regole dell'insegnante).
+- "Fammi un test": `app/js/sections/placement.js` (schermata), `app/js/engine/placement.js` (regole), `app/languages/<lingua>/placement.js` (parole, insegnante, livelli).
 - `app/js/app.js`: avvio. `app/js/nav.js`: schermate, menu e clic.
 - `app/languages/<lingua>/`: tutto ciò che è di una lingua: regole, aspetto, contenuti.
 - `scripts/`: controlli, server locale, file di aggiornamento; `scripts/check-content.mjs` confronta le schede con i dizionari. `tests/`: prove.

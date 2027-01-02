@@ -109,7 +109,7 @@ function silence(slow) {
 }
 /** Start, change or stop the music, for the screen and the choice of now. It leaves as soon as one talks with a teacher: that is when the bar of the lesson shows. */
 export function tune() {
-  const s = $('lezione').hidden || $('lbar').hidden ? song() : undefined;
+  const talking = [['lezione', 'lbar'], ['test', 'tbar']].some(l => l.every(i => !$(i).hidden)), s = talking ? undefined : song();
   if (on?.song === s) return;
   silence(s ? 0.2 : 0.6);
   if (!s || !ready()) return;

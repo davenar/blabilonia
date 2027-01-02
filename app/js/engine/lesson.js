@@ -39,12 +39,17 @@ export function reaction(raw, whole) {
   return p?.t === 'react' ? p.text : '';
 }
 
+/** The JSON after the line of dashes, {} when there is none. @param {string} raw */
+function tail(raw) {
+  const t = raw.split(/^\s*---.*$/m).slice(1).join('\n');
+  try { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)) || {}; } catch { return {}; /* the message is still good to read */ }
+}
+/** What the teacher understood in the starting test. @param {string} raw @returns {{can: string, note: string}} */
+export const verdict = raw => { const d = tail(raw); return { can: clip(d.sa, 60), note: clip(d.nota, 200) }; };
+
 /** The notes for the app. Whatever is missing or has the wrong shape is left out. @param {string} raw @returns {Notes} */
 export function notes(raw) {
-  let d = {};
-  const tail = raw.split(/^\s*---.*$/m).slice(1).join('\n'), a = tail.indexOf('{'), b = tail.lastIndexOf('}');
-  try { d = JSON.parse(tail.slice(a, b + 1)) || {}; } catch { /* the message is still good to read */ }
-  const tastes = list(d.gusti).map(g => clip(g, 60)).filter(Boolean).slice(0, 3);
+  const d = tail(raw), tastes = list(d.gusti).map(g => clip(g, 60)).filter(Boolean).slice(0, 3);
   return {
     words: list(d.usate).filter(w => Array.isArray(w) && w.length === 3 && w.every(x => typeof x === 'string' && x.trim())).slice(0, 20).map(w => /** @type {Word} */ (w.map(x => clip(x, 60)))),
     mistakes: list(d.errori).filter(e => isId(e?.id) && clip(e.nome, 60) && clip(e.errore, 200)).slice(0, 4).map(e => ({ id: e.id, name: clip(e.nome, 60), error: clip(e.errore, 200), jp: clip(e.frase, 120), ro: clip(e.romaji, 160) })),

@@ -44,7 +44,12 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [x] 3c. Dopo le prime lezioni dell'autore: Maki parla della sua vita e non più del matsuri, e fa la commessa in un negozio di manga e action figure; Kei non "smette ogni lunedì", che sarebbe tornato in ogni lezione. Per tutti: il carattere non si ripete a ogni messaggio, niente data e ora se non servono, niente ripensamenti nel testo, dubbi dichiarati su slang e abbreviazioni, domanda quando una frase può voler dire due cose. Provato con Sonnet in 4 conversazioni intere da 9 messaggi: errori visti 12 su 12, correzioni sbagliate 0, temi non ripetuti. Limite: gli agenti avevano già davanti i messaggi dello studente.
   - Non si fa, scelta dell'autore: unire i gusti simili; far vivere Sasaki a Tokyo.
 - [x] Ingresso e uscita della Lezione: vedi "Schermate" in "Lezione: deciso con l'autore".
-- [ ] 4. "Fammi un test" tra i livelli iniziali. Bozza pronta in `work/bozze/test/` (solo sul PC dell'autore) e nell'artefatto privato "Blabilonia, test iniziale": in attesa della scelta su kanji e parole (1 scegli e poi controllo, 2 una domanda alla volta).
+- [x] 4. "Fammi un test", al primo avvio e in Impostazioni → Giapponese. Bozza approvata in `work/bozze/test/` e nell'artefatto privato "Blabilonia, test iniziale".
+  - Deciso con l'autore: cinque parole da leggere per hiragana e per katakana; due errori di fila fermano il test. Kanji e parole: si toccano quelli che si sanno, poi sei domande a caso; con al massimo un errore l'app si fida degli altri. Due domande dell'insegnante. Il livello lo decide l'utente.
+  - Nel test di giapponese l'insegnante è sempre Arakawa-sensei. Ogni lingua ha il suo test, con il suo insegnante e il suo aspetto (`placement.js` della lingua).
+  - Decisioni tecniche: una parte passa con al massimo un errore su cinque. Chi non passa il katakana non arriva ai kanji. Le schede note entrano al gradino 2, dieci al giorno da domani; quelle già studiate non si toccano. Al primo avvio non si salva niente finché non si accetta il livello (`app.trial`). Ciò che ha capito l'insegnante sta in `diario/test` e si usa nelle prime cinque lezioni: documento in più, stesso formato dei dati.
+  - Da provare con Claude vero: il testo mandato all'insegnante è stato provato solo con Claude simulato.
+- [x] Al primo avvio, scegliendo una lingua la pagina prende subito il suo aspetto (`wear` in `look.js`). Con il russo si vedrà quando avrà il suo `skin` in `list.js`; il motivo dell'intestazione in `look.js` è ancora solo giapponese.
 
 ## Artefatti
 

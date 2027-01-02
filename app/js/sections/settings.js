@@ -16,7 +16,7 @@ import { aloud, slowly, toggleAloud, toggleVoice } from '../voice.js';
 import { $, esc, mem, toast } from '../util.js';
 import { wake } from './portrait.js';
 import { NOTICE, choose, pick, teacherList } from './teachers.js';
-import { GENDERS, genderChips, levelChips } from './welcome.js';
+import { GENDERS, genderChips, levelChips, testOffer } from './welcome.js';
 
 /** @type {{phase: ''|'ready'|'busy'|'done', update?: import('../engine/update.js').Update, error?: string, saved?: boolean}} */
 let up = { phase: '' };
@@ -83,7 +83,7 @@ const PAGES = {
   profilo: ['名', '--kinF', () => 'Profilo', () => [esc(app.s.nome), app.s.genere && app.s.genere !== 'no' ? nameOf(GENDERS, app.s.genere).toLowerCase() : ''].filter(Boolean).join(', '),
     () => `<div class="sheet pan"><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(app.s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(info(), app.s.genere, 'setgender')}</div>${tasteBox()}</div>`],
   lingua: ['語', '--shuF', () => info().name, () => nameOf(info().levels, app.s.livelli[info().id]),
-    () => `<div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(info(), app.s.livelli[info().id], 'setlevel')}</div></div><button type="button" class="mini" data-do="langs">Cambia lingua</button>`],
+    () => `<div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(info(), app.s.livelli[info().id], 'setlevel')}</div>${testOffer()}</div><button type="button" class="mini" data-do="langs">Cambia lingua</button>`],
   insegnante: ['師', '--aiF', () => 'Insegnante', () => chosen() ? `${esc(teacherOf(chosen().id).name)}, ${nameOf(MODEL, app.s.modello)}, ragionamento ${nameOf(THINK, app.s.ragionamento).toLowerCase()}` : 'Da scegliere',
     () => `<div class="sheet pan">${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><p class="soft small">${NOTICE}</p></div><div class="sheet pan"><h2>Modello</h2><div class="seg" style="justify-self:start" role="group" aria-label="Modello">${MODEL.map(([k, t]) => `<button type="button" data-model="${k}" aria-pressed="${(app.s.modello || '') === k}">${t}${k && mem.get('opus') === 'no' ? ' <small class="pro">Pro</small>' : ''}</button>`).join('')}</div><p class="soft small">Opus coglie meglio le sfumature, ma risponde dopo e consuma di più. Serve un piano Claude a pagamento${mem.get('opus') === 'no' ? ': con il tuo ha risposto Sonnet' : ''}.</p></div><div class="sheet pan"><h2>Ragionamento</h2><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${THINK.map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(app.s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore. Preciso ci pensa di più: risponde dopo e consuma di più.</p></div>`],
   aspetto: ['色', '--maF', () => 'Aspetto', () => `Tema ${nameOf(MODES, mode()).toLowerCase()}, carattere ${print() ? 'da stampa' : 'a penna'}`,

@@ -14,6 +14,7 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 - Nelle Impostazioni scegli il modello dell’insegnante, Sonnet o Opus, e come ragiona: veloce, normale o preciso.
 - L’intestazione torna appena scorri verso l’alto, con una freccia per tornare indietro. Se l’app si chiude, entro mezz’ora si riapre dove eri.
 - Effetti e musichette negli esercizi e nelle lezioni, e tre musiche di sottofondo. Si scelgono, si regolano e si spengono in Impostazioni, Suoni.
+- Se non sai da quale livello partire, “Fammi un test” te ne consiglia uno in circa 5 minuti. Si fa all’inizio o da Impostazioni → Giapponese.
 - Corretto: la seconda lezione di Studia di fila non veniva salvata.
 - Il tema può essere chiaro, scuro o automatico. All’inizio è chiaro, e la carta ha la sua grana.
 - I titoli sono scritti a pennello. I kanji da studiare restano a penna, con i tratti ben visibili.
