@@ -6,7 +6,7 @@ import { KB, KD, hira } from './kana.js';
 import { chars, kn, mark } from './kana-progress.js';
 import { hana, scene } from './scene.js';
 import { ktab, openTab, tableClick, tq } from './table.js';
-import { moodTime, portrait } from './portraits.js';
+import { moodTime, place, portrait } from './portraits.js';
 import { cardsOf, teacherLevel, teacherRules, teacherSample, wordSaid } from './teacher.js';
 import { TEACHERS, teacherName } from './teachers.js';
 import { chunk, jaIn, jp, toks } from './text.js';
@@ -82,6 +82,7 @@ export const language = {
   teachers: TEACHERS,
   teacherName,
   portrait,
+  place,
   moodTime,
   teacherLevel,
   teacherRules,

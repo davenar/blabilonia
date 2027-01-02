@@ -9,7 +9,7 @@ Cartella: `S:\code\blabilonia`. Resta un progetto piccolo: se una cosa si può f
 
 **Primo avvio:** lingua, nome (preso dall'account Claude, modificabile), genere (uomo, donna, preferisco non dirlo; sotto è scritto perché lo si chiede), livello. Poi si riapre l'ultima lingua usata; lingua, nome e genere si cambiano dalle impostazioni.
 
-**Sezioni:** Home, Lezione, Studia, Esercizi, Percorsi, Raccolta. Stessa disposizione in tutte le lingue. L'intestazione ha icona, nome della sezione, bandiera della lingua e Impostazioni; sparisce scorrendo; in Lezione e durante un esercizio non c'è.
+**Sezioni:** Home, Lezione, Studia, Esercizi, Percorsi, Raccolta. Stessa disposizione in tutte le lingue. L'intestazione ha icona, nome della sezione, bandiera della lingua e Impostazioni; sparisce scorrendo; in Lezione al suo posto c'è quella con il titolo della lezione.
 
 **Motore comune:** ripassi a intervalli crescenti (anche oltre 30 giorni), lezione, percorsi, "oro" assegnato dall'app, esportazione e importazione dei dati con numero di versione.
 

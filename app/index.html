@@ -14,7 +14,6 @@
   if (d) document.querySelector('meta[name=theme-color]').content = '#000000'; }
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500&family=Yuji+Syuku&display=swap">
-<link rel="stylesheet" id="skin" href="languages/ja/skin.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/frame.css">
 <link rel="stylesheet" href="css/quiz.css">
@@ -27,8 +26,11 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/voice.css">
 <link rel="stylesheet" href="css/lesson.css">
+<link rel="stylesheet" id="skin" href="languages/ja/skin.css">
 </head>
 <body>
+<!-- The uneven edge and ink of a seal, for the looks that want it. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-3%" y="-8%" width="106%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 4.5"/><feComposite in="d" operator="in"/></filter></svg>
 <main id="main">
 <header id="head"><div class="wrap"><svg id="logo" viewBox="0 0 96 96" aria-hidden="true"><rect x="2" y="2" width="92" height="92" rx="22"/><path class="top" d="M40 15h16a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6H40a6 6 0 0 1-6-6v-5a6 6 0 0 1 6-6z"/><path d="M31 35h34a6 6 0 0 1 6 6v6a6 6 0 0 1-6 6H31a6 6 0 0 1-6-6v-6a6 6 0 0 1 6-6z"/><path d="M21 56h54a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6H37l-12 8 3-8h-7a6 6 0 0 1-6-6v-7a6 6 0 0 1 6-6z"/></svg><h1 id="title">Blabilonia</h1>
 <button id="lang" type="button" data-do="langs" aria-haspopup="dialog" hidden></button>
@@ -37,7 +39,7 @@
 <section id="welcome" class="wrap stack" hidden></section>
 <section id="home" class="wrap stack" hidden></section>
 <section id="lezione" class="wrap les" hidden>
-  <div class="lbar" id="lbar"><h1 id="ltitle"></h1><button type="button" id="lro" data-do="lro">Romaji</button><button type="button" id="lend" class="pri" data-do="lend" aria-label="Termina la lezione">Termina</button></div>
+  <div class="lbar" id="lbar"><div id="lplace" aria-hidden="true"></div><h1 id="ltitle"></h1><button type="button" id="lro" data-do="lro">Romaji</button><button type="button" id="lend" data-do="lend" aria-label="Termina la lezione">Termina</button></div>
   <div id="ltalk"></div>
   <form id="lform" autocomplete="off"><textarea id="lans" rows="1" maxlength="600" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Il tuo messaggio"></textarea><button id="lsend" class="pri" aria-label="Invia">↑</button></form>
 </section>
@@ -51,7 +53,8 @@
     <input id="ans" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="La tua risposta"><button id="ok" class="pri">Controlla</button>
     <div class="two"><button type="button" id="tabb" data-do="tab" hidden>Tabella</button><button id="alt" type="button"></button></div></form>
   <div class="act" id="act"></div>
-  <button type="button" class="mini" id="undo" data-do="undo" style="justify-self:center" hidden>Annulla l’ultima risposta</button>
+  <button type="button" class="mini" id="undo" data-do="undo" hidden>Annulla l’ultima risposta</button>
+  <div class="land" id="land" aria-hidden="true"></div>
 </section>
 <section id="percorsi" class="wrap stack" hidden></section>
 <section id="unita" class="wrap stack" hidden></section>

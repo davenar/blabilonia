@@ -224,8 +224,8 @@ test.describe('Esercizi', () => {
     await expect(page.locator('#home')).toBeVisible();
     await go(page, 'esercizi');
     await expect(page.locator('#quiz')).toBeVisible();
-    // The whole screen is for the exercise.
-    await expect(page.locator('#head')).toBeHidden();
+    // The exercise takes the place of the menu, not of the header.
+    await expect(page.locator('#head')).toBeVisible();
     await expect(page.locator('#tabs')).toBeHidden();
     await page.locator('[data-do=exit]').first().click();
     await expect(page.locator('#esercizi')).toBeVisible();
@@ -250,7 +250,8 @@ test.describe('the other sections', () => {
     await page.locator('[data-sk=word]').click();
     const soba = page.locator('#studia [data-p=w-soba]');
     await expect(soba.locator('small')).toHaveText('soba');
-    await expect(soba.locator('.bdg')).toHaveText('nuova');
+    // A label only for what is not simply new.
+    await expect(soba.locator('.bdg')).toHaveCount(0);
   });
   test('the collection: search in romaji, filters, arrows', async ({ page, open }) => {
     await open({ today: TODAY, hash: 'raccolta', seed: cards(['k-hito']) });

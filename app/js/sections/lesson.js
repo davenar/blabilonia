@@ -215,6 +215,8 @@ function stream() {
   if (stay) down();
 }
 let shown = '';
+const SEND = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.3 23C12.7 16 13.4 9 13 3.5M4.5 12C8 9.5 11 6.5 13 3C15.5 7 18 9.5 21.8 11.5"/></svg>';
+const STOP = '<svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="14" height="14" rx="2.5"/></svg>';
 /** Draw the screen from the data. The box for the message stays, with what is written in it. @param {boolean|string} [sent] */
 export function lesson(sent) {
   const l = openLesson(), s = !l && ended && D.sessions?.[ended], stay = sent === true || shown !== (picking ? '' : l?.id || '') || low(), old = $('main').scrollTop;
@@ -227,8 +229,9 @@ export function lesson(sent) {
   $('lform').hidden = absent || !!picking || (!!l && l.messaggi.length >= MOST);
   $('lro').setAttribute('aria-pressed', String(mem.get('ro') !== '0'));
   if (l) $('ltitle').innerHTML = L.jaIn(l.titolo);
+  if (talks && $('lplace').dataset.who !== teacherOf(l.insegnante).id) { $('lplace').dataset.who = teacherOf(l.insegnante).id; $('lplace').innerHTML = L.place(teacherOf(l.insegnante).id); }
   $('lans').placeholder = l ? 'Scrivi in giapponese o in italiano' : 'Oppure scrivi tu';
-  $('lsend').textContent = now ? '■' : '↑';
+  $('lsend').innerHTML = now ? STOP : SEND;
   $('lsend').setAttribute('aria-label', now ? 'Ferma' : 'Invia');
   fill($('ltalk'), [...(absent && !l ? [`<p class="msg">${DENIED}</p>`] : []), ...(picking ? pickPage(s) : l ? talkPage(l) : startPage())]);
   grow();

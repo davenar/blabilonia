@@ -330,6 +330,13 @@ export function portrait(id, { small = false, mood = 'calm', label = '' } = {}) 
   const svg = (cls, s) => `<svg class="${cls}" viewBox="${small ? '33 12 134 201' : '-20 -17 240 289'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
   return `<span class="av ${id}" data-mood="${mood}" ${label ? `role="img" aria-label="${label}"` : ''} style="background:${a.bg}">${svg('far', `<defs>${a.defs}</defs>${far}`)}${svg('near', `${near}<g class="v-all"><g ${turn}><g class="v-head"><g class="v-bob">${a.hairBack}</g></g></g><g class="v-body"><g transform="translate(0 -20)">${longer(a.body)}</g></g><g ${turn}><g class="v-head"><g class="v-bob">${a.face}<g class="v-eyes">${a.eyes}</g><g class="v-mo">${a.mouth}</g>${talk(a.ty)}${a.hair}<g class="v-br">${a.brows}</g><g class="v-fx">${a.over || ''}</g></g></g></g>${a.arm || ''}</g>${a.front}<g class="v-fx">${a.fx}</g>`)}</span>`;
 }
+/** The height at which a strip of each place says the most. */
+const STRIP = { shiori: 10, sasaki: 24, maki: 12, kei: 78 };
+/** Only the far background of the portrait, as wide as a header. @param {string} id */
+export function place(id) {
+  const u = id[0] + (++serial), a = DRAW[id](u);
+  return `<svg viewBox="-20 ${STRIP[id]} 240 40" preserveAspectRatio="xMidYMid slice"><defs>${a.defs}</defs>${a.back.split('<!--near-->')[0]}</svg>`;
+}
 /** How long each mood takes to go round once, in milliseconds. */
 const TURN = {
   shiori: { happy: 3600, fix: 3200, hello: 4000, extra: 7400, more: 7400 },

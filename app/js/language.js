@@ -44,6 +44,7 @@
  * @property {import('./engine/teacher.js').Teacher[]} teachers
  * @property {(t: import('./engine/teacher.js').Teacher) => {text: string, native: boolean}} teacherName the name in the language once its signs have been studied
  * @property {(id: string, how: {small?: boolean, mood?: string, label?: string}) => string} portrait the drawing of a teacher
+ * @property {(id: string) => string} place where the teacher is, as a strip behind the title of the lesson
  * @property {(id: string, mood: string) => number} moodTime how long a gesture takes, in milliseconds
  * @property {() => string} teacherLevel where the student is, for the teacher
  * @property {(t: import('./engine/teacher.js').Teacher) => string} teacherRules how the teacher writes this language, and what is not a mistake

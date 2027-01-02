@@ -62,8 +62,8 @@ export function show() {
   $('status').hidden = ok && !dead;
   if (dead) $('statustxt').textContent = dead;
   for (const x of [...VIEWS, 'quiz']) $(x).hidden = !ok || fresh || !!dead || x !== (qz ? 'quiz' : v);
-  // The lesson needs the whole page; the exercises also the place of the menu.
-  $('head').hidden = ok && !dead && !fresh && (v === 'lezione' || qz);
+  // The lesson has a header of its own; the exercises take the place of the menu.
+  $('head').hidden = ok && !dead && !fresh && v === 'lezione';
   header(ok && !dead && !fresh, v, sub);
   $('welcome').hidden = !fresh || !!dead;
   $('tabs').hidden = fresh || qz && !dead;

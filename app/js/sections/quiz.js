@@ -96,9 +96,10 @@ function lant() {
       on = v === true,
       fx = v === 'fix',
       ko = v === false,
-      f = on ? '#eda52b' : fx ? '#d9855a' : ko ? 'var(--shuF)' : 'var(--sheet)',
-      s = on || fx ? '#8a5200' : ko ? 'var(--shuF)' : 'var(--soft)';
-    o += `<g class="${i === S.i ? 'cur' : ''}">${on ? `<circle cx="${x}" cy="${y + r * 1.4}" r="${r * 1.9}" fill="#f3b53c" opacity=".22"/>` : ''}<path d="M${x} ${y}v${r * 0.4}" stroke="var(--soft)"/><ellipse cx="${x}" cy="${y + r * 1.5}" rx="${r}" ry="${r * 1.12}" fill="${f}" stroke="${s}" stroke-width="${i === S.i ? 2.4 : 1.4}"/><path d="M${x - r * 0.93} ${y + r * 1.2}h${r * 1.86}M${x - r * 0.93} ${y + r * 1.8}h${r * 1.86}" stroke="${s}" stroke-width=".8" opacity=".6"/><path d="M${x - r * 0.4} ${y + r * 0.4}h${r * 0.8}M${x - r * 0.4} ${y + r * 2.62}h${r * 0.8}" stroke="var(--ink)" stroke-width="2.4"/></g>`;
+      // Lit when right, softly when right at the second try, out when wrong. Never red: it would look like a mistake.
+      f = on ? '#ffc24a' : fx ? '#f2dca4' : ko ? 'light-dark(#8d8069,#4a4234)' : 'var(--sheet)',
+      s = on || fx ? '#b8660a' : ko ? 'light-dark(#5f5443,#8d8069)' : 'var(--soft)';
+    o += `<g class="${i === S.i ? 'cur' : ''}${on ? ' lit' : ''}"><path d="M${x} ${y}v${r * 0.4}" stroke="var(--soft)"/><ellipse cx="${x}" cy="${y + r * 1.5}" rx="${r}" ry="${r * 1.12}" fill="${f}" stroke="${s}" stroke-width="${i === S.i ? 2.4 : 1.4}"/><path d="M${x - r * 0.93} ${y + r * 1.2}h${r * 1.86}M${x - r * 0.93} ${y + r * 1.8}h${r * 1.86}" stroke="${s}" stroke-width=".8" opacity=".6"/><path d="M${x - r * 0.4} ${y + r * 0.4}h${r * 0.8}M${x - r * 0.4} ${y + r * 2.62}h${r * 0.8}" stroke="var(--ink)" stroke-width="2.4"/></g>`;
   });
   $('lant').innerHTML = o;
   const k = l.map(([, i]) => S.res[i]).filter(x => x !== undefined);
@@ -138,6 +139,7 @@ export function quiz() {
   $('lant').hidden = !!S.les;
   $('lh').hidden = !S.les;
   $('fase').hidden = true;
+  if (!$('land').firstChild) $('land').innerHTML = L.scene();
   if (S.les) {
     const id = S.les[S.p],
       c = { ...D.cards[id], id };

@@ -61,7 +61,9 @@ const HIDE = {
   percorsi: ['.vol:not(:has(.y, .h))'],
 };
 /** The same, in every screen: the titles are in the header; what stays inside the app is a button, not a link; search and filters are closed. */
-const EVERYWHERE = ['#studia > div:has(> h1)', '#esercizi > h1', '#percorsi > h1', '#raccolta > div:has(> h1)', '#diario > div:has(> h1)', '#diario > p', '#cultura > div:has(> h1)', '#ricette a.link[href="#home"]', '#ricette a.link[href="#ricette"]', '#ricette > div > h1:not([lang])', '#ricette > div:empty', '.hl a', '.lks a[href="#ricette"]', '.two', '#undo', '#rbar'];
+const EVERYWHERE = ['#studia > div:has(> h1)', '#esercizi > h1', '#percorsi > h1', '#raccolta > div:has(> h1)', '#diario > div:has(> h1)', '#diario > p', '#cultura > div:has(> h1)', '#ricette a.link[href="#home"]', '#ricette a.link[href="#ricette"]', '#ricette > div > h1:not([lang])', '#ricette > div:empty', '.hl a', '.lks a[href="#ricette"]', '.two', '#undo', '#rbar', '#lant', '#land'];
+/** The look chosen after the notebook is in a file of its own: without it, and without the room made for it in the exercises, the rest must still be the same. */
+const BARE = '#quiz{min-height:0!important;padding-bottom:90px!important}.qh{margin:0!important}';
 const RENAMED = { 'Lezioni in chat': 'Lezioni', 'Da iniziare': 'In preparazione' };
 
 const still = () => { let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; };
@@ -72,6 +74,7 @@ async function shot(browser, info, url, seed, day, steps, hide) {
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await p.route('**/quaderno/', r => r.fulfill({ contentType: 'text/html', body: readFileSync(page0, 'utf8') }));
   await p.clock.setFixedTime(new Date(day + 'T10:30:00'));
+  await p.route('**/paper.css', r => r.fulfill({ contentType: 'text/css', body: BARE }));
   await p.addInitScript(fakeClaude, { seed });
   await p.addInitScript(still);
   // The notebook follows the device, has no grain and no brush titles.

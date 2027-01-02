@@ -9,7 +9,7 @@ export let SK = 'kanji',
   anyway = false;
 /** The first meaning; of a single sign that is only a sound, the sound. */
 const meaning = c => (c.kind === 'hiragana' ? c.ro : String(c.it || '').split(/[,;(]/)[0].trim());
-const badge = c => (arr(c.needs).length ? '<i class="bdg open">sbloccata</i>' : c.state === 'incerto' ? '<i class="bdg again">da rivedere</i>' : '<i class="bdg">nuova</i>');
+const badge = c => (arr(c.needs).length ? '<i class="bdg open">sbloccata</i>' : c.state === 'incerto' ? '<i class="bdg again">da rivedere</i>' : '');
 export function study() {
   const el = $('studia'),
     ks = L.studyKinds();
