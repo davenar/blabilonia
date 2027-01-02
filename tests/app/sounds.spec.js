@@ -98,6 +98,8 @@ test('effects and jingles are turned off apart, on this device', async ({ page, 
 });
 test('music: none at first, never in Lezione, silent under the voice', async ({ page, open }) => {
   const url = await open({ today, hash: 'impostazioni-suoni', voice: 'own', seed: started() });
+  // The speaker of a phone needs more.
+  const middle = await page.evaluate(() => matchMedia('(hover:none) and (pointer:coarse)').matches) ? 0.45 : 0.3;
   const song = name => page.getByRole('button', { name, exact: true });
   await expect(song('Nessuna')).toHaveAttribute('aria-pressed', 'true');
   await listen(page);
@@ -105,7 +107,15 @@ test('music: none at first, never in Lezione, silent under the voice', async ({ 
   await expect(song('Caffè')).toHaveAttribute('aria-pressed', 'true');
   await song('Konbini').click();
   expect(await heard(page)).toEqual(['caffe', 'konbini']);
-  expect(await loud(page)).toBe(0.3);
+  expect(await loud(page)).toBeCloseTo(middle);
+  // Every speaker is different: the volume is heard at once, and kept.
+  await page.getByRole('slider', { name: 'Volume' }).fill('80');
+  expect(await loud(page)).toBeGreaterThan(middle * 1.5);
+  await go(page, 'home');
+  await go(page, 'impostazioni-suoni');
+  await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('80');
+  await page.getByRole('slider', { name: 'Volume' }).fill('50');
+  expect(await loud(page)).toBeCloseTo(middle);
   await go(page, 'lezione');
   await shown(page, 'lezione');
   await page.clock.runFor(5000);
@@ -120,7 +130,7 @@ test('music: none at first, never in Lezione, silent under the voice', async ({ 
   await page.locator('#det .ear').first().click();
   await expect.poll(() => loud(page)).toBe(0);
   await page.evaluate(() => /** @type {any} */ (window).fake.voice.finish());
-  await expect.poll(() => loud(page)).toBe(0.3);
+  await expect.poll(() => loud(page)).toBeCloseTo(middle);
   // Opened again, it starts at the first touch.
   await page.goto(url + 'versione.json');
   await page.goto(url + '#raccolta');

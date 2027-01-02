@@ -11,7 +11,7 @@ import { known } from '../content.js';
 import { readBackup } from '../engine/imports.js';
 import { itDate } from '../engine/dates.js';
 import { mode, print, setFont, setMode } from '../look.js';
-import { effects, jingles, setSong, song, toggleEffects, toggleJingles } from '../sounds.js';
+import { effects, jingles, setSong, setVolume, song, toggleEffects, toggleJingles, volume } from '../sounds.js';
 import { aloud, slowly, toggleAloud, toggleVoice } from '../voice.js';
 import { $, esc, mem, toast } from '../util.js';
 import { wake } from './portrait.js';
@@ -90,7 +90,7 @@ const PAGES = {
   voce: ['声', '--muF', () => 'Voce', () => `${slowly() ? 'Lenta' : 'Normale'}, reazioni ${aloud() ? 'lette' : 'mute'}`,
     () => `<div class="sheet pan">${sw('slow', 'Voce lenta', slowly(), '1×', '¾×')}${sw('aloud', 'Reazioni ad alta voce', aloud(), 'No', 'Sì')}<p class="soft small">Le reazioni sono i versi che l’insegnante fa quando risponde.</p></div>`],
   suoni: ['音', '--kinF', () => 'Suoni', () => { const l = [effects() && 'effetti', jingles() && 'musichette', song() && `musica ${song().name}`].filter(Boolean).join(', '); return l ? l[0].toUpperCase() + l.slice(1) : 'Spenti'; },
-    () => `<div class="sheet pan">${sw('effects', 'Effetti', effects(), 'No', 'Sì')}${sw('jingles', 'Musichette', jingles(), 'No', 'Sì')}<p class="soft small">Le musichette suonano alla fine di un esercizio o di una lezione e quando una scheda diventa d’oro.</p></div><div class="sheet pan"><h2>Musica di sottofondo</h2><div class="chips" role="group" aria-label="Musica di sottofondo">${[{ id: '', name: 'Nessuna' }, ...L.music].map(s => `<button type="button" data-song="${s.id}" aria-pressed="${s.id === (song()?.id || '')}">${s.name}</button>`).join('')}</div><p class="soft small">In Lezione non c’è, e tace quando parte la voce.</p></div>`],
+    () => `<div class="sheet pan">${sw('effects', 'Effetti', effects(), 'No', 'Sì')}${sw('jingles', 'Musichette', jingles(), 'No', 'Sì')}<p class="soft small">Le musichette suonano alla fine di un esercizio o di una lezione e quando una scheda diventa d’oro.</p></div><div class="sheet pan"><h2>Musica di sottofondo</h2><div class="chips" role="group" aria-label="Musica di sottofondo">${[{ id: '', name: 'Nessuna' }, ...L.music].map(s => `<button type="button" data-song="${s.id}" aria-pressed="${s.id === (song()?.id || '')}">${s.name}</button>`).join('')}</div>${song() ? `<label class="field"><span>Volume</span><input id="svol" type="range" min="0" max="100" step="5" value="${volume()}"></label>` : ''}<p class="soft small">In Lezione non c’è, e tace quando parte la voce.</p></div>`],
   dati: ['箱', '--soft', () => 'I miei dati', () => `Ultima copia: ${mem.get('copia') ? itDate(mem.get('copia')) : 'mai'}`,
     () => `<div class="sheet pan" id="dataio">${importBox()}</div><button type="button" class="mini" data-go="dati">Guarda i dati salvati</button>`],
   versione: ['新', '--soft', () => 'Versione', () => esc(version.app),
@@ -113,6 +113,7 @@ export function settings(k) {
     if (n) setSettings({ nome: n });
     else e.target.value = app.s.nome;
   });
+  $('svol')?.addEventListener('input', e => setVolume(+e.target.value));
   $('imfile')?.addEventListener('change', async e => {
     const f = e.target.files[0];
     if (!f) return;

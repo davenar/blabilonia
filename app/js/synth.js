@@ -31,6 +31,15 @@ export function room(c, out, wet) {
   return dry;
 }
 
+/** For the speaker of a phone, which has no lows: music lives there and would sink, while the effects stay. Cuts what would be lost and lifts the middle. @param {BaseAudioContext} c @param {AudioNode} out */
+export function forPhone(c, out) {
+  const cut = c.createBiquadFilter(), lift = c.createBiquadFilter();
+  cut.type = 'highpass'; cut.frequency.value = 180;
+  lift.type = 'peaking'; lift.frequency.value = 1100; lift.Q.value = 0.6; lift.gain.value = 6;
+  cut.connect(lift); lift.connect(out);
+  return cut;
+}
+
 /* ---- the pieces they are made of: context, out, time in seconds ---- */
 /** Loudness: up to g in a seconds, then down in d. */
 export function env(c, out, t, g, a, d, pan = 0) {

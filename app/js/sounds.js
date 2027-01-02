@@ -3,7 +3,7 @@
  * Browsers let a page sound only after a touch: until then nothing is made.
  */
 import { L } from './language.js';
-import { room } from './synth.js';
+import { forPhone, room } from './synth.js';
 import { $, mem } from './util.js';
 import { onReading, reading } from './voice.js';
 
@@ -13,7 +13,8 @@ import { onReading, reading } from './voice.js';
 
 const JINGLES = ['done', 'gold'];
 /** How loud, chosen by ear: the music stays well under the effects. */
-const LOUD = 0.9, SOFT = 0.3;
+const LOUD = 0.9, SOFT = 0.3, SOFT_PHONE = 0.45;
+const phone = matchMedia('(hover:none) and (pointer:coarse)');
 
 export const effects = () => mem.get('effetti') !== 'no';
 export const jingles = () => mem.get('musichette') !== 'no';
@@ -21,6 +22,10 @@ export const jingles = () => mem.get('musichette') !== 'no';
 export const song = () => L?.music.find(s => s.id === mem.get('musica'));
 export const toggleEffects = () => { mem.set('effetti', effects() ? 'no' : 'si'); play('right'); };
 export const toggleJingles = () => { mem.set('musichette', jingles() ? 'no' : 'si'); play('done'); };
+/** The volume of the music, 0 to 100: speakers and headphones are all different. In the middle it is as it was chosen. */
+export const volume = () => { const v = parseInt(mem.get('volume') ?? '', 10); return v >= 0 && v <= 100 ? v : 50; };
+export const setVolume = v => { mem.set('volume', String(v)); level(); };
+const soft = () => (phone.matches ? SOFT_PHONE : SOFT) * (volume() / 50) ** 1.2;
 export const setSong = id => { mem.set('musica', id); tune(); };
 
 /** @type {AudioContext} */
@@ -72,7 +77,7 @@ export function play(name, wait = 0) {
 }
 
 /** The music goes silent under the voice, and low under a jingle. */
-function level() { on?.gain.gain.setTargetAtTime(reading() ? 0 : aside > c.currentTime + 0.1 ? SOFT * 0.15 : SOFT, c.currentTime, 0.2); }
+function level() { on?.gain.gain.setTargetAtTime(reading() ? 0 : aside > c.currentTime + 0.1 ? soft() * 0.15 : soft(), c.currentTime, 0.2); }
 function silence() {
   if (!on) return;
   const g = on.gain;
@@ -89,7 +94,7 @@ export function tune() {
   if (!s || !ready()) return;
   const gain = c.createGain(), out = room(c, gain, s.room), beat = 60 / s.bpm;
   gain.gain.value = 0;
-  gain.connect(all);
+  gain.connect(phone.matches ? forPhone(c, all) : all);
   let n = 0, t = c.currentTime + 0.15;
   // One bar at a time, a little ahead.
   const fill = () => { for (; t < c.currentTime + 3; n++, t += 4 * beat) s.bar(c, out, t, beat, n % s.bars, n / s.bars | 0); };
