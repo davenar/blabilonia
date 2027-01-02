@@ -13,6 +13,7 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 - All’inizio, e poi in Impostazioni → Profilo, puoi dire se sei un uomo o una donna: in giapponese alcune parole e frasi cambiano.
 - Nelle Impostazioni scegli come ragiona l’insegnante: veloce, normale o preciso.
 - Il tema può essere chiaro, scuro o automatico. All’inizio è chiaro, e la carta ha la sua grana.
+- I titoli sono scritti a pennello. I kanji da studiare restano a penna, con i tratti ben visibili.
 - L’app ha un’icona. In alto ci sono la sezione, la bandiera per cambiare lingua e le Impostazioni, ora divise per argomento.
 - In Studia ogni scheda dice che cosa vuol dire, prima di sceglierla.
 - Gli esercizi occupano tutto lo schermo.

@@ -4,7 +4,7 @@
 body{margin:0;background:var(--grain,none),linear-gradient(var(--hair) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--hair) 1px,transparent 1px) 0 0/24px 24px var(--bg);color:var(--ink);font:400 17px/1.5 var(--txt);font-variant-numeric:lining-nums;display:flex;flex-direction:column;overflow:hidden}
 button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:6px 14px;transition:transform .12s,background .2s;touch-action:manipulation}button:active{transform:scale(.96)}
 :focus-visible{outline:3px solid var(--kin);outline-offset:2px}
-h1,h2,h3{font-family:var(--pen);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}h1{font-size:32px}h2{font-size:23px}h3{font-size:19px}p{margin:0;max-width:64ch}
+h1,h2,h3{letter-spacing:var(--air,normal);font-family:var(--pen);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}h1{font-size:32px}h2{font-size:23px}h3{font-size:19px}p{margin:0;max-width:64ch}
 [lang=ja]{font-family:var(--ja)}.fit{white-space:nowrap;overflow:hidden}
 .wrap{width:100%;max-width:780px;margin:0 auto;padding:0 16px}.soft{color:var(--soft)}.small{font-size:15px}.ro{color:var(--ai);font-weight:500}
 .p{color:var(--shu)}.k-kanji{--k:var(--shu);--kf:var(--shuF)}.k-word{--k:var(--ai);--kf:var(--aiF)}.k-katakana{--k:var(--ma);--kf:var(--maF)}

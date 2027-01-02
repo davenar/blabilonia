@@ -4,7 +4,9 @@
 --ai:light-dark(#264a70,#8db4dc);--shu:light-dark(#ad321a,#f58a6b);--ma:light-dark(#54631f,#b3c367);--kin:light-dark(#855a00,#f0c052);
 --aiF:light-dark(#2b4f76,#1d3a5a);--shuF:light-dark(#b5361d,#a13319);--maF:light-dark(#66752c,#4c5a21);--kinF:light-dark(#c58a1a,#94650f);--muF:light-dark(#70486f,#573757);--on:#f7ecd4;
 --s0:light-dark(#f5e9cf,#000);--s1:light-dark(#df8f7b,#a8523d);--s2:light-dark(#8a9a3f,#7c8c39);--s3:light-dark(#dba11f,#f0c052);
---pen:"Klee One","Klee","YuKyokasho","UD Digi Kyokasho N-R","Noto Sans CJK JP",sans-serif;--print:"Noto Sans JP","Hiragino Sans","Noto Sans CJK JP",sans-serif;--ja:var(--pen);--txt:"Alegreya Sans","Gill Sans",Optima,Candara,sans-serif}
+--hand:"Klee One","Klee","YuKyokasho","UD Digi Kyokasho N-R","Noto Sans CJK JP",sans-serif;--pen:"Yuji Syuku",var(--hand);--print:"Noto Sans JP","Hiragino Sans","Noto Sans CJK JP",sans-serif;--ja:var(--hand);--txt:"Alegreya Sans","Gill Sans",Optima,Candara,sans-serif}
 :root{--g1:light-dark(#a97c4a,#b98d5b);--g2:light-dark(#8fa536,#a9bd5a);--g3:light-dark(#e3949e,#e8a3ab);--g4:light-dark(#c93f58,#e2637a);--g5:light-dark(#dba11f,#f0c052)}
+/* Titles, greeting and stamps with a brush, which has one weight and wide letters; what is studied stays in --hand, where every stroke shows. */
+:root{--air:-.03em;font-synthesis-weight:none}
 /* The grain of real paper, by day only. */
 :root[data-mode=light]{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .24 0 0 0 0 .1 0 0 0 1.5 -.68'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .88 0 0 0 1.5 -.7'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)' opacity='.16'/%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.42'/%3E%3C/svg%3E")}

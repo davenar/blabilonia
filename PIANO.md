@@ -135,7 +135,8 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Esercizi a schermo pieno, senza intestazione né menu. Sottolineato solo ciò che apre un sito; il resto è un pulsante (`.mini`). Percorsi da scrivere: copertina spenta con lucchetto. Raccolta: ricerca e filtri dietro due pulsanti, chiudendoli si azzerano. Dati salvati: nomi comuni, quelli del database solo nel file.
 - Rifiutato dall'autore: accorciare la Home e cambiare i nomi Studia ed Esercizi. Restano come sono.
 - Da fare con il russo: menu a sinistra e due colonne sul computer.
-- [ ] Font dei titoli: lo sceglie l'autore nella pagina privata "Blabilonia, proposte" (sorgenti in `work/bozze/aspetto/titoli.mjs`), tra Special Elite e cinque giapponesi a pennello o pennino. Pensa a Special Elite per il russo, ma non ha il cirillico: PT Mono sì.
+- Font dei titoli del giapponese: Yuji Syuku (`--pen`), scelto dall'autore tra sei. Ciò che si studia resta in Klee One (`--hand`), i testi in Alegreya Sans.
+- Font del russo, per quando si decide il suo aspetto: l'autore terrebbe Special Elite per le intestazioni in italiano; non ha il cirillico, quindi per quello serve un altro font, da scegliere allora (PT Mono è una possibilità).
 - [ ] Aspetto del russo, da decidere: l'autore pensa a un vecchio computer o all'URSS degli anni 80; la specifica dice finestrino del treno.
 - Menu in basso che si nasconde scorrendo: proposto, non chiesto dall'autore. Non c'è.
 - Dopo la lezione la conversazione si rilegge dal Diario e si può cancellare. Una lezione pesa circa 15 KB su 100 MB di database, e si carica solo quando si apre.
