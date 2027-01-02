@@ -87,12 +87,13 @@ export function play(name, wait = 0) {
   if (jingle) { aside = free; level(); }
 }
 
-/** The music goes silent under the voice, and low under a jingle. */
-function level() {
+/** The music goes silent under the voice, and low under a jingle. @param {boolean} [rise] from nothing, slowly */
+function level(rise) {
   if (!on) return;
   const g = on.gain.gain, t = c.currentTime, under = !reading() && aside > t;
   g.cancelScheduledValues(t);
-  g.setTargetAtTime(reading() ? 0 : under ? soft() * 0.15 : soft(), t, 0.2);
+  if (rise) g.setValueAtTime(0, t);
+  g.setTargetAtTime(reading() ? 0 : under ? soft() * 0.15 : soft(), t, rise ? 0.9 : 0.2);
   // On the clock of the audio, which may start later than that of the page.
   if (under) g.setTargetAtTime(soft(), aside, 0.5);
 }
@@ -120,13 +121,13 @@ export function tune() {
   const fill = () => { for (; t < c.currentTime + 3; n++, t += 4 * beat) s.bar(c, out, t, beat, n % s.bars, n / s.bars | 0); };
   on = { song: s, gain, timer: setInterval(fill, 700) };
   fill();
-  level();
+  level(true);
 }
 
 export function startSounds() {
   const touched = () => { awake = true; tune(); };
   for (const e of ['click', 'keydown']) addEventListener(e, touched, { once: true, capture: true });
-  onReading(level);
+  onReading(() => level());
   // The app behind another one is silent.
-  document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); else if (on) run(); else tune(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) rest(); else if (on) { run(); level(true); } else tune(); });
 }

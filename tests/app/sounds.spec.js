@@ -7,11 +7,11 @@ const go = (page, hash) => page.evaluate(h => { location.hash = h; }, hash);
 /** Write down what is played, and how loud the music is asked to be. */
 const listen = page => page.evaluate(async () => {
   const w = /** @type {any} */ (window), { L } = await import(new URL('js/language.js', location.href).href);
-  w.heard = []; w.loud = [];
+  w.heard = []; w.loud = []; w.slow = [];
   for (const k of Object.keys(L.sounds)) { const f = L.sounds[k]; L.sounds[k] = (...a) => { w.heard.push(k); f(...a); }; }
   for (const s of L.music) { const f = s.bar; s.bar = (...a) => { if (w.heard.at(-1) !== s.id) w.heard.push(s.id); f(...a); }; }
   const set = AudioParam.prototype.setTargetAtTime;
-  AudioParam.prototype.setTargetAtTime = function (v, ...a) { w.loud.push(v); return set.call(this, v, ...a); };
+  AudioParam.prototype.setTargetAtTime = function (v, t, k) { w.loud.push(v); w.slow.push(k); return set.call(this, v, t, k); };
 });
 const heard = page => page.evaluate(() => { const w = /** @type {any} */ (window), l = w.heard; w.heard = []; return l; });
 const loud = page => page.evaluate(() => /** @type {any} */ (window).loud.at(-1));
@@ -135,6 +135,8 @@ test('music: Caffè at first, gone while one talks with a teacher, silent under 
   await song('Konbini').click();
   expect(await heard(page)).toEqual(['konbini']);
   expect(await loud(page)).toBeCloseTo(middle);
+  // It comes in slowly.
+  expect(await page.evaluate(() => /** @type {any} */ (window).slow.at(-1))).toBeGreaterThan(0.5);
   // Every speaker is different: the volume is heard at once, and kept.
   await volume.fill('80');
   expect(await loud(page)).toBeGreaterThan(middle * 1.5);
