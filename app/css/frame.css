@@ -17,5 +17,7 @@ nav{background:var(--sheet);border-top:1.5px solid var(--line);padding-bottom:en
 nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px}
 nav a{display:grid;justify-items:center;text-decoration:none;color:var(--soft);padding:5px 2px 7px;font-size:15px;line-height:1.2;position:relative}
 nav a i{font:600 24px/38px var(--pen);transition:color .2s,transform .25s}nav a[aria-current=page]{color:var(--ink);font-weight:700}nav a[aria-current=page] i{color:var(--shu);transform:scale(1.06)}
-nav svg{position:absolute;top:1px;left:calc(50% - 25px);width:50px;height:46px;fill:none;stroke:var(--shu);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
-nav a[aria-current=page] svg{opacity:.85;stroke-dashoffset:.06;transition:stroke-dashoffset .5s ease-out}
+nav .ring{position:absolute;top:1px;left:calc(50% - 25px);width:50px;height:46px;fill:none;stroke:var(--shu);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+/* The speech bubble of Lezione is always there; when it is the section, the brush goes over it. */
+nav .chat{position:absolute;top:2px;left:calc(50% - 25px);width:50px;height:46px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}nav .ring.chat{stroke:var(--shu);stroke-width:3.5}nav .chat~i{font-size:20px;line-height:36px;padding-bottom:2px}
+nav a[aria-current=page] .ring{opacity:.85;stroke-dashoffset:.06;transition:stroke-dashoffset .5s ease-out}

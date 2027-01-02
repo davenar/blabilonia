@@ -72,14 +72,14 @@ export const teacher = {
   ready: async () => !!await caps.sample,
   /**
    * @param {{role: 'user'|'assistant', content: string}[]} turns
-   * @param {{fast: boolean, signal: AbortSignal, onText: (text: string) => void}} how
+   * @param {{effort?: 'low'|'high', signal: AbortSignal, onText: (text: string) => void}} how
    * @returns {Promise<{text?: string, code?: string}>}
    */
-  async ask(turns, { fast, signal, onText }) {
+  async ask(turns, { effort, signal, onText }) {
     const sample = await caps.sample;
     if (!sample) return { code: 'not_granted' };
     try {
-      const { text } = await sample(turns, { modelTier: 'default', cache: false, signal, onText: e => onText(e.text), ...(fast ? { effort: 'low' } : {}) });
+      const { text } = await sample(turns, { modelTier: 'default', cache: false, signal, onText: e => onText(e.text), ...(effort ? { effort } : {}) });
       return { text };
     } catch (e) { return { code: e?.code || 'upstream_error' }; }
   },

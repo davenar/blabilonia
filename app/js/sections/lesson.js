@@ -32,7 +32,11 @@ let absent = false;
 let picking = '';
 /** The teacher there was when the choice was opened: if it changes elsewhere, the choice is made. */
 let before;
-const choosing = () => { before = chosen()?.id; picking = before || L.teachers[0].id; };
+const choosing = () => { before = chosen()?.id; picking = openLesson() ? teacherOf(openLesson().insegnante).id : before || L.teachers[0].id; };
+/** From the menu: always the teachers first, also with a lesson in progress. */
+export const enterLesson = () => { entering = true; ended = ''; show(); };
+/** The data may not be here yet: the choice opens with the first drawing. */
+let entering = false;
 
 /* ---- what to talk about ---- */
 /** @returns {{title: string, sub: string, topic: import('../engine/teacher.js').Topic}[]} */
@@ -97,7 +101,7 @@ async function ask() {
   const speak = (raw, whole) => { const r = !spoken && reaction(raw, whole); if (r) { spoken = true; if (!$('lezione').hidden) react(L.voicedText(r), L.id, t.voice); } };
   wrong = '';
   lesson(true);
-  const r = await claude.ask(turns(l, t), { fast: app.s.ragionamento === 'veloce', signal: me.stop.signal, onText: text => {
+  const r = await claude.ask(turns(l, t), { effort: /** @type {const} */ ({ veloce: 'low', preciso: 'high' })[app.s.ragionamento], signal: me.stop.signal, onText: text => {
     if (now !== me) return;
     me.text = text;
     speak(text, false);
@@ -136,10 +140,11 @@ function send() {
   save({ ...l, messaggi: [...l.messaggi, { da: 'tu', testo: text }] });
   ask();
 }
-/** Save the lesson in the diary and close it. It needs nothing from Claude. */
+/** Save the lesson in the diary and close it. It needs nothing from Claude. @returns {boolean} whether there was something to save */
 function finish() {
   const l = openLesson();
-  if (!l) return;
+  ended = '';
+  if (!l) return false;
   now?.stop.abort();
   now = null;
   wrong = '';
@@ -151,9 +156,8 @@ function finish() {
   }
   put(OPEN);
   compose();
-  lesson();
-  $('main').scrollTop = 0;
   setTimeout(gold, 400);
+  return !!ended;
 }
 
 /* ---- the screen ---- */
@@ -162,18 +166,31 @@ function endPage(s) {
   const words = arr(s.usate).filter(id => D.cards[id]).map(id => ({ ...D.cards[id], id })).sort((a, b) => +L.isSign(a) - +L.isSign(b)), some = words.slice(0, 8);
   const part = (t, h) => h ? `<div><h3>${t}</h3>${h}</div>` : '';
   const t = teacherOf(s.insegnante);
-  return [`<div class="bye">${side(t, 'hello', true)}<h1>Lezione finita</h1></div>`, `<div class="sheet pan lsum">${part('Che cosa hai fatto', `<p>${L.jaIn(s.done)}</p>`)}
+  return [`<div class="sheet pan lsum"><div class="bye">${side(t, 'hello', true)}<div><h1>Lezione finita</h1><p>${L.jaIn(s.done)}</p></div></div><details><summary>Riepilogo</summary>
   ${part('Errori', arr(s.errori).map((e, i) => `<p>${L.jaIn(e.errore)}</p>${e.frase ? sentence({ text: e.frase, ro: e.romaji }, `e-${i}`, t.voice) : ''}`).join(''))}
   ${part('Prossima volta', s.next && `<p>${L.jaIn(s.next)}</p>`)}
-  ${part('Parole usate bene', some.map(c => { const n = Math.min(GOLD_DAYS, arr(c.uses).length); return `<div class="wd"><span lang="${L.id}">${esc(c.jp)}</span><span>${esc(c.it.split(',')[0])}<br><small>${n} ${n === 1 ? 'giorno' : 'giorni'} su ${GOLD_DAYS} ${pips(n)}</small></span></div>`; }).join('') + (words.length > some.length ? `<p class="soft small">E altre ${words.length - some.length}.</p>` : ''))}</div>`,
-  '<div class="two2"><button type="button" class="pri" data-do="lnew">Nuova lezione</button><button type="button" data-go="diario">Apri il diario</button></div>'];
+  ${part('Parole usate bene', some.map(c => { const n = Math.min(GOLD_DAYS, arr(c.uses).length); return `<div class="wd"><span lang="${L.id}">${esc(c.jp)}</span><span>${esc(c.it.split(',')[0])}<br><small>${n} ${n === 1 ? 'giorno' : 'giorni'} su ${GOLD_DAYS} ${pips(n)}</small></span></div>`; }).join('') + (words.length > some.length ? `<p class="soft small">E altre ${words.length - some.length}.</p>` : ''))}<button type="button" data-go="diario">Apri il diario</button></details></div>`,
+  '<h2>Con chi fai la prossima?</h2>'];
 }
 function startPage() {
   offered = proposals();
   return ['<div><h1>Lezione</h1></div>', `<div class="tea">${side(teacherOf(chosen()?.id), 'hello', true)}<div class="bub"><p>Di che cosa parliamo?</p></div></div>`, `<div class="ways">${offered.map((o, i) => `<button type="button" data-way="${i}"><b>${L.jaIn(o.title)}</b>${o.sub ? `<small>${L.jaIn(o.sub)}</small>` : ''}</button>`).join('')}</div>`, '<button type="button" class="link" data-do="lwho">Cambia insegnante</button>'];
 }
-/** Who teaches: before the first lesson, and whenever the user wants to change. */
-const pickPage = () => ['<div><h1>Con chi fai lezione?</h1></div>', teacherList(picking), `<div class="act2"><button type="button" class="pri" data-do="lchose">Continua</button><p class="soft small">${NOTICE}</p></div>`];
+/** What the card of a teacher offers: the lesson in progress, another with the same teacher, or a change. */
+function offer(t) {
+  const l = openLesson(), same = l && teacherOf(l.insegnante) === t;
+  return `<button type="button" class="pri" data-do="lchose">${same ? 'Riprendi la lezione' : `${t.id === chosen()?.id ? 'Continua' : 'Fai lezione'} con ${esc(t.name)}`}</button>${l && !same && mine(l) ? `<p class="soft small">La lezione con ${esc(teacherOf(l.insegnante).name)} si chiude e resta nel diario.</p>` : ''}`;
+}
+/** Where Lezione begins and ends: the teachers, under the lesson just finished if there is one. */
+const pickPage = s => [...(s ? endPage(s) : ['<div><h1>Con chi fai lezione?</h1></div>']), teacherList(picking, offer), chosen() ? '<div class="end"></div>' : `<p class="soft small end">${NOTICE}</p>`];
+/** With the picked teacher: the lesson in progress goes on, or a new one begins. */
+function chose() {
+  const l = openLesson(), id = picking;
+  if (!l || teacherOf(l.insegnante).id !== id) { finish(); ended = ''; choose(id); }
+  picking = '';
+  lesson();
+  if (openLesson()) down(); else $('main').scrollTop = 0;
+}
 /** The answer on its way, or the thinking before it. */
 const coming = l => fromTeacher(now.text, l.id + '-now', teacherOf(l.insegnante), !now.text ? 'think' : mood(now.text, !l.messaggi.some(m => m.da === 'ins')), true);
 function talkPage(l) {
@@ -181,14 +198,14 @@ function talkPage(l) {
   const close = last?.da === 'ins' && !now && (full || (notes(last.testo).close && mine(l) > (l.continua || 0)));
   return [...talk(l.messaggi, l.id, t, !now), now ? coming(l) : '',
     !now && (wrong || last?.da !== 'ins') ? `<div class="warn">${wrong ? `<p role="alert">${wrong}</p>` : ''}${last?.da !== 'ins' && !absent ? '<button type="button" data-do="lagain">' + (last ? 'Chiedi la risposta' : 'Comincia') + '</button>' : ''}</div>` : '',
-    close ? `<div class="two2"><button type="button" class="pri" data-do="lend">Finisci</button>${full ? '' : '<button type="button" data-do="lgo">Continua</button>'}</div>` : ''].filter(Boolean);
+    close ? `<div class="two2"><button type="button" class="pri" data-do="lend">Termina la lezione</button>${full ? '' : '<button type="button" data-do="lgo">Continua</button>'}</div>` : ''].filter(Boolean);
 }
 const low = () => { const m = $('main'); return m.scrollHeight - m.scrollTop - m.clientHeight < 80; };
 const down = () => { $('main').scrollTop = $('main').scrollHeight; };
 /** The text on its way: only its bubble is drawn again. */
 function stream() {
   const box = $('ltalk'), l = openLesson();
-  if (!l || $('lezione').hidden || shown !== l.id) return;
+  if (!l || picking || $('lezione').hidden || shown !== l.id) return;
   const stay = low();
   place(box, l.messaggi.length, coming(l));
   speaking(box);
@@ -197,25 +214,26 @@ function stream() {
 let shown = '';
 /** Draw the screen from the data. The box for the message stays, with what is written in it. @param {boolean|string} [sent] */
 export function lesson(sent) {
-  const l = openLesson(), s = !l && ended && D.sessions?.[ended], stay = sent === true || shown !== (l?.id || '') || low(), old = $('main').scrollTop;
+  const l = openLesson(), s = !l && ended && D.sessions?.[ended], stay = sent === true || shown !== (picking ? '' : l?.id || '') || low(), old = $('main').scrollTop;
+  if (entering) { entering = false; choosing(); }
   if (picking && chosen()?.id !== before) picking = '';
-  if (!l && !s && !picking && !chosen()) choosing();
-  const phase = l ? 'talk' : s ? 'end' : picking ? 'pick' : 'start';
+  if (!l && !picking && (s || !chosen())) choosing();
+  const talks = !!l && !picking;
   $('lezione').classList.toggle('noro', mem.get('ro') === '0');
-  $('lbar').hidden = !l;
-  $('lform').hidden = absent || phase === 'end' || phase === 'pick' || (!!l && l.messaggi.length >= MOST);
+  $('lbar').hidden = !talks;
+  $('lform').hidden = absent || !!picking || (!!l && l.messaggi.length >= MOST);
   $('lro').setAttribute('aria-pressed', String(mem.get('ro') !== '0'));
   if (l) $('ltitle').innerHTML = L.jaIn(l.titolo);
   $('lans').placeholder = l ? 'Scrivi in giapponese o in italiano' : 'Oppure scrivi tu';
   $('lsend').textContent = now ? '■' : '↑';
   $('lsend').setAttribute('aria-label', now ? 'Ferma' : 'Invia');
-  fill($('ltalk'), [...(absent && !l ? [`<p class="msg">${DENIED}</p>`] : []), ...(l ? talkPage(l) : s ? endPage(s) : picking ? pickPage() : startPage())]);
+  fill($('ltalk'), [...(absent && !l ? [`<p class="msg">${DENIED}</p>`] : []), ...(picking ? pickPage(s) : l ? talkPage(l) : startPage())]);
   grow();
-  if (l && stay) down(); else $('main').scrollTop = l ? old : 0;
-  shown = l?.id || '';
+  if (talks && stay) down(); else $('main').scrollTop = talks || picking ? old : 0;
+  shown = talks ? l.id : '';
 }
 /** A lesson in progress is on the screen: nothing may cover it. */
-export const talking = () => !$('lezione').hidden && !!openLesson();
+export const talking = () => !$('lezione').hidden && !picking && !!openLesson();
 
 const grow = () => { const e = $('lans'); e.style.height = 'auto'; e.style.height = Math.min(160, e.scrollHeight + 4) + 'px'; };
 $('lans').addEventListener('input', grow);
@@ -228,13 +246,14 @@ $('lsend').addEventListener('mousedown', e => e.preventDefault());
 /** @returns {boolean} true when the click was for Lezione */
 export function lessonClick(d) {
   if (d.way) { const o = offered[+d.way]; if (o && !absent) begin(o.title, o.topic); }
-  else if (d.do === 'lend') finish();
+  else if (d.do === 'lend') { if (finish()) choosing(); lesson(); $('main').scrollTop = 0; }
   else if (d.do === 'lgo') { const l = openLesson(); save({ ...l, continua: mine(l) }); lesson(); $('lans').focus(); }
   else if (d.do === 'lagain') ask();
   else if (d.teacher) { picking = d.teacher; pick($('ltalk'), picking); }
   else if (d.do === 'lwho') { choosing(); lesson(); }
-  else if (d.do === 'lchose') { choose(picking); picking = ''; lesson(); }
-  else if (d.do === 'lnew') { ended = ''; lesson(); }
+  else if (d.do === 'lchose') chose();
+  // From the home the lesson in progress opens at once.
+  else if (d.go === 'lezione' && openLesson()) { picking = ''; return false; }
   else if (d.do === 'lro') { mem.set('ro', mem.get('ro') === '0' ? '1' : '0'); lesson(); }
   else return false;
   return true;

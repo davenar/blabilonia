@@ -17,12 +17,12 @@ test('the teacher is chosen before the first lesson, and can change between two 
   await expect(page.locator('#lezione h1').filter({ visible: true })).toHaveText('Con chi fai lezione?');
   await expect(page.locator('#lform')).toBeHidden();
   await expect(page.locator('#ltalk')).toContainText('sei responsabile di quello che scrivi e chiedi');
-  await expect(page.locator('.cast button')).toHaveCount(4);
+  await expect(page.locator('#ltalk [data-teacher]')).toHaveCount(4);
   await expect(page.locator('.cast [aria-pressed=true]')).toContainText('Arakawa-sensei');
   await page.locator('[data-teacher=sasaki]').click();
   await expect(page.locator('.cast [aria-pressed=true]')).toContainText('keigo');
   expect((await db(page))['app/impostazioni'].insegnanti).toBeUndefined();
-  await page.getByRole('button', { name: 'Continua' }).click();
+  await page.getByRole('button', { name: 'Fai lezione con Sasaki-san' }).click();
   await expect.poll(async () => (await db(page))['app/impostazioni'].insegnanti).toEqual({ ja: 'sasaki' });
   await write(page, 'こんにちは');
   await expect(page.locator('#ltalk .says')).toHaveCount(1);
@@ -38,7 +38,8 @@ test('the teacher is chosen before the first lesson, and can change between two 
   await page.evaluate(() => { location.hash = 'lezione'; });
   await expect(page.locator('#ltalk .side small').last()).toHaveText('Sasaki-san');
   await page.locator('#lend').click();
-  await page.getByRole('button', { name: 'Nuova lezione' }).click();
+  await expect(page.locator('#ltalk .cast [aria-pressed=true]')).toContainText('Kei');
+  await page.getByRole('button', { name: 'Continua con Kei' }).click();
   await expect(page.locator('#ltalk .side small')).toHaveText('Kei');
   await page.getByRole('button', { name: 'Cambia insegnante' }).click();
   await expect(page.locator('#ltalk .cast [aria-pressed=true]')).toContainText('Kei');
@@ -118,6 +119,7 @@ test('every teacher speaks in their own voice, one thing at a time, and only if 
   await page.getByRole('button', { name: 'Altro', exact: true }).click();
   await page.getByRole('switch', { name: 'Reazioni ad alta voce' }).click();
   await page.locator('nav a[href="#lezione"]').click();
+  await page.getByRole('button', { name: 'Riprendi la lezione' }).click();
   await write(page, 'di nuovo');
   await expect(page.locator('#ltalk .says')).toHaveCount(3);
   expect(await read()).toHaveLength(2);
@@ -130,4 +132,55 @@ test('a teacher chosen in the settings is not asked again in the lesson', async 
   await page.locator('#impostazioni [data-teacher=kei]').click();
   await page.evaluate(() => { location.hash = 'lezione'; });
   await expect(page.locator('#ltalk .side small')).toHaveText('Kei');
+});
+test('from the menu Lezione begins with the teachers: the last one goes on, another closes the lesson', async ({ page, open }) => {
+  const menu = () => page.locator('nav a[href="#lezione"]').click(), picked = page.locator('#ltalk .cast [aria-pressed=true]');
+  await open({ today: day.today, hash: 'home', teacher: [HI, HI, HI], seed: as('maki') });
+  await menu();
+  await expect(picked).toContainText('Maki-chan');
+  await expect(page.locator('#ltalk')).not.toContainText('sei responsabile');
+  await expect(page.locator('#lform')).toBeHidden();
+  await page.getByRole('button', { name: 'Continua con Maki-chan' }).click();
+  await write(page, 'ciao');
+  await expect(page.locator('#ltalk .says')).toHaveCount(1);
+  // With the keyboard open the phone hides the menu.
+  await page.locator('#lans').blur();
+  // A tap on the section while in it goes back to the teachers, and the lesson waits.
+  await menu();
+  await expect(page.locator('#lbar')).toBeHidden();
+  await page.getByRole('button', { name: 'Riprendi la lezione' }).click();
+  await expect(page.locator('#ltalk .stu')).toHaveText('ciao');
+  // From the home it opens at once.
+  await menu();
+  await page.locator('nav a[href="#home"]').click();
+  await page.locator('#home [data-go=lezione]').click();
+  await expect(page.locator('#ltalk .stu')).toHaveText('ciao');
+  await menu();
+  await page.locator('#ltalk [data-teacher=kei]').click();
+  await expect(page.locator('#ltalk')).toContainText('La lezione con Maki-chan si chiude e resta nel diario.');
+  await page.getByRole('button', { name: 'Fai lezione con Kei' }).click();
+  await expect(page.locator('#ltalk')).toContainText('Di che cosa parliamo?');
+  const d = await db(page), saved = Object.entries(d).filter(([k]) => k.includes('/sessions/'));
+  expect(saved.map(([, s]) => s.insegnante)).toEqual(['maki']);
+  expect(d['lingue/ja/lezione/aperta']).toBeUndefined();
+});
+test('a lesson ends on the teachers, with its summary above', async ({ page, open }) => {
+  await open({ ...day, teacher: [FIX], seed: as('maki') });
+  await write(page, 'いえ に たべた');
+  await expect(page.locator('#ltalk .says')).toHaveCount(1);
+  await page.locator('#lbar').getByRole('button', { name: 'Termina la lezione' }).click();
+  await expect(page.locator('#ltalk .lsum')).toContainText('Hai parlato di cibo.');
+  await expect(page.getByText('に al posto di で')).toBeHidden();
+  await page.getByText('Riepilogo').click();
+  await expect(page.getByText('に al posto di で')).toBeVisible();
+  await page.getByRole('button', { name: 'Continua con Maki-chan' }).click();
+  await expect(page.locator('#ltalk')).toContainText('Di che cosa parliamo?');
+});
+test('a precise teacher thinks longer', async ({ page, open }) => {
+  await open({ ...day, hash: 'impostazioni', teacher: [HI], seed: as('kei') });
+  await expect(page.locator('[data-think][aria-pressed=true]')).toHaveText('Normale');
+  await page.getByRole('button', { name: 'Preciso' }).click();
+  await page.evaluate(() => { location.hash = 'lezione'; });
+  await write(page, 'ciao');
+  await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).fake.teacher.how)).toEqual([{ modelTier: 'default', effort: 'high', cache: false }]);
 });

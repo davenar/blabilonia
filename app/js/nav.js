@@ -12,7 +12,7 @@ import { gold, goldClick } from './sections/gold.js';
 import { home, homeClick } from './sections/home.js';
 import { shelf } from './sections/paths.js';
 import { S, quiz, quizClick, stop } from './sections/quiz.js';
-import { lesson, lessonClick } from './sections/lesson.js';
+import { enterLesson, lesson, lessonClick } from './sections/lesson.js';
 import { portraitClick } from './sections/portrait.js';
 import { recipes } from './sections/recipes.js';
 import { noted, saveBackup, settings, settingsClick } from './sections/settings.js';
@@ -30,6 +30,9 @@ const VIEWS = Object.keys(SCREENS);
 /** Screens reached from another one: the tab that stays lit. */
 const UNDER = { unita: 'percorsi', ricette: 'home', cultura: 'home' };
 const TABS = [['home', '家', 'Home'], ['lezione', '話', 'Lezione'], ['studia', '学', 'Studia'], ['esercizi', '練', 'Esercizi'], ['percorsi', '道', 'Percorsi'], ['raccolta', '語', 'Raccolta']];
+
+/** Lezione is a chat: its sign is inside a speech bubble, drawn with the same brush as the ring. */
+const BUBBLE = '<path pathLength="1" d="M30 3.5C41 3 47 6 46.5 18S42 33 29 33.5C25 33.5 23 33.5 21 33.300C18 37 14 40 9 41.5C11.5 38 12 35 11.5 32C5 30 3 25 3.5 17C4 6 12 3.5 30 3.5"/>';
 
 /** A message that takes the place of every screen. */
 let dead = '', cur = '', restart = () => {};
@@ -61,6 +64,8 @@ export const leave = () => { checkUnits(); stop(); unpick(); show(); $('main').s
 function click(e) {
   const t = /** @type {Element} */ (e.target), b = /** @type {HTMLElement} */ (t.closest('button'));
   if (!t.closest('#more') && !t.closest('#menu')) menu(false);
+  // From the menu the lesson begins with the teachers.
+  if (t.closest('nav a[href="#lezione"]')) enterLesson();
   if (!b) return;
   const d = b.dataset;
   if (b.id === 'more') return menu($('menu').hidden);
@@ -79,7 +84,7 @@ function click(e) {
 /** @param {() => void} onRestart called when the language or the level changes */
 export function startNav(onRestart) {
   restart = onRestart;
-  $('navs').innerHTML = TABS.map(([v, k, n]) => `<a href="#${v}"><svg viewBox="0 0 50 46" aria-hidden="true"><path pathLength="1" d="M33 5C17 0 5 9 5 23S15 43 27 42S46 32 45 20S37 6 28 5"/></svg><i lang="ja" aria-hidden="true">${k}</i>${n}</a>`).join('');
+  $('navs').innerHTML = TABS.map(([v, k, n]) => `<a href="#${v}">${v === 'lezione' ? `<svg class="chat" viewBox="0 0 50 46" aria-hidden="true">${BUBBLE}</svg><svg class="ring chat" viewBox="0 0 50 46" aria-hidden="true">${BUBBLE}</svg>` : `<svg class="ring" viewBox="0 0 50 46" aria-hidden="true"><path pathLength="1" d="M33 5C17 0 5 9 5 23S15 43 27 42S46 32 45 20S37 6 28 5"/></svg>`}<i lang="ja" aria-hidden="true">${k}</i>${n}</a>`).join('');
   document.addEventListener('click', click);
   addEventListener('hashchange', show);
   let rw = innerWidth;

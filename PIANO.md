@@ -41,6 +41,9 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [x] 3a. Prova dell'insegnante neutro: 20 messaggi con Sonnet e il testo esatto che manda l'app. Errori visti 10 su 10, correzioni sbagliate 0 su 10, formato sempre giusto. Gli errori erano quasi tutti dei tipi nominati nelle regole, uno per messaggio: con errori più rari può andare peggio.
 - [x] Genere dell'utente, al primo avvio e in Impostazioni → Profilo. Provato con Sonnet in 8 messaggi (uomo, donna, non detto): genere giusto in italiano e nelle parole per dire "io", nessuna correzione sbagliata. Negli esempi delle unità c'è ancora ぼく per tutti.
 - [x] 3b. Prova dei quattro personaggi: 44 messaggi con Sonnet e il testo esatto che manda l'app. Errori visti 12 su 12 (tutti di tipi facili: を, に, passato degli aggettivi), correzioni sbagliate 0 su 4, formato giusto. Insulti, inviti a cena e provocazioni gestiti come deciso; nessun nome nascosto rivelato prima del tempo. Corrette due regole e riprovate in 8 messaggi: con il genere non detto le traduzioni venivano storte (ora "sono andato/a"), e negli esercizi sul corteggiamento l'insegnante fa un personaggio inventato con un altro nome.
+- [x] 3c. Dopo le prime lezioni dell'autore: Maki parla della sua vita e non più del matsuri; Kei non "smette ogni lunedì", che sarebbe tornato in ogni lezione. Per tutti: il carattere non si ripete a ogni messaggio, niente data e ora se non servono, niente ripensamenti nel testo, dubbi dichiarati su slang e abbreviazioni, domanda quando una frase può voler dire due cose. Provato con Sonnet in 4 conversazioni intere da 9 messaggi: errori visti 12 su 12, correzioni sbagliate 0, temi non ripetuti. Limite: gli agenti avevano già davanti i messaggi dello studente.
+  - Non si fa, scelta dell'autore: unire i gusti simili; far vivere Sasaki a Tokyo.
+- [x] Ingresso e uscita della Lezione: vedi "Schermate" in "Lezione: deciso con l'autore".
 - [ ] 4. "Fammi un test" tra i livelli iniziali.
 
 ## Artefatti
@@ -98,7 +101,7 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 **Conversazione**
 - Inizio: l'insegnante propone alcune scelte, ma si può anche scrivere liberamente.
 - Durante: l'insegnante salva argomenti ed errori quando serve, senza aspettare la fine.
-- Fine: "Finisci" salva e chiude in qualsiasi momento. Dopo circa 10 risposte l'insegnante propone di chiudere; decide l'utente.
+- Fine: "Termina" salva e chiude in qualsiasi momento. Dopo circa 10 risposte l'insegnante propone di chiudere; decide l'utente.
 - Frasi giapponesi: romaji visibile, che si può togliere; italiano toccando la frase.
 - Oro: una parola non conta se era nell'ultimo messaggio dell'insegnante.
 
@@ -113,7 +116,9 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 - Claude può rifiutare un messaggio (`refused`), anche a metà risposta: un avviso breve, e la conversazione non si perde.
 
 **Deciso nella terza sessione**
-- Ragionamento dell'insegnante: lo sceglie l'utente nelle Impostazioni, Preciso (all'inizio) o Veloce (`effort: 'low'`).
+- Ragionamento dell'insegnante: lo sceglie l'utente nelle Impostazioni, Veloce (`effort: 'low'`), Normale (all'inizio, senza `effort`) o Preciso (`effort: 'high'`).
+- Schermate: dal menu si entra sempre dalla lista degli insegnanti, e "Termina" ci riporta, con il riepilogo in alto. È evidenziato l'insegnante della lezione aperta, se no l'ultimo usato; il pulsante è nella sua scheda. Scegliere un altro insegnante chiude e salva la lezione aperta. "Riprendi" nella Home e la riapertura dell'app vanno dritti alla conversazione. L'avviso su Claude sta solo prima della prima lezione e nelle Impostazioni.
+- Nel menu 話 sta dentro un fumetto, che diventa rosso al posto del cerchio.
 - Dopo la lezione la conversazione si rilegge dal Diario e si può cancellare. Una lezione pesa circa 15 KB su 100 MB di database, e si carica solo quando si apre.
 - Oro: vale anche la parola scritta in romaji, e fa contare pure i suoi kanji. L'oro arriva solo su schede già studiate.
 - Genere dell'utente (`genere` nelle impostazioni: `uomo`, `donna`, `no`): chiesto al primo avvio e in Impostazioni → Profilo, insieme al nome. Il motivo scritto sotto la scelta è della lingua (`gender` in `languages/list.js`). Lo usa l'insegnante, per l'italiano e per le parole che cambiano con chi parla. Se manca vale come `no`. Campo facoltativo: il formato dei dati resta 2.

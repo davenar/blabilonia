@@ -72,7 +72,7 @@ export function settings() {
   <div class="sheet pan"><h2>Profilo</h2><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(l, s.genere, 'setgender')}</div>${tasteBox()}</div>
   <div class="sheet pan"><h2>Lingua</h2><div class="covers small">${LANGUAGES.map(x => cover(x, x.id === s.lingua)).join('')}</div></div>
   <div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(l, s.livelli[l.id], 'setlevel')}</div></div>
-  <div class="sheet pan"><h2>Insegnante</h2>${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${[['', 'Preciso'], ['veloce', 'Veloce']].map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore.</p><p class="soft small">${NOTICE}</p></div>
+  <div class="sheet pan"><h2>Insegnante</h2>${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${[['veloce', 'Veloce'], ['', 'Normale'], ['preciso', 'Preciso']].map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore. Preciso ci pensa di più: risponde dopo e consuma di più.</p><p class="soft small">${NOTICE}</p></div>
   <div class="sheet pan" id="dataio"><h2>Dati</h2>${importBox()}</div>
   <div class="sheet pan" id="update"><h2>Versione ${esc(version.app)}</h2>${updateBox()}</div>`;
   wake($('impostazioni'));
@@ -151,7 +151,7 @@ export function settingsClick(d, changed) {
     return true;
   }
   if (d.think !== undefined) {
-    setSettings({ ragionamento: d.think === 'veloce' ? 'veloce' : '' });
+    setSettings({ ragionamento: d.think === 'veloce' || d.think === 'preciso' ? d.think : '' });
     settings();
     return true;
   }

@@ -11,7 +11,7 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 - Argomenti, errori e lezioni fatte restano nel Diario, dove ogni conversazione si rilegge.
 - Una scheda usata bene in Lezione in 3 giorni diversi diventa d’oro.
 - All’inizio, e poi in Impostazioni → Profilo, puoi dire se sei un uomo o una donna: in giapponese alcune parole e frasi cambiano.
-- Nelle Impostazioni scegli se l’insegnante è più preciso o più veloce.
+- Nelle Impostazioni scegli come ragiona l’insegnante: veloce, normale o preciso.
 
 ## 0.5.2
 

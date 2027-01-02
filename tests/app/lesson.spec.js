@@ -39,7 +39,7 @@ test('a whole lesson: start, mistake, gold, end, diary, read again, delete', asy
   expect(d['lingue/ja/schede/w-soba']).toBeUndefined();
   await expect(page.locator('#oro')).toBeHidden();
   await write(page, 'Ie de tomodachi to tabemasu');
-  await expect(page.locator('#ltalk .two2 button')).toHaveText(['Finisci', 'Continua']);
+  await expect(page.locator('#ltalk .two2 button')).toHaveText(['Termina la lezione', 'Continua']);
   // The topic was wrong today: no step forward.
   expect((await db(page))['lingue/ja/topics/de-ni'].state).toBe('incerto');
   const asked = await teacher(page);
@@ -161,6 +161,7 @@ test('reactions are read by themselves, unless the user says no', async ({ page,
   await page.getByRole('button', { name: 'Altro' }).click();
   await page.getByRole('switch', { name: 'Reazioni ad alta voce' }).click();
   await page.locator('nav a[href="#lezione"]').click();
+  await page.getByRole('button', { name: 'Riprendi la lezione' }).click();
   await write(page, 'di nuovo');
   await expect(page.locator('#ltalk .says')).toHaveCount(3);
   expect(await voice(page)).toHaveLength(2);
