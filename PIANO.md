@@ -123,7 +123,8 @@ Bozza approvata: `work/bozze/lezione/` (`bozza.png`, stili in `lesson.css`, sche
 ## Aspetto: deciso con l'autore
 
 - Tema: chiaro (all'inizio), scuro o automatico, che segue il dispositivo. Si applica prima del primo disegno, con uno script nella testa di `index.html`.
-- Barre di Claude e di Android color seppia: a volte succedeva, poi no. Causa probabile: la pagina nasceva nera sui telefoni in scuro e non dichiarava il suo colore. Ora `theme-color` e lo sfondo di `html` ci sono dal primo istante. Da confermare sul telefono dell'autore.
+- [ ] Barre di Claude e di Android color seppia: a volte succedeva, poi no. `theme-color` e lo sfondo di `html` dal primo istante non bastano (provato dall'autore sull'app Android). La documentazione di Claude non dice da dove prende quel colore. Artefatto privato "Prova delle barre": ogni parte della pagina ha un colore suo, l'autore riporta quali vede; da lì il rimedio.
+- [ ] Pulsanti, card e altri elementi: tre stili e sette ritocchi nell'artefatto privato "Blabilonia, proposte". L'autore deve scegliere; nell'app non è cambiato niente.
 - Riga di Claude sopra la pagina: tolta con `ui: {claims: 'all'}`; il pulsante Condividi sta in fondo alle Impostazioni. Sull'app Android è da provare: lì la barra può restare.
 - Grana della carta: solo nel giapponese, solo nel tema chiaro (`--grain` in `languages/ja/skin.css`).
 - [ ] La prova `update.spec.js:50` cade ogni tanto in Firefox quando girano tutte insieme (2 volte su una decina): il clic su "Installa" non arriva. Da sola passa sempre. Ipotesi: le Impostazioni si ridisegnano durante il clic. Da capire.
