@@ -44,7 +44,7 @@ Si aggiorna dopo ogni passaggio: una sessione nuova riprende da qui. Il progetto
 - [x] 3c. Dopo le prime lezioni dell'autore: Maki parla della sua vita e non più del matsuri, e fa la commessa in un negozio di manga e action figure; Kei non "smette ogni lunedì", che sarebbe tornato in ogni lezione. Per tutti: il carattere non si ripete a ogni messaggio, niente data e ora se non servono, niente ripensamenti nel testo, dubbi dichiarati su slang e abbreviazioni, domanda quando una frase può voler dire due cose. Provato con Sonnet in 4 conversazioni intere da 9 messaggi: errori visti 12 su 12, correzioni sbagliate 0, temi non ripetuti. Limite: gli agenti avevano già davanti i messaggi dello studente.
   - Non si fa, scelta dell'autore: unire i gusti simili; far vivere Sasaki a Tokyo.
 - [x] Ingresso e uscita della Lezione: vedi "Schermate" in "Lezione: deciso con l'autore".
-- [ ] 4. "Fammi un test" tra i livelli iniziali.
+- [ ] 4. "Fammi un test" tra i livelli iniziali. Bozza pronta in `work/bozze/test/` (solo sul PC dell'autore) e nell'artefatto privato "Blabilonia, test iniziale": in attesa della scelta su kanji e parole (1 scegli e poi controllo, 2 una domanda alla volta).
 
 ## Artefatti
 
