@@ -61,6 +61,21 @@ test.describe('Home', () => {
 });
 
 test.describe('Studia', () => {
+  test('two lessons in a row are both saved', async ({ page, open }) => {
+    await open({ today: TODAY, hash: 'studia', seed: started() });
+    await page.locator('[data-sk=word]').click();
+    for (const n of [1, 2]) {
+      while (await page.locator('.pick[aria-pressed=true]').count() > 1) await page.locator('.pick[aria-pressed=true]').last().click();
+      await page.locator('[data-do=learn]').click();
+      await page.locator('[data-do=lnext]').click();
+      // Two questions, each marked as right.
+      for (let i = 0; i < 2; i++) { await page.locator('#alt').click(); await expect(page.locator('#alt')).toHaveText('Era giusta'); await page.locator('#alt').click(); await next(page); }
+      await expect(page.locator('#card')).toContainText('Un seme piantato');
+      await expect.poll(async () => Object.keys(await db(page)).filter(k => k.includes('/stats/')).length).toBe(n);
+      await page.getByRole('button', { name: 'Studia altro' }).click();
+      await expect(page.locator('#studia')).toBeVisible();
+    }
+  });
   test('up to five cards, lesson, quiz, mistakes again, seeds', async ({ page, open }) => {
     await open({ today: TODAY, hash: 'studia', seed: started() });
     await page.locator('[data-sk=word]').click();

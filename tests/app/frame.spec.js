@@ -17,7 +17,7 @@ test('the header goes away with the page', async ({ page, open }) => {
 test('theme and writing are in the settings and are remembered', async ({ page, open }) => {
   await open({ seed: started() });
   await page.getByRole('button', { name: 'Impostazioni' }).click();
-  await expect(page.locator('#impostazioni a')).toHaveCount(8);
+  await expect(page.locator('#impostazioni a')).toHaveCount(9);
   await page.getByRole('link', { name: 'Aspetto' }).click();
   await expect(page.locator('#title')).toHaveText('Aspetto');
   const mode = page.locator('#impostazioni [data-mode][aria-pressed=true]');
@@ -109,7 +109,8 @@ test('the arrow goes back one screen at a time, to the same point', async ({ pag
   await page.getByRole('link', { name: 'Aspetto' }).click();
   await expect(page.locator('#title')).toHaveText('Aspetto');
   for (const to of ['#impostazioni', '#unita-u01', '#percorsi-particelle']) { await arrow.click(); await expect.poll(address).toBe(to); }
-  expect(await page.locator('#main').evaluate(e => e.scrollTop)).toBe(120);
+  // The address changes a moment before the screen.
+  await expect.poll(() => page.locator('#main').evaluate(e => e.scrollTop)).toBe(120);
   await arrow.click();
   await expect.poll(address).toBe('#percorsi');
   await expect(arrow).toHaveCount(0);

@@ -64,6 +64,7 @@ I contenuti diventano i primi file del giapponese. **Gli id restano identici**: 
 | Solo esportazione | Anche importazione |
 | Saluto del disegno inserito come HTML | Inserito come testo |
 | Intestazione fissa | Sparisce scendendo e torna salendo; carattere e tema nelle Impostazioni |
+| Suoni | Effetti, musichette e musica di sottofondo nello stile della lingua, da spegnere nelle Impostazioni; mai sopra la voce, niente musica in Lezione |
 | Hiragana solo nella tabella | Anche da studiare, per chi parte da zero |
 | "Lezioni in chat" e Diario riempiti da Claude | Riempiti dalla sezione Lezione; finché non c'è, nascosti se vuoti |
 

@@ -48,6 +48,8 @@
  * @property {(id: string, mood: string) => number} moodTime how long a gesture takes, in milliseconds
  * @property {() => string} teacherLevel where the student is, for the teacher
  * @property {(t: import('./engine/teacher.js').Teacher) => string} teacherRules how the teacher writes this language, and what is not a mistake
+ * @property {import('./sounds.js').Effects} sounds
+ * @property {import('./sounds.js').Song[]} music the songs for the background
  * @property {string} teacherSample an answer in the right format
  * @property {(w: import('./engine/lesson.js').Word, text: string) => boolean} wordSaid whether a text of the teacher has this word
  * @property {(w: import('./engine/lesson.js').Word) => string[]} cardsOf the cards of a word

@@ -34,10 +34,20 @@ function ask(open) {
   if (open) giveUp = setTimeout(() => { mark(''); ask(false); }, 30000);
 }
 
+/** The reading going on. */
+let busy = null, tell = () => {};
+export const reading = () => !!busy;
+/** @param {() => void} f called when a reading starts and when it ends */
+export const onReading = f => { tell = f; };
+/** Stop what is being read. */
+export const hush = () => { if (!busy) return; busy = null; mark(''); voice.stop(); tell(); };
 /** @param {string} text @param {string} id @param {string} as @param {boolean} [quiet] nobody asked for it: a failure is not worth a message */
 async function read(text, id, as, quiet) {
+  const me = busy = {};
+  tell();
   const code = await voice.speak(text, { language: id, rate: slowly() ? 0.75 : 1, ...(as ? { voice: as } : {}) });
   // Another button may have taken its place in the meantime.
+  if (busy === me) { busy = null; tell(); }
   if (now === text && lang === id) mark('');
   if (code === 'not_granted' || code === 'unavailable') delete root.dataset.voce;
   if (quiet) return;

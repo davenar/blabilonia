@@ -6,9 +6,10 @@ import { day, localDay } from '../engine/dates.js';
 import { GOLD_DAYS, mood, notes, reaction, tastesAfter, topicsAfter, useOn, used } from '../engine/lesson.js';
 import { chosen, tastes, teacherOf, turns } from '../engine/teacher.js';
 import { L } from '../language.js';
+import { play } from '../sounds.js';
 import { D, app, put, setSettings } from '../store.js';
 import { $, arr, esc, mem } from '../util.js';
-import { askForSound, react } from '../voice.js';
+import { askForSound, hush, react } from '../voice.js';
 import { hasDiary } from './diary.js';
 import { gold } from './gold.js';
 import { fill, place, side, speaking } from './portrait.js';
@@ -158,6 +159,7 @@ function finish() {
   const l = openLesson();
   ended = '';
   if (!l) return false;
+  hush();
   now?.stop.abort();
   now = null;
   wrong = '';
@@ -166,6 +168,7 @@ function finish() {
     put('sessions/' + l.id, { date: localDay(l.dal), title: l.titolo, done: l.fatto || l.titolo, result: l.errori.map(e => e.errore).slice(-3).join('. '), next: l.prossima, insegnante: l.insegnante, messaggi: l.messaggi.length, usate: l.usate, errori: l.errori });
     if (l.prossima) put('diario/diario', { ...D.diario?.diario, next: [l.prossima] });
     ended = l.id;
+    play('done');
   }
   put(OPEN);
   compose();

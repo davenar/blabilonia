@@ -9,6 +9,7 @@ import { L } from '../language.js';
 import { go, leave } from '../nav.js';
 import { isMean } from '../engine/italian.js';
 import { back, cells, hint, made, rowc, sent, simB } from '../pieces.js';
+import { play } from '../sounds.js';
 import { $, arr, calm, esc, fit, mem, shuf } from '../util.js';
 /** Which kinds the exercises use. */
 export const EK = { hiragana: 1, kanji: 1, word: 1, katakana: 1 };
@@ -49,6 +50,8 @@ export function begin(on, o) {
     ph: 'ask',
     res: {},
     near: 0,
+    saved: 0,
+    rung: 0,
     free: false,
     lk: all('cards')
       .filter(c => !open_(c))
@@ -192,6 +195,8 @@ function finish() {
   $('form').hidden = true;
   $('fase').hidden = true;
   $('undo').hidden = true;
+  // This page may be drawn again.
+  if (!S.rung) { S.rung = 1; play('done'); }
   if (S.on === 'studia') {
     if (!S.saved) {
       S.saved = 1;
@@ -329,6 +334,7 @@ $('form').addEventListener('submit', e => {
   const ok = r === 'ok',
     w = ok ? null : who(x, v),
     q = record(ok, v);
+  play(ok ? 'right' : 'wrong');
   say(
     ok
       ? (x.tab ? 'Giusta, con la tabella.' : ['Giusta!', 'Esatto!', 'Perfetto!'][(Math.random() * 3) | 0]) + upT(q.up)
@@ -350,11 +356,13 @@ $('alt').onclick = () => {
     const v = $('ans').value.trim();
     undo();
     const q = record(true, v);
+    play('right');
     S.ph = 'done';
     say('Segnata giusta.' + upT(q.up), 't-ok');
     quiz();
   } else {
     record(false, '');
+    play('turn');
     say('Eccola.', 't-ko');
     S.ph = 'done';
     turn(quiz);
@@ -395,11 +403,13 @@ $('alt').onclick = () => {
 }
 const flip = () => {
     if (turning) return;
+    play('turn');
     S.ph = 'done';
     turn(quiz);
   },
   answer = ok => {
     record(ok);
+    if (ok) play('right');
     next();
   };
 /* tastiera aperta: la scheda si compatta */
@@ -448,11 +458,13 @@ export function quizClick(d) {
     $('ans').value = '';
     quiz();
   } else if (d.do === 'lnext') {
+    play('turn');
     if (S.p < S.les.length - 1) S.p++;
     else toQuiz();
     quiz();
     $('main').scrollTop = 0;
   } else if (d.do === 'prev') {
+    play('turn');
     S.p--;
     quiz();
     $('main').scrollTop = 0;

@@ -11,6 +11,7 @@ import { known } from '../content.js';
 import { readBackup } from '../engine/imports.js';
 import { itDate } from '../engine/dates.js';
 import { mode, print, setFont, setMode } from '../look.js';
+import { effects, jingles, setSong, song, toggleEffects, toggleJingles } from '../sounds.js';
 import { aloud, slowly, toggleAloud, toggleVoice } from '../voice.js';
 import { $, esc, mem, toast } from '../util.js';
 import { wake } from './portrait.js';
@@ -88,6 +89,8 @@ const PAGES = {
     () => `<div class="sheet pan"><h2>Tema</h2>${tiles('Tema', 'mode', mode(), MODES.map(([k, t]) => [k, t, `<i class="m-${k}"></i>`]))}<p class="soft small">Auto segue il dispositivo.</p></div><div class="sheet pan"><h2>Scrittura giapponese</h2>${tiles('Scrittura giapponese', 'font', print() ? 'print' : 'pen', [['pen', 'A penna', pen('hand', 'あ字')], ['print', 'Da stampa', pen('print', 'あ字')]])}</div>`],
   voce: ['声', '--muF', () => 'Voce', () => `${slowly() ? 'Lenta' : 'Normale'}, reazioni ${aloud() ? 'lette' : 'mute'}`,
     () => `<div class="sheet pan">${sw('slow', 'Voce lenta', slowly(), '1×', '¾×')}${sw('aloud', 'Reazioni ad alta voce', aloud(), 'No', 'Sì')}<p class="soft small">Le reazioni sono i versi che l’insegnante fa quando risponde.</p></div>`],
+  suoni: ['音', '--kinF', () => 'Suoni', () => { const l = [effects() && 'effetti', jingles() && 'musichette', song() && `musica ${song().name}`].filter(Boolean).join(', '); return l ? l[0].toUpperCase() + l.slice(1) : 'Spenti'; },
+    () => `<div class="sheet pan">${sw('effects', 'Effetti', effects(), 'No', 'Sì')}${sw('jingles', 'Musichette', jingles(), 'No', 'Sì')}<p class="soft small">Le musichette suonano alla fine di un esercizio o di una lezione e quando una scheda diventa d’oro.</p></div><div class="sheet pan"><h2>Musica di sottofondo</h2><div class="chips" role="group" aria-label="Musica di sottofondo">${[{ id: '', name: 'Nessuna' }, ...L.music].map(s => `<button type="button" data-song="${s.id}" aria-pressed="${s.id === (song()?.id || '')}">${s.name}</button>`).join('')}</div><p class="soft small">In Lezione non c’è, e tace quando parte la voce.</p></div>`],
   dati: ['箱', '--soft', () => 'I miei dati', () => `Ultima copia: ${mem.get('copia') ? itDate(mem.get('copia')) : 'mai'}`,
     () => `<div class="sheet pan" id="dataio">${importBox()}</div><button type="button" class="mini" data-go="dati">Guarda i dati salvati</button>`],
   versione: ['新', '--soft', () => 'Versione', () => esc(version.app),
@@ -103,7 +106,7 @@ let page = '';
 /** @param {string} [k] the page, when the address names it; otherwise the same is drawn again */
 export function settings(k) {
   if (k !== undefined) page = PAGES[k] ? k : '';
-  $('impostazioni').innerHTML = page ? PAGES[page][4]() : `<div class="sheet rows">${rows(['profilo', 'lingua', 'insegnante', 'aspetto', 'voce'])}</div><div class="sheet rows">${rows(['dati', 'versione'])}${entry('fonti', 'fonti', ['本', '--soft'], 'Fonti e licenze', 'Da dove vengono i contenuti')}</div><claude-share></claude-share>`;
+  $('impostazioni').innerHTML = page ? PAGES[page][4]() : `<div class="sheet rows">${rows(['profilo', 'lingua', 'insegnante', 'aspetto', 'voce', 'suoni'])}</div><div class="sheet rows">${rows(['dati', 'versione'])}${entry('fonti', 'fonti', ['本', '--soft'], 'Fonti e licenze', 'Da dove vengono i contenuti')}</div><claude-share></claude-share>`;
   wake($('impostazioni'));
   $('sname')?.addEventListener('change', e => {
     const n = e.target.value.trim();
@@ -157,6 +160,16 @@ export function settingsClick(d, changed) {
   }
   if (d.do === 'slow' || d.do === 'aloud') {
     d.do === 'slow' ? toggleVoice() : toggleAloud();
+    settings();
+    return true;
+  }
+  if (d.do === 'effects' || d.do === 'jingles') {
+    d.do === 'effects' ? toggleEffects() : toggleJingles();
+    settings();
+    return true;
+  }
+  if (d.song !== undefined) {
+    setSong(d.song);
     settings();
     return true;
   }

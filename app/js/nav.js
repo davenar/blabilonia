@@ -22,6 +22,7 @@ import { study, studyClick, unpick } from './sections/study.js';
 import { talkClick } from './sections/talk.js';
 import { unitClick, units } from './sections/unit.js';
 import { welcome, welcomeClick } from './sections/welcome.js';
+import { tune } from './sounds.js';
 import { D, app, ready } from './store.js';
 import { $, fit, toast } from './util.js';
 import { voiceClick } from './voice.js';
@@ -113,6 +114,7 @@ export function show() {
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (ok && !dead) { if (fresh) welcome(); else if (qz) quiz(); else SCREENS[v](sub); }
   if (cur !== h) { cur = h; $('main').scrollTop = last = y; slide(false); }
+  tune();
 }
 export const go = h => { location.hash === '#' + h ? show() : location.hash = h; };
 /** End the session and go back to its section. */

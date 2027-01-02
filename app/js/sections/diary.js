@@ -1,11 +1,12 @@
 /** Diario: lessons, topics, mistakes. */
 import { D, conversation, put } from '../store.js';
 import { compose } from '../content.js';
-import { itDate } from '../engine/dates.js';
+import { day, itDate } from '../engine/dates.js';
 import { all, si } from '../engine/cards.js';
 import { flower } from '../drawings.js';
 import { L } from '../language.js';
 import { go } from '../nav.js';
+import { play } from '../sounds.js';
 import { $, arr, esc, mem } from '../util.js';
 import { teacherOf } from '../engine/teacher.js';
 import { wake } from './portrait.js';
@@ -38,6 +39,13 @@ export function diary(id) {
   ${box('Livello iniziale', arr(m.levels).length && `<div>${arr(m.levels)
     .map(x => `<div class="row"><div class="hd"><h3>${esc(x.area)}</h3><b class="small">${esc(x.level)}</b></div>${x.note ? `<span>${esc(x.note)}</span>` : ''}</div>`)
     .join('')}</div>`)}`;
+  stamped(s.at(-1), s.length - 1 - show);
+}
+/** The newest stamp sounds the first time it is seen, when its drawing lands. */
+function stamped(s, place) {
+  if (!s || s.date !== day() || mem.get('timbro') === s.id) return;
+  mem.set('timbro', s.id);
+  play('stamp', place * 0.1 + 0.15);
 }
 /** The lesson that is about to be deleted. */
 let sure = '';

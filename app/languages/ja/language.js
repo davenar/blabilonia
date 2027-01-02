@@ -5,6 +5,7 @@ import { greet } from './greet.js';
 import { KB, KD, hira } from './kana.js';
 import { chars, kn, mark } from './kana-progress.js';
 import { hana, scene } from './scene.js';
+import { MUSIC, SOUNDS } from './sounds.js';
 import { ktab, openTab, tableClick, tq } from './table.js';
 import { moodTime, place, portrait } from './portraits.js';
 import { cardsOf, teacherLevel, teacherRules, teacherSample, wordSaid } from './teacher.js';
@@ -89,4 +90,6 @@ export const language = {
   teacherSample,
   wordSaid,
   cardsOf,
+  sounds: SOUNDS,
+  music: MUSIC,
 };
