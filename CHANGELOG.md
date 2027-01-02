@@ -13,7 +13,7 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 - All’inizio, e poi in Impostazioni → Profilo, puoi dire se sei un uomo o una donna: in giapponese alcune parole e frasi cambiano.
 - Nelle Impostazioni scegli il modello dell’insegnante, Sonnet o Opus, e come ragiona: veloce, normale o preciso.
 - L’intestazione torna appena scorri verso l’alto, con una freccia per tornare indietro. Se l’app si chiude, entro mezz’ora si riapre dove eri.
-- Effetti e musichette negli esercizi e nelle lezioni, e tre musiche di sottofondo. Si scelgono e si spengono in Impostazioni, Suoni.
+- Effetti e musichette negli esercizi e nelle lezioni, e tre musiche di sottofondo. Si scelgono, si regolano e si spengono in Impostazioni, Suoni.
 - Corretto: la seconda lezione di Studia di fila non veniva salvata.
 - Il tema può essere chiaro, scuro o automatico. All’inizio è chiaro, e la carta ha la sua grana.
 - I titoli sono scritti a pennello. I kanji da studiare restano a penna, con i tratti ben visibili.

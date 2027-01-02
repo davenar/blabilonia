@@ -18,20 +18,30 @@ const phone = matchMedia('(hover:none) and (pointer:coarse)');
 
 export const effects = () => mem.get('effetti') !== 'no';
 export const jingles = () => mem.get('musichette') !== 'no';
-/** The song chosen, undefined for none. Nobody hears music who did not ask for it. */
-export const song = () => L?.music.find(s => s.id === mem.get('musica'));
+/** The choice just made, should the device not keep it. @type {string|null} */
+let picked = null;
+/** The song chosen, undefined for none. The first one until the user says otherwise. */
+export const song = () => { const id = picked ?? mem.get('musica'); return id === null ? L?.music[0] : L?.music.find(s => s.id === id); };
 export const toggleEffects = () => { mem.set('effetti', effects() ? 'no' : 'si'); play('right'); };
 export const toggleJingles = () => { mem.set('musichette', jingles() ? 'no' : 'si'); play('done'); };
-/** The volume of the music, 0 to 100: speakers and headphones are all different. In the middle it is as it was chosen. */
-export const volume = () => { const v = parseInt(mem.get('volume') ?? '', 10); return v >= 0 && v <= 100 ? v : 50; };
-export const setVolume = v => { mem.set('volume', String(v)); level(); };
-const soft = () => (phone.matches ? SOFT_PHONE : SOFT) * (volume() / 50) ** 1.2;
-export const setSong = id => { mem.set('musica', id); tune(); };
+/** @typedef {'effetti'|'musichette'|'musica'} Kind */
+const KEPT = { effetti: 'volumeEffetti', musichette: 'volumeMusichette', musica: 'volume' };
+/** The volume of each, 0 to 100: speakers and headphones are all different. @param {Kind} k */
+export const volume = k => { const v = parseInt(mem.get(KEPT[k]) ?? '', 10); return v >= 0 && v <= 100 ? v : 50; };
+/** In the middle it is as it was chosen by ear. @param {Kind} k */
+export const share = k => (volume(k) / 50) ** 1.2;
+/** @param {Kind} k @param {number} v */
+export const setVolume = (k, v) => { mem.set(KEPT[k], String(v)); loudness(); level(); };
+const soft = () => (phone.matches ? SOFT_PHONE : SOFT) * share('musica');
+export const setSong = id => { picked = id; mem.set('musica', id); tune(); };
 
 /** @type {AudioContext} */
 let c = null;
 /** @type {AudioNode} */
-let fx, all;
+let all;
+/** Effects and jingles, each with its loudness. @type {Record<string, {out: AudioNode, gain: GainNode}>} */
+let ways = {};
+const loudness = () => { for (const k of Object.keys(ways)) ways[k].gain.gain.value = LOUD * share(/** @type {Kind} */ (k)); };
 /** The user has touched the page. */
 let awake = false;
 /** When the last effect is over, and until when the music makes way for a jingle. */
@@ -49,12 +59,13 @@ function ready() {
   try {
     if (!c) {
       c = new (window.AudioContext || /** @type {any} */ (window).webkitAudioContext)();
-      const top = c.createDynamicsCompressor(), loud = c.createGain();
+      const top = c.createDynamicsCompressor();
       // A ceiling, for when an effect falls on a full bar.
       top.threshold.value = -8; top.ratio.value = 12;
-      loud.gain.value = LOUD;
-      loud.connect(top); top.connect(c.destination);
-      all = top; fx = room(c, loud, 0.25);
+      top.connect(c.destination);
+      all = top;
+      for (const k of ['effetti', 'musichette']) { const gain = c.createGain(); gain.connect(top); ways[k] = { gain, out: room(c, gain, 0.25) }; }
+      loudness();
     }
     run();
     // An open context keeps the phone working even in silence.
@@ -71,26 +82,35 @@ export function play(name, wait = 0) {
   // A jingle lets the sound before it finish; more than one in the queue is too many.
   const now = c.currentTime + 0.02, t = Math.max(now + wait, jingle ? free : 0);
   if (t > now + 2.5) return;
-  L.sounds[name](c, fx, t);
+  L.sounds[name](c, ways[jingle ? 'musichette' : 'effetti'].out, t);
   free = Math.max(free, t + (jingle ? 1.9 : 0.3));
-  if (jingle) { aside = free; level(); setTimeout(level, (free - now) * 1000); }
+  if (jingle) { aside = free; level(); }
 }
 
 /** The music goes silent under the voice, and low under a jingle. */
-function level() { on?.gain.gain.setTargetAtTime(reading() ? 0 : aside > c.currentTime + 0.1 ? soft() * 0.15 : soft(), c.currentTime, 0.2); }
-function silence() {
+function level() {
+  if (!on) return;
+  const g = on.gain.gain, t = c.currentTime, under = !reading() && aside > t;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(reading() ? 0 : under ? soft() * 0.15 : soft(), t, 0.2);
+  // On the clock of the audio, which may start later than that of the page.
+  if (under) g.setTargetAtTime(soft(), aside, 0.5);
+}
+/** @param {number} slow how gently it fades */
+function silence(slow) {
   if (!on) return;
   const g = on.gain;
   clearInterval(on.timer);
-  g.gain.setTargetAtTime(0, c.currentTime, 0.2);
-  setTimeout(() => g.disconnect(), 1500);
+  g.gain.cancelScheduledValues(c.currentTime);
+  g.gain.setTargetAtTime(0, c.currentTime, slow);
+  setTimeout(() => g.disconnect(), slow * 7000);
   on = null;
 }
-/** Start, change or stop the music, for the screen and the choice of now. In Lezione there is none. */
+/** Start, change or stop the music, for the screen and the choice of now. It leaves as soon as one talks with a teacher: that is when the bar of the lesson shows. */
 export function tune() {
-  const s = $('lezione').hidden ? song() : undefined;
+  const s = $('lezione').hidden || $('lbar').hidden ? song() : undefined;
   if (on?.song === s) return;
-  silence();
+  silence(s ? 0.2 : 0.6);
   if (!s || !ready()) return;
   const gain = c.createGain(), out = room(c, gain, s.room), beat = 60 / s.bpm;
   gain.gain.value = 0;

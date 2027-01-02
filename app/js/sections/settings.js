@@ -11,7 +11,7 @@ import { known } from '../content.js';
 import { readBackup } from '../engine/imports.js';
 import { itDate } from '../engine/dates.js';
 import { mode, print, setFont, setMode } from '../look.js';
-import { effects, jingles, setSong, setVolume, song, toggleEffects, toggleJingles, volume } from '../sounds.js';
+import { effects, jingles, play, setSong, setVolume, song, toggleEffects, toggleJingles, volume } from '../sounds.js';
 import { aloud, slowly, toggleAloud, toggleVoice } from '../voice.js';
 import { $, esc, mem, toast } from '../util.js';
 import { wake } from './portrait.js';
@@ -75,6 +75,7 @@ const MODES = [['light', 'Chiaro'], ['dark', 'Scuro'], ['auto', 'Auto']];
 const nameOf = (l, k) => l.find(x => x[0] === (k || ''))?.[1] || '';
 const info = () => LANGUAGES.find(x => x.id === app.s.lingua);
 const sw = (what, label, on, no, yes) => `<div class="set"><b>${label}</b><button class="sw" type="button" role="switch" data-do="${what}" aria-checked="${on}" aria-label="${label}"><span>${no}</span><span>${yes}</span></button></div>`;
+const vol = (kind, of) => `<label class="set loud"><span>Volume</span><input type="range" data-vol="${kind}" min="0" max="100" step="5" value="${volume(kind)}" aria-label="Volume ${of}"></label>`;
 const tiles = (label, attr, now, l) => `<div class="looks" role="group" aria-label="${label}">${l.map(([k, t, pic]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === now}">${pic}${t}</button>`).join('')}</div>`;
 const pen = (v, t) => `<span lang="ja" style="font-family:var(--${v})">${t}</span>`;
 /** The pages: sign, colour, title, what the row says, contents. @type {Record<string, [string, string, () => string, () => string, () => string]>} */
@@ -90,7 +91,7 @@ const PAGES = {
   voce: ['声', '--muF', () => 'Voce', () => `${slowly() ? 'Lenta' : 'Normale'}, reazioni ${aloud() ? 'lette' : 'mute'}`,
     () => `<div class="sheet pan">${sw('slow', 'Voce lenta', slowly(), '1×', '¾×')}${sw('aloud', 'Reazioni ad alta voce', aloud(), 'No', 'Sì')}<p class="soft small">Le reazioni sono i versi che l’insegnante fa quando risponde.</p></div>`],
   suoni: ['音', '--kinF', () => 'Suoni', () => { const l = [effects() && 'effetti', jingles() && 'musichette', song() && `musica ${song().name}`].filter(Boolean).join(', '); return l ? l[0].toUpperCase() + l.slice(1) : 'Spenti'; },
-    () => `<div class="sheet pan">${sw('effects', 'Effetti', effects(), 'No', 'Sì')}${sw('jingles', 'Musichette', jingles(), 'No', 'Sì')}<p class="soft small">Le musichette suonano alla fine di un esercizio o di una lezione e quando una scheda diventa d’oro.</p></div><div class="sheet pan"><h2>Musica di sottofondo</h2><div class="chips" role="group" aria-label="Musica di sottofondo">${[{ id: '', name: 'Nessuna' }, ...L.music].map(s => `<button type="button" data-song="${s.id}" aria-pressed="${s.id === (song()?.id || '')}">${s.name}</button>`).join('')}</div>${song() ? `<label class="field"><span>Volume</span><input id="svol" type="range" min="0" max="100" step="5" value="${volume()}"></label>` : ''}<p class="soft small">In Lezione non c’è, e tace quando parte la voce.</p></div>`],
+    () => `<div class="sheet pan">${sw('effects', 'Effetti', effects(), 'No', 'Sì')}${effects() ? vol('effetti', 'degli effetti') : ''}${sw('jingles', 'Musichette', jingles(), 'No', 'Sì')}${jingles() ? vol('musichette', 'delle musichette') : ''}<p class="soft small">Le musichette suonano alla fine di un esercizio o di una lezione e quando una scheda diventa d’oro.</p></div><div class="sheet pan"><h2>Musica di sottofondo</h2><div class="chips" role="group" aria-label="Musica di sottofondo">${[{ id: '', name: 'Nessuna' }, ...L.music].map(s => `<button type="button" data-song="${s.id}" aria-pressed="${s.id === (song()?.id || '')}">${s.name}</button>`).join('')}</div>${song() ? vol('musica', 'della musica') : ''}<p class="soft small">Si ferma quando cominci una lezione e quando parte la voce.</p></div>`],
   dati: ['箱', '--soft', () => 'I miei dati', () => `Ultima copia: ${mem.get('copia') ? itDate(mem.get('copia')) : 'mai'}`,
     () => `<div class="sheet pan" id="dataio">${importBox()}</div><button type="button" class="mini" data-go="dati">Guarda i dati salvati</button>`],
   versione: ['新', '--soft', () => 'Versione', () => esc(version.app),
@@ -113,7 +114,12 @@ export function settings(k) {
     if (n) setSettings({ nome: n });
     else e.target.value = app.s.nome;
   });
-  $('svol')?.addEventListener('input', e => setVolume(+e.target.value));
+  for (const e of /** @type {NodeListOf<HTMLInputElement>} */ ($('impostazioni').querySelectorAll('[data-vol]'))) {
+    const k = /** @type {import('../sounds.js').Kind} */ (e.dataset.vol);
+    e.addEventListener('input', () => setVolume(k, +e.value));
+    // The music is heard already; of the others, an example.
+    if (k !== 'musica') e.addEventListener('change', () => play(k === 'effetti' ? 'right' : 'done'));
+  }
   $('imfile')?.addEventListener('change', async e => {
     const f = e.target.files[0];
     if (!f) return;

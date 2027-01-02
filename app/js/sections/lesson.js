@@ -6,7 +6,7 @@ import { day, localDay } from '../engine/dates.js';
 import { GOLD_DAYS, mood, notes, reaction, tastesAfter, topicsAfter, useOn, used } from '../engine/lesson.js';
 import { chosen, tastes, teacherOf, turns } from '../engine/teacher.js';
 import { L } from '../language.js';
-import { play } from '../sounds.js';
+import { play, tune } from '../sounds.js';
 import { D, app, put, setSettings } from '../store.js';
 import { $, arr, esc, mem } from '../util.js';
 import { askForSound, hush, react } from '../voice.js';
@@ -253,6 +253,7 @@ export function lesson(sent) {
   grow();
   if (talks && stay) down(); else $('main').scrollTop = talks || picking ? old : 0;
   shown = talks ? l.id : '';
+  tune();
 }
 /** A lesson in progress is on the screen: nothing may cover it. */
 export const talking = () => !$('lezione').hidden && !picking && !!openLesson();

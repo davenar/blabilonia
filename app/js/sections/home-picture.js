@@ -4,7 +4,7 @@
    data-tocca si muove al tocco · data-mossa dondola, salta, trema, gira, scoppia, brilla · data-perno="x,y" · data-suono campana, campanella, tamburo, legno, goccia, botto · data-nome per chi non vede
    dentro un gruppo che si tira, <line data-segue> tiene fermo il primo capo e muove il secondo (corde, fili). */
 import { L } from '../language.js';
-import { effects } from '../sounds.js';
+import { effects, share } from '../sounds.js';
 import { $, calm } from '../util.js';
 import { hm } from './home.js';
 let ac = null;
@@ -42,7 +42,7 @@ function suona(n, k = 1) {
     ac.resume?.();
     const t = ac.currentTime + 0.005,
       out = ac.createGain();
-    out.gain.value = 0.3 * Math.max(0.15, k);
+    out.gain.value = 0.3 * Math.max(0.15, k) * share('effetti');
     out.connect(ac.destination);
     for (const [f, g, d, f2] of v) {
       const o = ac.createOscillator(),

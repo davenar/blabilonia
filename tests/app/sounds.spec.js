@@ -15,9 +15,12 @@ const listen = page => page.evaluate(async () => {
 });
 const heard = page => page.evaluate(() => { const w = /** @type {any} */ (window), l = w.heard; w.heard = []; return l; });
 const loud = page => page.evaluate(() => /** @type {any} */ (window).loud.at(-1));
+/** Without the music the effects are heard alone. */
+const noMusic = page => page.addInitScript(() => localStorage.setItem('bla-musica', ''));
 const shown = (page, id) => expect(page.locator('#' + id)).toBeVisible();
 
 test('an exercise: right, wrong, turned, finished', async ({ page, open }) => {
+  await noMusic(page);
   await open({ today, hash: 'esercizi', seed: started({ 'lingue/ja/stats/w-densha': due }) });
   await shown(page, 'esercizi');
   await listen(page);
@@ -44,6 +47,7 @@ test('an exercise: right, wrong, turned, finished', async ({ page, open }) => {
   expect(await heard(page)).toEqual(['right', 'done']);
 });
 test('a lesson ends with its jingle, and the new stamp sounds once in the diary', async ({ page, open }) => {
+  await noMusic(page);
   const l = { id: 's-2027-03-10-100000', titolo: 'Cibo', tema: { kind: 'libera' }, insegnante: 'shiori', dal: `${today}.000Z`, messaggi: [{ da: 'tu', testo: 'ciao' }, { da: 'ins', testo: 'Ciao!' }], usate: [], errori: [], fatto: '', prossima: '' };
   await open({ today, hash: 'lezione', teacher: [], seed: started({ 'lingue/ja/lezione/aperta': l }) });
   await expect(page.locator('#ltalk')).toContainText('Ciao!');
@@ -60,6 +64,7 @@ test('a lesson ends with its jingle, and the new stamp sounds once in the diary'
   expect(await heard(page)).toEqual(['stamp']);
 });
 test('a golden card has its jingle', async ({ page, open }) => {
+  await noMusic(page);
   await open({ today, hash: 'impostazioni', seed: started({ 'lingue/ja/stats/w-densha': { ...due, box: 6, oro: { modo: 'lezione', il: '2027-03-10' } } }) });
   // Before the first touch the page cannot sound.
   await expect(page.locator('#oro')).toBeVisible();
@@ -72,6 +77,7 @@ test('a golden card has its jingle', async ({ page, open }) => {
   expect(await heard(page)).toEqual(['gold']);
 });
 test('effects and jingles are turned off apart, on this device', async ({ page, open }) => {
+  await noMusic(page);
   const url = await open({ today, hash: 'impostazioni-suoni', seed: started({ 'lingue/ja/stats/w-densha': due }) });
   await page.getByRole('switch', { name: 'Effetti' }).waitFor();
   await listen(page);
@@ -96,34 +102,68 @@ test('effects and jingles are turned off apart, on this device', async ({ page, 
   await expect(page.locator('#card')).toContainText('Tutte giuste!');
   expect(await heard(page)).toEqual(['done']);
 });
-test('music: none at first, never in Lezione, silent under the voice', async ({ page, open }) => {
-  const url = await open({ today, hash: 'impostazioni-suoni', voice: 'own', seed: started() });
+test('effects and jingles have their own volume, heard when it is set', async ({ page, open }) => {
+  await noMusic(page);
+  await open({ today, hash: 'impostazioni-suoni', seed: started() });
+  const slider = of => page.getByRole('slider', { name: 'Volume ' + of });
+  await expect(slider('degli effetti')).toHaveValue('50');
+  await expect(slider('della musica')).toHaveCount(0);
+  await listen(page);
+  await page.getByRole('button', { name: 'Nessuna' }).click();
+  await slider('degli effetti').fill('20');
+  await slider('delle musichette').fill('90');
+  await expect.poll(() => page.evaluate(() => ['volumeEffetti', 'volumeMusichette', 'volume'].map(k => localStorage.getItem('bla-' + k)))).toEqual(['20', '90', null]);
+  await slider('degli effetti').dispatchEvent('change');
+  await slider('delle musichette').dispatchEvent('change');
+  expect((await heard(page)).filter((x, i, l) => x !== l[i - 1])).toEqual(expect.arrayContaining(['right', 'done']));
+  await page.reload();
+  await expect(slider('degli effetti')).toHaveValue('20');
+  await expect(slider('delle musichette')).toHaveValue('90');
+  await page.getByRole('switch', { name: 'Effetti' }).click();
+  await expect(slider('degli effetti')).toHaveCount(0);
+});
+test('music: Caffè at first, gone while one talks with a teacher, silent under the voice', async ({ page, open }) => {
+  const url = await open({ today, hash: 'impostazioni-suoni', voice: 'own', teacher: ['Ciao! Come stai?'], seed: started() });
   // The speaker of a phone needs more.
   const middle = await page.evaluate(() => matchMedia('(hover:none) and (pointer:coarse)').matches) ? 0.45 : 0.3;
-  const song = name => page.getByRole('button', { name, exact: true });
-  await expect(song('Nessuna')).toHaveAttribute('aria-pressed', 'true');
-  await listen(page);
-  await song('Caffè').click();
+  const song = name => page.getByRole('button', { name, exact: true }), volume = page.getByRole('slider', { name: 'Volume della musica' });
   await expect(song('Caffè')).toHaveAttribute('aria-pressed', 'true');
+  await listen(page);
+  await page.locator('#title').click();
+  expect(await heard(page)).toEqual(['caffe']);
+  await go(page, 'impostazioni-suoni');
   await song('Konbini').click();
-  expect(await heard(page)).toEqual(['caffe', 'konbini']);
+  expect(await heard(page)).toEqual(['konbini']);
   expect(await loud(page)).toBeCloseTo(middle);
   // Every speaker is different: the volume is heard at once, and kept.
-  await page.getByRole('slider', { name: 'Volume' }).fill('80');
+  await volume.fill('80');
   expect(await loud(page)).toBeGreaterThan(middle * 1.5);
   await go(page, 'home');
   await go(page, 'impostazioni-suoni');
-  await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('80');
-  await page.getByRole('slider', { name: 'Volume' }).fill('50');
+  await expect(volume).toHaveValue('80');
+  await volume.fill('50');
   expect(await loud(page)).toBeCloseTo(middle);
-  await go(page, 'lezione');
-  await shown(page, 'lezione');
+  // In Lezione it goes on among the teachers and the subjects, and leaves with the first message.
+  await page.locator('nav a[href="#lezione"]').click();
+  await expect(page.locator('#ltalk')).toContainText('Con chi fai lezione?');
+  await page.locator('[data-do=lchose]:visible').click();
+  await expect(page.locator('#ltalk')).toContainText('Di che cosa parliamo?');
+  expect(await loud(page)).toBeCloseTo(middle);
+  await page.locator('#lans').fill('ciao');
+  await page.locator('#lsend').click();
+  await expect.poll(() => loud(page)).toBe(0);
+  await expect(page.locator('#ltalk')).toContainText('Come stai?');
+  await page.evaluate(() => { /** @type {any} */ (window).heard = []; });
   await page.clock.runFor(5000);
   expect(await heard(page)).toEqual([]);
-  expect(await loud(page)).toBe(0);
+  // The lesson is over: the jingle first, the music under it.
+  await page.locator('#lend').click();
+  await expect.poll(() => heard(page)).toEqual(['done', 'konbini']);
+  const [under, after] = await page.evaluate(() => /** @type {any} */ (window).loud.slice(-2));
+  expect(under).toBeLessThan(middle * 0.2);
+  expect(after).toBeCloseTo(middle);
   await go(page, 'raccolta');
   await shown(page, 'raccolta');
-  await expect.poll(() => heard(page)).toEqual(['konbini']);
   await page.locator('#bcerca').click();
   await page.locator('#cerca').fill('scrivere');
   await page.locator('#grid [data-c=k-kaku]').click();
@@ -139,8 +179,11 @@ test('music: none at first, never in Lezione, silent under the voice', async ({ 
   expect(await heard(page)).toEqual([]);
   await page.locator('#bcerca').click();
   await expect.poll(() => heard(page)).toEqual(['konbini']);
+  // Turned off, it stays off.
   await go(page, 'impostazioni-suoni');
   await song('Nessuna').click();
   await page.clock.runFor(5000);
   expect(await loud(page)).toBe(0);
+  await page.reload();
+  await expect(song('Nessuna')).toHaveAttribute('aria-pressed', 'true');
 });

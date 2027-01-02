@@ -78,7 +78,8 @@ async function shot(browser, info, url, seed, day, steps, hide) {
   await p.addInitScript(fakeClaude, { seed });
   await p.addInitScript(still);
   // The notebook follows the device, has no grain and no brush titles.
-  await p.addInitScript(() => { try { localStorage.setItem('bla-mode', 'auto'); } catch { /* no storage */ } });
+  // The music is improvised: it would take chance numbers away from the exercises.
+  await p.addInitScript(() => { try { localStorage.setItem('bla-mode', 'auto'); localStorage.setItem('bla-musica', ''); } catch { /* no storage */ } });
   await p.goto(url);
   await p.locator('#home').waitFor();
   await p.evaluate(still);
