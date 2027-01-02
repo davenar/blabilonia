@@ -1,4 +1,5 @@
-header{background:light-dark(#2b4f76,#000);background-image:var(--sei);color:var(--on);border-bottom:3px solid var(--shuF);position:relative;z-index:5}
+header{background:light-dark(#2b4f76,#000);background-image:var(--sei);color:var(--on);border-bottom:3px solid var(--shuF);position:sticky;top:0;z-index:5;transition:transform .2s}
+header.off:not(:has(:focus-visible)){transform:translateY(-101%)}@media(prefers-reduced-motion:reduce){header,#rbar{transition:none!important}}
 header .wrap{display:flex;align-items:center;gap:8px;min-height:56px}
 #logo{flex:none;width:36px;height:36px;fill:var(--on)}#logo rect{fill:var(--shuF)}#logo .top{fill:#f0c052}
 header h1{font-size:23px;flex:1;color:var(--on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}header h1 a{display:flex;align-items:center;gap:9px;min-height:44px;color:inherit;text-decoration:none}
@@ -9,7 +10,7 @@ header h1{font-size:23px;flex:1;color:var(--on);white-space:nowrap;overflow:hidd
 .sw::before{content:"";position:absolute;inset:5px 0;border-radius:20px;background:light-dark(#1b3654,#14100a);border:1.5px solid light-dark(#6f8fb0,#5b4c35);z-index:-2}
 .sw::after{content:"";position:absolute;top:8px;bottom:8px;left:3px;width:33px;border-radius:16px;background:var(--on);z-index:-1;transition:left .25s cubic-bezier(.3,1.5,.6,1)}
 .sw[aria-checked=true]::after{left:36px}.sw span{font-size:19px;line-height:1;display:grid;place-items:center}.sw span:first-child,.sw[aria-checked=true] span:last-child{color:#33261a}.sw[aria-checked=true] span:first-child{color:var(--on)}
-main{flex:1;overflow:hidden auto;overscroll-behavior:contain}main>section.wrap{padding-block:16px 32px}
+main{flex:1;overflow:hidden auto;overscroll-behavior:contain;scroll-padding-top:var(--top,0px)}main>section.wrap{padding-block:16px 32px}
 /* The address names a section, and the browser would jump to it, past the header. */
 main>section{scroll-margin-top:200px}
 .stack{display:grid;gap:16px}.msg{border:1.5px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--sheet)}

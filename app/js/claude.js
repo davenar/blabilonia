@@ -72,16 +72,16 @@ export const teacher = {
   ready: async () => !!await caps.sample,
   /**
    * @param {{role: 'user'|'assistant', content: string}[]} turns
-   * @param {{effort?: 'low'|'high', signal: AbortSignal, onText: (text: string) => void}} how
-   * @returns {Promise<{text?: string, code?: string}>}
+   * @param {{opus?: boolean, effort?: 'low'|'high', signal: AbortSignal, onText: (text: string) => void}} how `opus` asks for the most capable family
+   * @returns {Promise<{text?: string, code?: string, lower?: boolean, usedUp?: boolean}>} `lower`: this account got a smaller model; `usedUp`: its usage is over
    */
-  async ask(turns, { effort, signal, onText }) {
+  async ask(turns, { opus, effort, signal, onText }) {
     const sample = await caps.sample;
     if (!sample) return { code: 'not_granted' };
     try {
-      const { text } = await sample(turns, { modelTier: 'default', cache: false, signal, onText: e => onText(e.text), ...(effort ? { effort } : {}) });
-      return { text };
-    } catch (e) { return { code: e?.code || 'upstream_error' }; }
+      const { text, modelTierApplied: got } = await sample(turns, { modelTier: opus ? 'complex' : 'default', cache: false, signal, onText: e => onText(e.text), ...(effort ? { effort } : {}) });
+      return { text, lower: !!opus && !!got && got !== 'complex' };
+    } catch (e) { return { code: e?.code || 'upstream_error', usedUp: e?.reason === 'usage_limit' }; }
   },
 };
 

@@ -6,7 +6,7 @@ import { day, localDay } from '../engine/dates.js';
 import { GOLD_DAYS, mood, notes, reaction, tastesAfter, topicsAfter, useOn, used } from '../engine/lesson.js';
 import { chosen, tastes, teacherOf, turns } from '../engine/teacher.js';
 import { L } from '../language.js';
-import { D, app, put } from '../store.js';
+import { D, app, put, setSettings } from '../store.js';
 import { $, arr, esc, mem } from '../util.js';
 import { askForSound, react } from '../voice.js';
 import { hasDiary } from './diary.js';
@@ -25,6 +25,8 @@ export const openLesson = () => D.lezione?.aperta;
 let now = null;
 /** Why the last answer did not come, '' when nothing is wrong. */
 let wrong = '';
+/** What changed by itself while answering. */
+let told = '';
 /** The session just closed, until the user goes on. */
 let ended = '';
 /** Claude cannot be used here at all. */
@@ -60,7 +62,7 @@ const save = l => put(OPEN, l);
 const mine = l => l.messaggi.filter(m => m.da === 'tu').length;
 function begin(title, topic, text) {
   const t = new Date();
-  ended = wrong = '';
+  ended = wrong = told = '';
   save({ id: `s-${day()}-${String(t.getHours()).padStart(2, '0')}${String(t.getMinutes()).padStart(2, '0')}${String(t.getSeconds()).padStart(2, '0')}`, titolo: title, tema: topic, insegnante: teacherOf(chosen()?.id).id, dal: t.toISOString(), messaggi: text ? [{ da: 'tu', testo: text }] : [], usate: [], errori: [], fatto: '', prossima: '' });
   askForSound();
   ask();
@@ -91,18 +93,24 @@ const WHY = {
   rate_limited: 'Hai raggiunto il limite di Claude. La lezione resta salvata: riprova più tardi.',
   session_expired: 'Devi accedere di nuovo a Claude. La lezione resta salvata.',
 };
+const USED_UP = 'Hai finito il consumo del tuo piano Claude. La lezione resta salvata: riprova più tardi.';
+/** With Opus these would not go better on another model. */
+const SAME = ['cancelled', 'refused', 'session_expired', 'not_granted', 'not_declared', 'capability_disabled', 'capability_removed'];
+/** Opus failed: Sonnet may still answer. */
+let orSonnet = false;
 /** These answers would come back the same: the message returns to the box. */
 const BACK = ['refused', 'empty_completion', 'cancelled'];
 const GONE = ['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'];
 
 /** Ask the teacher to answer the last message, or to start. */
 async function ask() {
-  const l = openLesson(), t = teacherOf(l.insegnante), me = now = { id: l.id, text: '', stop: new AbortController() };
+  const l = openLesson(), t = teacherOf(l.insegnante), opus = app.s.modello === 'opus', me = now = { id: l.id, text: '', stop: new AbortController() };
   let spoken = false;
   const speak = (raw, whole) => { const r = !spoken && reaction(raw, whole); if (r) { spoken = true; if (!$('lezione').hidden) react(L.voicedText(r), L.id, t.voice); } };
-  wrong = '';
+  wrong = told = '';
+  orSonnet = false;
   lesson(true);
-  const r = await claude.ask(turns(l, t), { effort: /** @type {const} */ ({ veloce: 'low', preciso: 'high' })[app.s.ragionamento], signal: me.stop.signal, onText: text => {
+  const r = await claude.ask(turns(l, t), { opus, effort: /** @type {const} */ ({ veloce: 'low', preciso: 'high' })[app.s.ragionamento], signal: me.stop.signal, onText: text => {
     if (now !== me) return;
     me.text = text;
     speak(text, false);
@@ -115,11 +123,15 @@ async function ask() {
   if (still?.id !== me.id) return show();
   if (r.text !== undefined) {
     speak(r.text, true);
+    // Claude answers anyway, with the model that the plan has: say it once, and ask for that one from now on.
+    if (opus) mem.set('opus', r.lower ? 'no' : 'si');
+    if (r.lower) { setSettings({ modello: '' }); told = 'Opus non è nel tuo piano Claude: l’insegnante ora usa Sonnet.'; }
     save(learn(still, r.text));
   } else {
     const last = still.messaggi.at(-1);
-    absent = GONE.includes(r.code);
-    wrong = r.code === 'cancelled' ? '' : absent ? DENIED : WHY[r.code] || 'La risposta non è arrivata.';
+    orSonnet = opus && !SAME.includes(r.code);
+    absent = GONE.includes(r.code) && !orSonnet;
+    wrong = r.code === 'cancelled' ? '' : absent ? DENIED : r.usedUp ? USED_UP : WHY[r.code] || 'La risposta non è arrivata.';
     if (BACK.includes(r.code)) {
       if (last?.da === 'tu') {
         if (!$('lans').value) $('lans').value = last.testo;
@@ -200,7 +212,8 @@ function talkPage(l) {
   const t = teacherOf(l.insegnante), last = l.messaggi.at(-1), full = l.messaggi.length >= MOST;
   const close = last?.da === 'ins' && !now && (full || (notes(last.testo).close && mine(l) > (l.continua || 0)));
   return [...talk(l.messaggi, l.id, t, !now), now ? coming(l) : '',
-    !now && (wrong || last?.da !== 'ins') ? `<div class="warn">${wrong ? `<p role="alert">${wrong}</p>` : ''}${last?.da !== 'ins' && !absent ? '<button type="button" data-do="lagain">' + (last ? 'Chiedi la risposta' : 'Comincia') + '</button>' : ''}</div>` : '',
+    !now && told ? `<p class="msg" role="status">${told}</p>` : '',
+    !now && (wrong || last?.da !== 'ins') ? `<div class="warn">${wrong ? `<p role="alert">${wrong}</p>` : ''}${last?.da !== 'ins' && !absent ? '<button type="button" data-do="lagain">' + (last ? 'Chiedi la risposta' : 'Comincia') + '</button>' : ''}${last?.da !== 'ins' && orSonnet ? '<button type="button" data-do="lsonnet">Continua con Sonnet</button>' : ''}</div>` : '',
     close ? `<div class="two2"><button type="button" class="pri" data-do="lend">Termina la lezione</button>${full ? '' : '<button type="button" data-do="lgo">Continua</button>'}</div>` : ''].filter(Boolean);
 }
 const low = () => { const m = $('main'); return m.scrollHeight - m.scrollTop - m.clientHeight < 80; };
@@ -255,6 +268,7 @@ export function lessonClick(d) {
   else if (d.do === 'lend') { finish(); choosing(); lesson(); $('main').scrollTop = 0; }
   else if (d.do === 'lgo') { const l = openLesson(); save({ ...l, continua: mine(l) }); lesson(); $('lans').focus(); }
   else if (d.do === 'lagain') ask();
+  else if (d.do === 'lsonnet') { setSettings({ modello: '' }); ask(); }
   else if (d.teacher) { picking = d.teacher; pick($('ltalk'), picking); }
   else if (d.do === 'lwho') { choosing(); lesson(); }
   else if (d.do === 'lchose') chose();

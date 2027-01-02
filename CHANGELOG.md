@@ -11,7 +11,8 @@ Scritto per chi usa l'app. Le stesse righe compaiono nella release e nell'app do
 - Argomenti, errori e lezioni fatte restano nel Diario, dove ogni conversazione si rilegge.
 - Una scheda usata bene in Lezione in 3 giorni diversi diventa d’oro.
 - All’inizio, e poi in Impostazioni → Profilo, puoi dire se sei un uomo o una donna: in giapponese alcune parole e frasi cambiano.
-- Nelle Impostazioni scegli come ragiona l’insegnante: veloce, normale o preciso.
+- Nelle Impostazioni scegli il modello dell’insegnante, Sonnet o Opus, e come ragiona: veloce, normale o preciso.
+- L’intestazione torna appena scorri verso l’alto, con una freccia per tornare indietro. Se l’app si chiude, entro mezz’ora si riapre dove eri.
 - Il tema può essere chiaro, scuro o automatico. All’inizio è chiaro, e la carta ha la sua grana.
 - I titoli sono scritti a pennello. I kanji da studiare restano a penna, con i tratti ben visibili.
 - L’app ha un’icona. In alto ci sono la sezione, la bandiera per cambiare lingua e le Impostazioni, ora divise per argomento.

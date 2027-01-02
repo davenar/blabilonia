@@ -226,3 +226,31 @@ test('data of format 1 are converted and nothing is lost', async ({ page, open }
   await expect.poll(async () => (await db(page))['app/impostazioni'].formato).toBe(SETTINGS.formato);
   expect((await db(page))['lingue/ja/stats/w-ie']).toEqual(studied);
 });
+test('Opus is a choice; an account without it goes on with Sonnet and is told', async ({ page, open }) => {
+  await open({ ...day, hash: 'impostazioni-insegnante', teacher: [FIRST, FIX], free: true, seed: started() });
+  const opus = page.getByRole('button', { name: /^Opus/ });
+  await expect(page.getByRole('button', { name: 'Sonnet' })).toHaveAttribute('aria-pressed', 'true');
+  await opus.click();
+  await expect(opus).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('nav a[href="#lezione"]').click();
+  await page.locator('[data-do=lchose]:visible').click();
+  await write(page, 'ciao');
+  await expect(page.locator('#ltalk')).toContainText('doko de soba o tabemasu ka');
+  await expect(page.locator('#ltalk [role=status]')).toContainText('Opus non è nel tuo piano');
+  await write(page, 'いえ に たべます');
+  await expect(page.locator('#ltalk')).toContainText('dare to tabemasu ka');
+  await expect(page.locator('#ltalk')).not.toContainText('Opus');
+  expect((await teacher(page, 'how')).map(h => h.modelTier)).toEqual(['complex', 'default']);
+  await page.evaluate(() => { location.hash = 'impostazioni-insegnante'; });
+  await expect(opus).toHaveText('Opus Pro');
+  await expect(opus).toHaveAttribute('aria-pressed', 'false');
+});
+test('when Opus does not answer, Sonnet is one press away', async ({ page, open }) => {
+  await open({ ...day, teacher: [{ code: 'rate_limited', reason: 'usage_limit' }, FIRST], seed: started({ 'app/impostazioni': { ...SETTINGS, modello: 'opus' } }) });
+  await write(page, 'ciao');
+  await expect(page.locator('#ltalk [role=alert]')).toContainText('consumo del tuo piano');
+  await page.getByRole('button', { name: 'Continua con Sonnet' }).click();
+  await expect(page.locator('#ltalk')).toContainText('doko de soba o tabemasu ka');
+  expect((await teacher(page, 'how')).map(h => h.modelTier)).toEqual(['complex', 'default']);
+  expect((await db(page))['app/impostazioni'].modello).toBe('');
+});

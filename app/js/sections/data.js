@@ -15,7 +15,7 @@ const NAMES = {
   ok: 'Giuste', ko: 'Sbagliate', box: 'Gradino', due: 'Prossimo ripasso', last: 'Ultima volta', imp: 'Studiata il', log: 'Ultime risposte', t: 'Quando', chiesto: 'Chiesto', modo: 'Modo', risposta: 'Risposta', tabella: 'Volte con la tabella', tabellaLast: 'Ultima volta con la tabella', oro: 'Oro', il: 'Il',
   c: 'Caratteri', n: 'Numero', d: 'Giorno', w: 'Errori', state: 'Stato', uses: 'Usata bene il', date: 'Data', updated: 'Cambiata il', jp: 'Scrittura', kana: 'Kana', ro: 'Romaji', it: 'Significato', kind: 'Tipo', ex: 'Esempio', note: 'Nota', hint: 'Aiuto', needs: 'Richiede', tema: 'Argomento', unit: 'Unità', alt: 'Accettate anche',
   name: 'Nome', error: 'Errore', done: 'Fatto', result: 'Risultato', next: 'Prossima volta', title: 'Titolo', titolo: 'Titolo', insegnante: 'Insegnante', insegnanti: 'Insegnanti', messaggi: 'Messaggi', usate: 'Parole usate', errori: 'Errori', errore: 'Errore', frase: 'Frase', romaji: 'Romaji', da: 'Da', testo: 'Testo', dal: 'Dal', fatto: 'Fatto', prossima: 'Prossima volta', continua: 'Continuata dopo', id: 'Codice',
-  goal: 'Obiettivo', levels: 'Livelli', level: 'Livello', area: 'Area', lista: 'Elenco', nome: 'Nome', genere: 'Genere', lingua: 'Lingua', livelli: 'Livelli', formato: 'Formato dei dati', versione: 'Versione', ragionamento: 'Ragionamento', tu: 'Tu', ins: 'Insegnante',
+  goal: 'Obiettivo', levels: 'Livelli', level: 'Livello', area: 'Area', lista: 'Elenco', nome: 'Nome', genere: 'Genere', lingua: 'Lingua', livelli: 'Livelli', formato: 'Formato dei dati', versione: 'Versione', modello: 'Modello', ragionamento: 'Ragionamento', tu: 'Tu', ins: 'Insegnante',
 };
 const named = k => (Object.hasOwn(NAMES, k) ? NAMES[k] : k);
 /** A value in words, as safe HTML. */

@@ -1,7 +1,7 @@
 /**
  * A stand-in for window.claude, put in the page before the app starts.
  * The database lives in localStorage; publishing goes to the local server.
- * options: teacher (answers in order: a text, or {code} to fail, after `text` if given; each waits for fake.teacher.go() when `hold` is set), voice ('own' plays at once, 'theirs' refuses until Claude's sound button is on, as documented for a page that gave that button a place), seed (documents by path), name, mine, title (of the sign), publish (error code to answer), today
+ * options: teacher (answers in order: a text, or {code} to fail, after `text` if given; each waits for fake.teacher.go() when `hold` is set), voice ('own' plays at once, 'theirs' refuses until Claude's sound button is on, as documented for a page that gave that button a place), free (an account without Opus), seed (documents by path), name, mine, title (of the sign), publish (error code to answer), today
  */
 export function fakeClaude(options) {
   const KEY = 'fake-db' + location.pathname, listeners = [], w = /** @type {any} */ (window);
@@ -52,9 +52,9 @@ export function fakeClaude(options) {
         setTimeout(() => {
           if (over) return;
           over = true;
-          if (typeof a !== 'string') return fail({ code: a.code, message: 'finto' });
+          if (typeof a !== 'string') return fail({ code: a.code, message: 'finto', ...(a.reason ? { reason: a.reason } : {}) });
           how.onText?.({ text, delta: text.slice(half) });
-          done({ text, truncated: false, modelTierApplied: 'default' });
+          done({ text, truncated: false, modelTierApplied: options.free ? 'default' : how.modelTier });
         }, 20);
       };
       if (options.hold) t.go = run; else setTimeout(run, 10);

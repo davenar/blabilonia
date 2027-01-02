@@ -54,14 +54,14 @@ const HIDE = {
   // Uses in the lessons are shown only when there are some.
   'card, kanji': ['#det .tre + p', '#det .tre'], 'card, personal': ['#det .tre + p', '#det .tre'],
   // No more lessons in the chat.
-  board: ['#percorsi > .msg'], 'board not started': ['#percorsi > .msg'],
+  board: ['#percorsi > .msg', '#percorsi > .chips'], 'board not started': ['#percorsi > .msg', '#percorsi > .chips'],
   // The cards to choose say what they mean.
   studia: ['.tiles2', '[data-do=anyway]'], lesson: ['.tiles2'],
   // A path still to be written is faded, with a padlock.
   percorsi: ['.vol:not(:has(.y, .h))'],
 };
 /** The same, in every screen: the titles are in the header; what stays inside the app is a button, not a link; search and filters are closed. */
-const EVERYWHERE = ['#studia > div:has(> h1)', '#esercizi > h1', '#percorsi > h1', '#raccolta > div:has(> h1)', '#diario > div:has(> h1)', '#diario > p', '#cultura > div:has(> h1)', '#ricette a.link[href="#home"]', '#ricette a.link[href="#ricette"]', '#ricette > div > h1:not([lang])', '#ricette > div:empty', '.hl a', '.lks a[href="#ricette"]', '.two', '#undo', '#rbar', '#lant', '#land'];
+const EVERYWHERE = ['#studia > div:has(> h1)', '#esercizi > h1', '#percorsi > h1', '#raccolta > div:has(> h1)', '#diario > div:has(> h1)', '#diario > p', '#cultura > div:has(> h1)', '#ricette a.link[href="#home"]', '#ricette a.link[href="#ricette"]', '#ricette > div > h1:not([lang])', '#ricette > div:empty', '.hl a', '.lks a[href="#ricette"]', '.two', '#undo', '#rbar', '#lant', '#land', '[data-go^=percorsi]'];
 /** The look chosen after the notebook is in a file of its own: without it, and without the room made for it in the exercises, the rest must still be the same. */
 const BARE = '#quiz{min-height:0!important;padding-bottom:90px!important}.qh{margin:0!important}';
 const RENAMED = { 'Lezioni in chat': 'Lezioni', 'Da iniziare': 'In preparazione' };

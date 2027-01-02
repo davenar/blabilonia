@@ -72,7 +72,7 @@ export function units(id) {
   const pt = paths().find(p => p.steps.some(s => s.unit === id));
   const cs = all('cards').filter(c => c.unit === id),
     no = mem.get('ro') === '0';
-  el.innerHTML = `<div class="chips"><button type="button" data-go="percorsi${pt ? '-' + esc(pt.id) : ''}">Torna al percorso</button><button type="button" data-do="ro">${no ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div class="cover" style="--c:${cov(pt?.n)}"><div class="lab"><h1>${esc(u.title)}</h1><div class="big" lang="ja">${esc(u.jp)}</div><p>${esc(u.intro)}</p></div><span id="ustate">${unitState(id)}</span></div><div class="list ${no ? 'noro' : ''}">${arr(u.blocks).map(blk).join('')}</div><div class="sheet blk" id="game"></div>${cs.length ? `<h2>Parole di questa unità</h2><div class="g">${cs.map(item).join('')}</div><div class="act"><button type="button" class="full pri" data-u="${esc(id)}">Studia queste parole</button></div>` : ''}`;
+  el.innerHTML = `<div class="chips"><button type="button" data-do="ro">${no ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div class="cover" style="--c:${cov(pt?.n)}"><div class="lab"><h1>${esc(u.title)}</h1><div class="big" lang="ja">${esc(u.jp)}</div><p>${esc(u.intro)}</p></div><span id="ustate">${unitState(id)}</span></div><div class="list ${no ? 'noro' : ''}">${arr(u.blocks).map(blk).join('')}</div><div class="sheet blk" id="game"></div>${cs.length ? `<h2>Parole di questa unità</h2><div class="g">${cs.map(item).join('')}</div><div class="act"><button type="button" class="full pri" data-u="${esc(id)}">Studia queste parole</button></div>` : ''}`;
   game(u, G?.u === id);
   fit(el);
 }

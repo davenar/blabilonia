@@ -67,6 +67,8 @@ function openNote() {
   const o = D.lezione?.aperta;
   return o && teacherOf(o.insegnante) !== teacherOf(chosen()?.id) ? `<p class="soft small">La lezione in corso resta con ${esc(teacherOf(o.insegnante).name)}.</p>` : '';
 }
+/** The families of models, never an exact version: it is Claude that keeps them up to date. */
+const MODEL = [['', 'Sonnet'], ['opus', 'Opus']];
 const THINK = [['veloce', 'Veloce'], ['', 'Normale'], ['preciso', 'Preciso']];
 const MODES = [['light', 'Chiaro'], ['dark', 'Scuro'], ['auto', 'Auto']];
 const nameOf = (l, k) => l.find(x => x[0] === (k || ''))?.[1] || '';
@@ -80,8 +82,8 @@ const PAGES = {
     () => `<div class="sheet pan"><label class="field"><span>Nome</span><input id="sname" type="text" maxlength="40" value="${esc(app.s.nome)}"></label><div class="field"><span>Genere</span>${genderChips(info(), app.s.genere, 'setgender')}</div>${tasteBox()}</div>`],
   lingua: ['語', '--shuF', () => info().name, () => nameOf(info().levels, app.s.livelli[info().id]),
     () => `<div class="sheet pan"><h2>Livello</h2><div class="chips" role="group" aria-label="Livello">${levelChips(info(), app.s.livelli[info().id], 'setlevel')}</div></div><button type="button" class="mini" data-do="langs">Cambia lingua</button>`],
-  insegnante: ['師', '--aiF', () => 'Insegnante', () => chosen() ? `${esc(teacherOf(chosen().id).name)}, ragionamento ${nameOf(THINK, app.s.ragionamento).toLowerCase()}` : 'Da scegliere',
-    () => `<div class="sheet pan">${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><p class="soft small">${NOTICE}</p></div><div class="sheet pan"><h2>Ragionamento</h2><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${THINK.map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(app.s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore. Preciso ci pensa di più: risponde dopo e consuma di più.</p></div>`],
+  insegnante: ['師', '--aiF', () => 'Insegnante', () => chosen() ? `${esc(teacherOf(chosen().id).name)}, ${nameOf(MODEL, app.s.modello)}, ragionamento ${nameOf(THINK, app.s.ragionamento).toLowerCase()}` : 'Da scegliere',
+    () => `<div class="sheet pan">${teacherList(teacherOf(chosen()?.id).id)}<div id="tnote">${openNote()}</div><p class="soft small">${NOTICE}</p></div><div class="sheet pan"><h2>Modello</h2><div class="seg" style="justify-self:start" role="group" aria-label="Modello">${MODEL.map(([k, t]) => `<button type="button" data-model="${k}" aria-pressed="${(app.s.modello || '') === k}">${t}${k && mem.get('opus') === 'no' ? ' <small class="pro">Pro</small>' : ''}</button>`).join('')}</div><p class="soft small">Opus coglie meglio le sfumature, ma risponde dopo e consuma di più. Serve un piano Claude a pagamento${mem.get('opus') === 'no' ? ': con il tuo ha risposto Sonnet' : ''}.</p></div><div class="sheet pan"><h2>Ragionamento</h2><div class="seg" style="justify-self:start" role="group" aria-label="Come risponde">${THINK.map(([k, t]) => `<button type="button" data-think="${k}" aria-pressed="${(app.s.ragionamento || '') === k}">${t}</button>`).join('')}</div><p class="soft small">Veloce risponde prima e consuma meno, ma può non vedere qualche errore. Preciso ci pensa di più: risponde dopo e consuma di più.</p></div>`],
   aspetto: ['色', '--maF', () => 'Aspetto', () => `Tema ${nameOf(MODES, mode()).toLowerCase()}, carattere ${print() ? 'da stampa' : 'a penna'}`,
     () => `<div class="sheet pan"><h2>Tema</h2>${tiles('Tema', 'mode', mode(), MODES.map(([k, t]) => [k, t, `<i class="m-${k}"></i>`]))}<p class="soft small">Auto segue il dispositivo.</p></div><div class="sheet pan"><h2>Scrittura giapponese</h2>${tiles('Scrittura giapponese', 'font', print() ? 'print' : 'pen', [['pen', 'A penna', pen('hand', 'あ字')], ['print', 'Da stampa', pen('print', 'あ字')]])}</div>`],
   voce: ['声', '--muF', () => 'Voce', () => `${slowly() ? 'Lenta' : 'Normale'}, reazioni ${aloud() ? 'lette' : 'mute'}`,
@@ -177,6 +179,11 @@ export function settingsClick(d, changed) {
   }
   if (d.taste) {
     put('diario/gusti', { lista: tastes().filter((_, i) => i !== +d.taste) });
+    settings();
+    return true;
+  }
+  if (d.model !== undefined) {
+    setSettings({ modello: d.model === 'opus' ? 'opus' : '' });
     settings();
     return true;
   }

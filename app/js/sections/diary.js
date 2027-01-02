@@ -45,7 +45,7 @@ let sure = '';
 async function again(id) {
   const s = D.sessions[id], e = $('diario');
   const draw = body => {
-    e.innerHTML = `<div class="chips"><button type="button" data-go="diario">Torna al diario</button><button type="button" data-do="ro">${mem.get('ro') === '0' ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div><h1>${L.jaIn(s.title)}</h1><p class="soft">${itDate(s.date)}</p></div><div class="past ${mem.get('ro') === '0' ? 'noro' : ''}">${body}</div>
+    e.innerHTML = `<div class="chips"><button type="button" data-do="ro">${mem.get('ro') === '0' ? 'Mostra il romaji' : 'Nascondi il romaji'}</button></div><div><h1>${L.jaIn(s.title)}</h1><p class="soft">${itDate(s.date)}</p></div><div class="past ${mem.get('ro') === '0' ? 'noro' : ''}">${body}</div>
   ${sure === id ? `<div class="warn"><p>Cancellare questa lezione? Errori e parole restano.</p><div class="chips"><button type="button" data-do="dno">Annulla</button><button type="button" class="pri" data-drop="${esc(id)}">Cancella</button></div></div>` : `<button type="button" class="mini" data-ask="${esc(id)}">Cancella la lezione</button>`}`;
     wake(e);
   };

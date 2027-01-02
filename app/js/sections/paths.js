@@ -44,7 +44,7 @@ function board(p) {
       .map(([x, y], i) => (i ? `C${pts[i - 1][0]} ${pts[i - 1][1] + 66} ${x} ${y - 66} ${x} ${y}` : `M${x} ${y}`))
       .join('');
   $('percorsi').innerHTML =
-    `<div class="chips"><button type="button" data-go="percorsi">Tutti i percorsi</button></div><div><h1>${esc(p.title)}</h1><p class="soft">${esc(p.desc)}</p></div>${p.done ? '<p class="msg">Percorso finito.</p>' : p.open ? '' : '<p class="msg">In preparazione.</p>'}<div class="board" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true"><path class="way" d="${path(pts.length)}"/>${cur > 0 ? `<path class="done" d="${path(cur + 1)}"/>` : ''}<path class="dots" d="${path(pts.length)}"/></svg>
+    `<div><h1>${esc(p.title)}</h1><p class="soft">${esc(p.desc)}</p></div>${p.done ? '<p class="msg">Percorso finito.</p>' : p.open ? '' : '<p class="msg">In preparazione.</p>'}<div class="board" style="aspect-ratio:360/${H}"><svg viewBox="0 0 360 ${H}" aria-hidden="true"><path class="way" d="${path(pts.length)}"/>${cur > 0 ? `<path class="done" d="${path(cur + 1)}"/>` : ''}<path class="dots" d="${path(pts.length)}"/></svg>
   ${steps.map((s, i) => {
     const r = i % 2,
       o = s.u,

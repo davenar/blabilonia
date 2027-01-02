@@ -9,7 +9,7 @@ Cartella: `S:\code\blabilonia`. Resta un progetto piccolo: se una cosa si può f
 
 **Primo avvio:** lingua, nome (preso dall'account Claude, modificabile), genere (uomo, donna, preferisco non dirlo; sotto è scritto perché lo si chiede), livello. Poi si riapre l'ultima lingua usata; lingua, nome e genere si cambiano dalle impostazioni.
 
-**Sezioni:** Home, Lezione, Studia, Esercizi, Percorsi, Raccolta. Stessa disposizione in tutte le lingue. L'intestazione ha icona, nome della sezione, bandiera della lingua e Impostazioni; sparisce scorrendo; in Lezione al suo posto c'è quella con il titolo della lezione.
+**Sezioni:** Home, Lezione, Studia, Esercizi, Percorsi, Raccolta. Stessa disposizione in tutte le lingue. L'intestazione ha icona, nome della sezione, bandiera della lingua e Impostazioni; sparisce scendendo e torna salendo, con una freccia per tornare indietro; in Lezione al suo posto c'è quella con il titolo della lezione.
 
 **Motore comune:** ripassi a intervalli crescenti (anche oltre 30 giorni), lezione, percorsi, "oro" assegnato dall'app, esportazione e importazione dei dati con numero di versione.
 
@@ -32,7 +32,7 @@ Widget comuni: ricette, musica, cultura, feste. Tema scuro con nero pieno. Le bo
 3. Verbi sempre a coppie, imperfettivo e perfettivo.
 4. Verbi di moto con un disegno.
 
-**Insegnante:** famiglia Sonnet, ultima versione, usando il livello `default` e mai il nome di un modello. Conversa dicendo anche qualcosa di suo, varia le reazioni, corregge in breve dentro la risposta, non commenta quando è tutto giusto, non aggiunge esercizi non richiesti, non presenta come assolute regole che hanno eccezioni.
+**Insegnante:** famiglia Sonnet, ultima versione, usando il livello `default` e mai il nome di un modello. Chi vuole sceglie Opus (livello `complex`); se il suo piano non lo ha, l'app torna a Sonnet. Conversa dicendo anche qualcosa di suo, varia le reazioni, corregge in breve dentro la risposta, non commenta quando è tutto giusto, non aggiunge esercizi non richiesti, non presenta come assolute regole che hanno eccezioni.
 
 **Testi:** italiano naturale e corto. Se basta un'etichetta, solo quella. Niente slogan o incoraggiamenti.
 
@@ -63,7 +63,7 @@ I contenuti diventano i primi file del giapponese. **Gli id restano identici**: 
 | Ripassi fino a 30 giorni | Intervalli più lunghi dopo i 30 |
 | Solo esportazione | Anche importazione |
 | Saluto del disegno inserito come HTML | Inserito come testo |
-| Intestazione fissa | Sparisce scorrendo; carattere e tema nelle Impostazioni |
+| Intestazione fissa | Sparisce scendendo e torna salendo; carattere e tema nelle Impostazioni |
 | Hiragana solo nella tabella | Anche da studiare, per chi parte da zero |
 | "Lezioni in chat" e Diario riempiti da Claude | Riempiti dalla sezione Lezione; finché non c'è, nascosti se vuoti |
 

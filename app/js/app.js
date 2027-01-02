@@ -4,7 +4,8 @@ import { connect, isMine, keepAcrossVersions, watch } from './claude.js';
 import { compose, loadContent } from './content.js';
 import { checkVersion, loadVersion, notice, version } from './installed.js';
 import { setLanguage } from './language.js';
-import { clearStop, show, startNav, stopWith } from './nav.js';
+import { clearStop, goBackTo, show, startNav, stopWith, whereNow } from './nav.js';
+import { keepPlace, lastPlace } from './resume.js';
 import { gold } from './sections/gold.js';
 import { startLesson } from './sections/lesson.js';
 import { S, restore, stop } from './sections/quiz.js';
@@ -39,9 +40,12 @@ async function open() {
   checkVersion().then(() => { if (notice.kind && ready() && !$('home').hidden) show(); });
 }
 
-async function start(kept) {
+async function start(hot) {
+  const kept = Object.keys(hot || {}).length ? hot : lastPlace();
+  goBackTo(kept);
   restore(kept);
   if (typeof kept?.scritto === 'string') $('lans').value = kept.scritto;
+  keepPlace(state);
   startNav(() => open().catch(() => fail('contenuti')));
   show();
   await loadVersion();
@@ -61,4 +65,5 @@ async function start(kept) {
   }, e => { clearTimeout(slow); fail(e); });
 }
 // The message being written in Lezione must survive a new version too.
-keepAcrossVersions(() => ({ ...S, scritto: $('lans').value }), start);
+const state = () => ({ ...S, scritto: $('lans').value, ...whereNow() });
+keepAcrossVersions(state, start);
